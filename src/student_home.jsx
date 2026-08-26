@@ -9,7 +9,7 @@ const StudentHome = () => {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false); // Default collapsed (Icons only)
 
   // Tab Index Map for directional sliding logic
-  const TAB_INDICES = { feed: 0, announcements: 1, profile: 2, notifications: 3, history: 4 };
+  const TAB_INDICES = { feed: 0, announcements: 1, notifications: 2, history: 3, profile: 4 };
 
   const handleTabSwitch = (newTab) => {
     if (newTab === activeTab) return;
@@ -141,24 +141,22 @@ const StudentHome = () => {
       {/* DESKTOP FLOATING LIQUID GLASS SIDEBAR */}
       <aside className={`hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 p-4 transition-all duration-300 gap-3 ${isSidebarExpanded ? 'w-64' : 'w-20'}`}>
         
-        {/* BUBBLE 1: TOGGLE BUTTON & LOGO */}
-        <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center justify-center relative">
+        {/* BUBBLE 1: HAMBURGER (LEFT), LOGO & NAME (RIGHT) - ALWAYS VISIBLE */}
+        <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-2.5 w-max">
           <button
             onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
-            className={`w-full flex items-center ${isSidebarExpanded ? 'justify-between px-2.5 py-1.5' : 'justify-center py-2'} rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200`}
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
             aria-label="Toggle Sidebar Menu"
           >
-            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-
-            {isSidebarExpanded && (
-              <div className="flex items-center gap-2 animate-slide-right overflow-hidden">
-                <img src="/hive_logo.png" alt="hive logo" className="h-5 w-auto object-contain" />
-                <span className="text-lg font-black tracking-tight">hive</span>
-              </div>
-            )}
           </button>
+
+          <div className="flex items-center gap-2 pr-2 shrink-0">
+            <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain shrink-0" />
+            <span className="text-lg font-black tracking-tight">Hive</span>
+          </div>
         </div>
 
         {/* BUBBLE 2: NAVIGATION LINKS */}
@@ -166,7 +164,7 @@ const StudentHome = () => {
           <button
             onClick={() => handleTabSwitch('feed')}
             title="Campus Feed"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all ${
               activeTab === 'feed' 
                 ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
@@ -179,7 +177,7 @@ const StudentHome = () => {
           <button
             onClick={() => handleTabSwitch('announcements')}
             title="Announcements"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all relative ${
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all relative ${
               activeTab === 'announcements' 
                 ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
@@ -199,7 +197,7 @@ const StudentHome = () => {
           <button
             onClick={() => handleTabSwitch('notifications')}
             title="Notifications"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all ${
               activeTab === 'notifications' 
                 ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
@@ -212,7 +210,7 @@ const StudentHome = () => {
           <button
             onClick={() => handleTabSwitch('history')}
             title="Event History"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all ${
               activeTab === 'history' 
                 ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
@@ -221,29 +219,16 @@ const StudentHome = () => {
             <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             {isSidebarExpanded && <span className="truncate">Event History</span>}
           </button>
-
-          <button
-            onClick={() => handleTabSwitch('profile')}
-            title="My Profile"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
-              activeTab === 'profile' 
-                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
-                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
-            }`}
-          >
-            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-            {isSidebarExpanded && <span className="truncate">My Profile</span>}
-          </button>
         </div>
 
-        {/* BUBBLE 3: PROFILE & THEME TOGGLE (PINNED TO BOTTOM) */}
+        {/* BUBBLE 3: THEME TOGGLE & CLICKABLE PROFILE CARD (PINNED TO BOTTOM) */}
         <div className="mt-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex flex-col gap-2">
           
           {/* THEME TOGGLE BUTTON */}
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
             title="Toggle Theme"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'justify-between px-3.5 py-2.5' : 'justify-center py-2.5'} rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-amber-400 transition-all font-bold text-xs`}
+            className={`w-full flex items-center ${isSidebarExpanded ? 'justify-between px-3.5 py-2.5' : 'justify-center py-2.5'} rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-amber-400 transition-all font-bold text-xs`}
           >
             <div className="flex items-center gap-2">
               {isDarkMode ? (
@@ -259,16 +244,24 @@ const StudentHome = () => {
             </div>
           </button>
 
-          {/* USER PROFILE INFO */}
-          <div className={`w-full flex items-center ${isSidebarExpanded ? 'gap-3 p-2' : 'justify-center p-1'} rounded-2xl bg-black/5 dark:bg-white/5`}>
+          {/* CLICKABLE USER PROFILE CARD */}
+          <button
+            onClick={() => handleTabSwitch('profile')}
+            title="My Profile"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'gap-3 p-2 text-left' : 'justify-center p-1'} rounded-full transition-all ${
+              activeTab === 'profile'
+                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]'
+                : 'bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10'
+            }`}
+          >
             <img src={profilePic} alt="Profile" className="w-9 h-9 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
             {isSidebarExpanded && (
               <div className="overflow-hidden min-w-0">
-                <h4 className="font-bold text-xs truncate leading-tight">{studentInfo.name}</h4>
-                <p className="text-[10px] text-amber-500 font-semibold truncate leading-tight">{studentInfo.studentId}</p>
+                <h4 className={`font-bold text-xs truncate leading-tight ${activeTab === 'profile' ? 'text-slate-950' : 'text-slate-900 dark:text-white'}`}>{studentInfo.name}</h4>
+                <p className={`text-[10px] font-semibold truncate leading-tight ${activeTab === 'profile' ? 'text-slate-900' : 'text-amber-500'}`}>{studentInfo.studentId}</p>
               </div>
             )}
-          </div>
+          </button>
 
         </div>
 
@@ -281,7 +274,7 @@ const StudentHome = () => {
         <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
           
           {/* BUBBLE 1: BRAND LOGO / EVENT CHAT / SUB-VIEW TITLE */}
-          <div className="pointer-events-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-2 max-w-[70%] min-w-0">
+          <div className="pointer-events-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-2 max-w-[75%] min-w-0">
             {selectedEventChat ? (
               <div className="flex items-center gap-2 min-w-0">
                 <button 
@@ -296,20 +289,24 @@ const StudentHome = () => {
                   <p className="text-[10px] text-amber-500 font-bold truncate leading-none">{selectedEventChat.clubName}</p>
                 </div>
               </div>
-            ) : activeTab === 'notifications' || activeTab === 'history' ? (
+            ) : activeTab === 'announcements' || activeTab === 'notifications' || activeTab === 'history' ? (
               <div className="flex items-center gap-1.5 min-w-0">
-                <button 
-                  onClick={() => handleTabSwitch(activeTab === 'history' ? 'profile' : previousTab)} 
-                  className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
-                </button>
-                <h2 className="text-sm font-extrabold capitalize tracking-tight truncate">{activeTab === 'history' ? 'Event History' : 'Notifications'}</h2>
+                {activeTab !== 'announcements' && (
+                  <button 
+                    onClick={() => handleTabSwitch(activeTab === 'history' ? 'profile' : previousTab)} 
+                    className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
+                  </button>
+                )}
+                <h2 className="text-xs sm:text-sm font-extrabold capitalize tracking-tight truncate">
+                  {activeTab === 'announcements' ? 'My Registered Events' : activeTab === 'history' ? 'Event History' : 'Notifications'}
+                </h2>
               </div>
             ) : (
               <div className="flex items-center gap-2 shrink-0">
-                <img src="/hive_logo.png" alt="hive logo" className="h-5 w-auto object-contain" />
-                <span className="text-lg font-black tracking-tight">hive</span>
+                <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain" />
+                <span className="text-lg font-black tracking-tight">Hive</span>
               </div>
             )}
           </div>
@@ -352,9 +349,13 @@ const StudentHome = () => {
             {/* TAB 1: CAMPUS FEED */}
             {activeTab === 'feed' && (
               <div className="space-y-6 w-full">
-                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-6">Campus Feed</h2>
+                {/* GLASS BUBBLE HEADING */}
+                <div className="inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                  <h2 className="text-base sm:text-lg font-black tracking-tight">Campus Feed</h2>
+                </div>
+
                 {feedPosts.map((post) => (
-                  <article key={post.id} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
+                  <article key={post.id} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
                     
                     <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-slate-900">
                       <img src={post.clubLogo} alt={post.clubName} className="w-10 h-10 rounded-full object-cover ring-2 ring-amber-400" />
@@ -365,7 +366,7 @@ const StudentHome = () => {
                     </div>
 
                     <div className="relative p-2 sm:p-3 overflow-hidden">
-                      <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-2xl">
+                      <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl">
                         <img 
                           src={post.image} 
                           alt="" 
@@ -373,7 +374,7 @@ const StudentHome = () => {
                         />
                       </div>
                       
-                      <div className="relative aspect-video bg-slate-900 rounded-xl overflow-hidden shadow-lg border border-black/10 dark:border-white/10">
+                      <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-lg border border-black/10 dark:border-white/10">
                         <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
                         <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-amber-400 text-xs px-3 py-1 rounded-full font-semibold border border-amber-400/20">
                           {post.eventDate}
@@ -402,12 +403,16 @@ const StudentHome = () => {
               <div className="h-full flex flex-col w-full">
                 {!selectedEventChat ? (
                   <div className="space-y-4 w-full">
-                    <h2 className="text-2xl font-black tracking-tight mb-4">My Registered Events</h2>
+                    {/* LIQUID GLASS BUBBLE FOR HEADING (DESKTOP ONLY - HIDDEN ON MOBILE TO PREVENT DUPLICATE HEADER) */}
+                    <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                      <h2 className="text-base sm:text-lg font-black tracking-tight">My Registered Events</h2>
+                    </div>
+
                     {registeredEvents.map((evt) => (
                       <button
                         key={evt.id}
                         onClick={() => setSelectedEventChat(evt)}
-                        className="w-full text-left p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
+                        className="w-full text-left p-5 rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
                       >
                         <div className="space-y-1 overflow-hidden pr-2">
                           <div className="text-xs font-bold text-amber-500 uppercase tracking-wider">{evt.clubName}</div>
@@ -425,22 +430,30 @@ const StudentHome = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="flex flex-col min-h-[calc(100vh-12rem)] lg:min-h-0 lg:h-[75vh] bg-transparent lg:bg-white lg:dark:bg-slate-950 lg:border lg:border-slate-200 lg:dark:border-slate-900 rounded-2xl overflow-hidden lg:shadow-sm w-full">
-                    <div className="hidden lg:flex p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 items-center gap-3">
-                      <button onClick={() => setSelectedEventChat(null)} className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800">
-                        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                  /* FULL SCREEN ANNOUNCEMENT VIEW */
+                  <div className="flex flex-col w-full min-h-[calc(100vh-10rem)]">
+                    
+                    {/* LIQUID GLASS BUBBLE HEADER FOR ANNOUNCEMENTS DETAIL (DESKTOP ONLY - HIDDEN ON MOBILE) */}
+                    <div className="hidden lg:inline-flex items-center gap-3 bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-6 self-start max-w-full">
+                      <button 
+                        onClick={() => setSelectedEventChat(null)} 
+                        className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
+                        aria-label="Back"
+                      >
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
                       </button>
-                      <div>
-                        <h3 className="font-bold text-base leading-tight">{selectedEventChat.eventName}</h3>
-                        <p className="text-xs text-amber-500 font-semibold">{selectedEventChat.clubName} Announcements</p>
+                      <div className="min-w-0 overflow-hidden pr-1">
+                        <h3 className="font-black text-sm sm:text-base leading-tight truncate">{selectedEventChat.eventName}</h3>
+                        <p className="text-[11px] text-amber-500 font-bold truncate leading-tight">{selectedEventChat.clubName} Announcements</p>
                       </div>
                     </div>
 
-                    <div className="flex-1 px-1 py-2 lg:p-5 overflow-y-auto space-y-4">
+                    {/* ANNOUNCEMENT MESSAGES */}
+                    <div className="flex-1 space-y-5 w-full">
                       {selectedEventChat.announcements.map((msg) => (
-                        <div key={msg.id} className="flex flex-col items-start max-w-full">
-                          <span className="text-[11px] text-slate-400 mb-1 ml-1">{msg.sender} • {msg.time}</span>
-                          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-xs p-4 text-sm shadow-sm leading-relaxed w-full sm:w-auto sm:max-w-md">
+                        <div key={msg.id} className="flex flex-col items-start w-full">
+                          <span className="text-[11px] text-slate-400 mb-1.5 ml-1">{msg.sender} • {msg.time}</span>
+                          <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-900 rounded-3xl rounded-tl-sm p-5 text-sm shadow-sm leading-relaxed w-full">
                             {msg.message}
                           </div>
                         </div>
@@ -454,9 +467,12 @@ const StudentHome = () => {
             {/* TAB 3: PROFILE SECTION */}
             {activeTab === 'profile' && (
               <div className="space-y-6 w-full">
-                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-4">Student Profile</h2>
+                {/* GLASS BUBBLE HEADING */}
+                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                  <h2 className="text-base sm:text-lg font-black tracking-tight">Student Profile</h2>
+                </div>
                 
-                <div className="flex flex-col items-center bg-white dark:bg-slate-950 p-8 rounded-2xl border border-slate-200 dark:border-slate-900 text-center relative shadow-sm w-full">
+                <div className="flex flex-col items-center bg-white dark:bg-slate-950 p-8 rounded-3xl border border-slate-200 dark:border-slate-900 text-center relative shadow-sm w-full">
                   <div className="relative mb-4">
                     <img src={profilePic} alt="Profile" className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400" />
                     <label htmlFor="pic-upload-desktop" className="absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-md transition-all">
@@ -472,7 +488,7 @@ const StudentHome = () => {
                 <div className="space-y-3 w-full">
                   <button
                     onClick={() => handleTabSwitch('history')}
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 p-4.5 rounded-2xl flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
                   >
                     <span className="flex items-center gap-3">
                       <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -483,7 +499,7 @@ const StudentHome = () => {
 
                   <button
                     onClick={() => setShowEditPassword(true)}
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 p-4.5 rounded-2xl flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
                   >
                     <span className="flex items-center gap-3">
                       <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
@@ -498,9 +514,13 @@ const StudentHome = () => {
             {/* TAB 4: NOTIFICATIONS */}
             {activeTab === 'notifications' && (
               <div className="space-y-4 w-full">
-                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-4">Notifications</h2>
+                {/* GLASS BUBBLE HEADING */}
+                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                  <h2 className="text-base sm:text-lg font-black tracking-tight">Notifications</h2>
+                </div>
+
                 {notifications.map((n) => (
-                  <div key={n.id} className="p-4.5 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-900 shadow-sm hover:border-amber-400 transition-all w-full">
+                  <div key={n.id} className="p-5 bg-white dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-900 shadow-sm hover:border-amber-400 transition-all w-full">
                     <div className="flex justify-between items-center mb-1.5">
                       <span className="font-bold text-base text-slate-900 dark:text-slate-100">{n.title}</span>
                       <span className="text-xs font-medium text-amber-500">{n.time}</span>
@@ -514,9 +534,13 @@ const StudentHome = () => {
             {/* TAB 5: EVENT HISTORY */}
             {activeTab === 'history' && (
               <div className="space-y-4 w-full">
-                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-4">Event Attended History</h2>
+                {/* GLASS BUBBLE HEADING */}
+                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                  <h2 className="text-base sm:text-lg font-black tracking-tight">Event Attended History</h2>
+                </div>
+
                 {attendedHistory.map((h) => (
-                  <div key={h.id} className="p-5 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-900 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
+                  <div key={h.id} className="p-5 bg-white dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-900 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
                     <div className="space-y-1">
                       <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
                       <p className="text-xs text-slate-500">{h.club} • {h.date}</p>
@@ -536,26 +560,10 @@ const StudentHome = () => {
       {/* DESKTOP RIGHT WIDGET PANEL */}
       <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-black border-l border-slate-200 dark:border-slate-900 p-6 z-40 space-y-6 overflow-y-auto">
         <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Registered Events</h3>
-          <div className="space-y-3">
-            {registeredEvents.map((evt) => (
-              <div 
-                key={evt.id}
-                onClick={() => { handleTabSwitch('announcements'); setSelectedEventChat(evt); }}
-                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-amber-400 transition-all"
-              >
-                <div className="text-[10px] font-bold text-amber-500 uppercase">{evt.clubName}</div>
-                <div className="font-bold text-sm">{evt.eventName}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Recent Notifications</h3>
           <div className="space-y-3">
-            {notifications.slice(0, 3).map((n) => (
-              <div key={n.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 text-xs space-y-1">
+            {notifications.slice(0, 4).map((n) => (
+              <div key={n.id} className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-900 text-xs space-y-1">
                 <div className="font-bold text-slate-900 dark:text-slate-100">{n.title}</div>
                 <div className="text-slate-500 dark:text-slate-400">{n.desc}</div>
               </div>
@@ -567,7 +575,7 @@ const StudentHome = () => {
       {/* EDIT PASSWORD MODAL */}
       {showEditPassword && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
-          <div className="bg-white dark:bg-slate-950 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
+          <div className="bg-white dark:bg-slate-950 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-900 pb-3">
               <h3 className="font-bold text-lg">Change Password</h3>
               <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-white">✕</button>
@@ -581,7 +589,7 @@ const StudentHome = () => {
                   required
                   value={passwordForm.oldPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
-                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
                 />
               </div>
               <div>
@@ -591,7 +599,7 @@ const StudentHome = () => {
                   required
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
                 />
               </div>
 
