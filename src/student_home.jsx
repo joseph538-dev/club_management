@@ -1,0 +1,662 @@
+import React, { useState, useEffect } from 'react';
+
+const StudentHome = () => {
+  // Navigation State: 'feed' | 'announcements' | 'profile' | 'notifications' | 'history'
+  const [activeTab, setActiveTab] = useState('feed'); 
+  const [previousTab, setPreviousTab] = useState('feed');
+  const [slideDirection, setSlideDirection] = useState('animate-slide-right');
+  const [isDarkMode, setIsDarkMode] = useState(false); // Default to Light Theme
+  const [isSidebarExpanded, setIsSidebarExpanded] = useState(false); // Default collapsed (Icons only)
+
+  // Tab Index Map for directional sliding logic
+  const TAB_INDICES = { feed: 0, announcements: 1, profile: 2, notifications: 3, history: 4 };
+
+  const handleTabSwitch = (newTab) => {
+    if (newTab === activeTab) return;
+    setPreviousTab(activeTab);
+
+    if (TAB_INDICES[newTab] > TAB_INDICES[activeTab]) {
+      setSlideDirection('animate-slide-right');
+    } else {
+      setSlideDirection('animate-slide-left');
+    }
+
+    setActiveTab(newTab);
+    setSelectedEventChat(null);
+  };
+
+  // Profile States
+  const [profilePic, setProfilePic] = useState('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300');
+  const [studentInfo] = useState({
+    name: 'Devan',
+    studentId: 'TCR24CS024',
+    department: 'Computer Science Engineering',
+    semester: 'Semester 4'
+  });
+
+  // Chat Sub-view & Password Modal
+  const [selectedEventChat, setSelectedEventChat] = useState(null);
+  const [showEditPassword, setShowEditPassword] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
+
+  // Sync Dark Mode
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
+  // Mock Data: Feed Posts
+  const feedPosts = [
+    {
+      id: 1,
+      clubName: 'IEEE Student Branch',
+      clubLogo: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=100',
+      timeAgo: '2 hours ago',
+      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800',
+      title: 'HackHive 2026 - 24hr Hackathon',
+      description: 'Gear up for the biggest annual hackathon on campus! Build solutions, compete with top teams, and win cash prizes worth ₹50,000.',
+      eventDate: 'Sept 15, 2026 • Main Auditorium',
+      regLink: '#'
+    },
+    {
+      id: 2,
+      clubName: 'FOSS Cell',
+      clubLogo: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?auto=format&fit=crop&q=80&w=100',
+      timeAgo: '5 hours ago',
+      image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800',
+      title: 'Linux Kernel Development Workshop',
+      description: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines. Seats are limited!',
+      eventDate: 'Sept 10, 2026 • CS Lab 2',
+      regLink: '#'
+    }
+  ];
+
+  // Mock Data: Registered Events & Admin Announcements
+  const registeredEvents = [
+    {
+      id: 'evt-1',
+      eventName: 'HackHive 2026',
+      clubName: 'IEEE Student Branch',
+      unreadCount: 2,
+      announcements: [
+        { id: 1, sender: 'Club Admin', time: '10:30 AM', message: 'Welcome all registered participants! Please join the official Discord server using the pinned link.' },
+        { id: 2, sender: 'Club Admin', time: '02:15 PM', message: 'Problem statements will be released tomorrow at 9:00 AM sharp. Get your repositories ready!' }
+      ]
+    },
+    {
+      id: 'evt-2',
+      eventName: 'RoboWars Workshop',
+      clubName: 'Robotics Club',
+      unreadCount: 0,
+      announcements: [
+        { id: 1, sender: 'Robotics Convener', time: 'Yesterday', message: 'Components list has been uploaded. Please bring your microcontrollers.' }
+      ]
+    }
+  ];
+
+  // Mock Data: Notifications
+  const notifications = [
+    { id: 1, title: 'Registration Approved', desc: 'Your registration for HackHive 2026 has been confirmed.', time: '1h ago' },
+    { id: 2, title: 'New Announcement', desc: 'IEEE Club posted an update in HackHive 2026.', time: '2h ago' },
+    { id: 3, title: 'Event Permission Granted', desc: 'FOSS Cell workshop venue confirmed.', time: '1d ago' },
+    { id: 4, title: 'Certificate Released', desc: 'Your certificate for Web3 Summit is available.', time: '2d ago' }
+  ];
+
+  // Mock Data: Attended History
+  const attendedHistory = [
+    { id: 1, title: 'Web3 & AI Summit', date: 'August 12, 2026', club: 'TinkerHub', status: 'Attended' },
+    { id: 2, title: 'Git & GitHub Bootcamp', date: 'July 28, 2026', club: 'FOSS Cell', status: 'Attended' },
+    { id: 3, title: 'StackOnam 2025', date: 'Sept 05, 2025', club: 'College Union', status: 'Attended' }
+  ];
+
+  // Handle Profile Picture Change
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setProfilePic(imageUrl);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-black text-slate-900 dark:text-white transition-colors duration-300 flex relative">
+      
+      {/* DIRECTIONAL SLIDE ANIMATIONS */}
+      <style>{`
+        @keyframes slideInFromRight {
+          from { opacity: 0; transform: translateX(20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInFromLeft {
+          from { opacity: 0; transform: translateX(-20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        .animate-slide-right { animation: slideInFromRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-slide-left { animation: slideInFromLeft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      `}</style>
+
+      {/* DESKTOP FLOATING LIQUID GLASS SIDEBAR */}
+      <aside className={`hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 p-4 transition-all duration-300 gap-3 ${isSidebarExpanded ? 'w-64' : 'w-20'}`}>
+        
+        {/* BUBBLE 1: TOGGLE BUTTON & LOGO */}
+        <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center justify-center relative">
+          <button
+            onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
+            className={`w-full flex items-center ${isSidebarExpanded ? 'justify-between px-2.5 py-1.5' : 'justify-center py-2'} rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200`}
+            aria-label="Toggle Sidebar Menu"
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+
+            {isSidebarExpanded && (
+              <div className="flex items-center gap-2 animate-slide-right overflow-hidden">
+                <img src="/hive_logo.png" alt="hive logo" className="h-5 w-auto object-contain" />
+                <span className="text-lg font-black tracking-tight">hive</span>
+              </div>
+            )}
+          </button>
+        </div>
+
+        {/* BUBBLE 2: NAVIGATION LINKS */}
+        <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex flex-col gap-1.5">
+          <button
+            onClick={() => handleTabSwitch('feed')}
+            title="Campus Feed"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+              activeTab === 'feed' 
+                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            {isSidebarExpanded && <span className="truncate">Campus Feed</span>}
+          </button>
+
+          <button
+            onClick={() => handleTabSwitch('announcements')}
+            title="Announcements"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all relative ${
+              activeTab === 'announcements' 
+                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
+              {isSidebarExpanded && <span className="truncate">Announcements</span>}
+            </div>
+            {isSidebarExpanded ? (
+              <span className="bg-slate-950/10 dark:bg-white/10 text-slate-900 dark:text-white text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0">2</span>
+            ) : (
+              <span className="absolute top-2 right-2.5 w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+            )}
+          </button>
+
+          <button
+            onClick={() => handleTabSwitch('notifications')}
+            title="Notifications"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+              activeTab === 'notifications' 
+                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+            {isSidebarExpanded && <span className="truncate">Notifications</span>}
+          </button>
+
+          <button
+            onClick={() => handleTabSwitch('history')}
+            title="Event History"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+              activeTab === 'history' 
+                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            {isSidebarExpanded && <span className="truncate">Event History</span>}
+          </button>
+
+          <button
+            onClick={() => handleTabSwitch('profile')}
+            title="My Profile"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-2xl font-bold text-sm transition-all ${
+              activeTab === 'profile' 
+                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+            {isSidebarExpanded && <span className="truncate">My Profile</span>}
+          </button>
+        </div>
+
+        {/* BUBBLE 3: PROFILE & THEME TOGGLE (PINNED TO BOTTOM) */}
+        <div className="mt-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex flex-col gap-2">
+          
+          {/* THEME TOGGLE BUTTON */}
+          <button
+            onClick={() => setIsDarkMode(!isDarkMode)}
+            title="Toggle Theme"
+            className={`w-full flex items-center ${isSidebarExpanded ? 'justify-between px-3.5 py-2.5' : 'justify-center py-2.5'} rounded-2xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-amber-400 transition-all font-bold text-xs`}
+          >
+            <div className="flex items-center gap-2">
+              {isDarkMode ? (
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+              )}
+              {isSidebarExpanded && <span>{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>}
+            </div>
+          </button>
+
+          {/* USER PROFILE INFO */}
+          <div className={`w-full flex items-center ${isSidebarExpanded ? 'gap-3 p-2' : 'justify-center p-1'} rounded-2xl bg-black/5 dark:bg-white/5`}>
+            <img src={profilePic} alt="Profile" className="w-9 h-9 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
+            {isSidebarExpanded && (
+              <div className="overflow-hidden min-w-0">
+                <h4 className="font-bold text-xs truncate leading-tight">{studentInfo.name}</h4>
+                <p className="text-[10px] text-amber-500 font-semibold truncate leading-tight">{studentInfo.studentId}</p>
+              </div>
+            )}
+          </div>
+
+        </div>
+
+      </aside>
+
+      {/* CENTER MAIN WRAPPER */}
+      <div className={`flex-1 transition-all duration-300 ${isSidebarExpanded ? 'lg:pl-64' : 'lg:pl-24'} lg:pr-80 w-full min-h-screen flex flex-col pt-18 pb-28 lg:py-0 overflow-x-hidden`}>
+        
+        {/* APPLE LIQUID GLASS FLOATING MOBILE TOP BAR */}
+        <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+          
+          {/* BUBBLE 1: BRAND LOGO / EVENT CHAT / SUB-VIEW TITLE */}
+          <div className="pointer-events-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-2 max-w-[70%] min-w-0">
+            {selectedEventChat ? (
+              <div className="flex items-center gap-2 min-w-0">
+                <button 
+                  onClick={() => setSelectedEventChat(null)} 
+                  className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
+                  aria-label="Back"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <div className="min-w-0 overflow-hidden">
+                  <h2 className="text-xs font-extrabold tracking-tight truncate leading-snug">{selectedEventChat.eventName}</h2>
+                  <p className="text-[10px] text-amber-500 font-bold truncate leading-none">{selectedEventChat.clubName}</p>
+                </div>
+              </div>
+            ) : activeTab === 'notifications' || activeTab === 'history' ? (
+              <div className="flex items-center gap-1.5 min-w-0">
+                <button 
+                  onClick={() => handleTabSwitch(activeTab === 'history' ? 'profile' : previousTab)} 
+                  className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <h2 className="text-sm font-extrabold capitalize tracking-tight truncate">{activeTab === 'history' ? 'Event History' : 'Notifications'}</h2>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 shrink-0">
+                <img src="/hive_logo.png" alt="hive logo" className="h-5 w-auto object-contain" />
+                <span className="text-lg font-black tracking-tight">hive</span>
+              </div>
+            )}
+          </div>
+
+          {/* BUBBLE 2: THEME SWITCH & NOTIFICATIONS (VISIBLE ONLY ON HOME/FEED PAGE) */}
+          {activeTab === 'feed' && !selectedEventChat && (
+            <div className="pointer-events-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-2.5 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-1 shrink-0">
+              <button
+                onClick={() => setIsDarkMode(!isDarkMode)}
+                className="p-1.5 rounded-full text-slate-700 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all"
+                aria-label="Toggle Theme"
+              >
+                {isDarkMode ? (
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                  </svg>
+                ) : (
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                  </svg>
+                )}
+              </button>
+
+              <button
+                onClick={() => handleTabSwitch('notifications')}
+                className="p-1.5 rounded-full text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 relative transition-all"
+                aria-label="View Notifications"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                <span className="absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+              </button>
+            </div>
+          )}
+        </header>
+
+        {/* MAIN DYNAMIC CONTENT AREA */}
+        <main className="flex-1 p-4 lg:p-8 max-w-2xl mx-auto w-full box-border overflow-x-hidden">
+          <div key={activeTab + (selectedEventChat ? '-chat' : '')} className={`${slideDirection} w-full`}>
+            
+            {/* TAB 1: CAMPUS FEED */}
+            {activeTab === 'feed' && (
+              <div className="space-y-6 w-full">
+                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-6">Campus Feed</h2>
+                {feedPosts.map((post) => (
+                  <article key={post.id} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
+                    
+                    <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-slate-900">
+                      <img src={post.clubLogo} alt={post.clubName} className="w-10 h-10 rounded-full object-cover ring-2 ring-amber-400" />
+                      <div>
+                        <h4 className="font-bold text-sm leading-tight">{post.clubName}</h4>
+                        <span className="text-[11px] text-slate-400">{post.timeAgo}</span>
+                      </div>
+                    </div>
+
+                    <div className="relative p-2 sm:p-3 overflow-hidden">
+                      <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-2xl">
+                        <img 
+                          src={post.image} 
+                          alt="" 
+                          className="w-full h-full object-cover blur-2xl opacity-60 dark:opacity-50 scale-110 saturate-150" 
+                        />
+                      </div>
+                      
+                      <div className="relative aspect-video bg-slate-900 rounded-xl overflow-hidden shadow-lg border border-black/10 dark:border-white/10">
+                        <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
+                        <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-amber-400 text-xs px-3 py-1 rounded-full font-semibold border border-amber-400/20">
+                          {post.eventDate}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-5 pt-2 space-y-3">
+                      <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-snug">{post.title}</h3>
+                      <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{post.description}</p>
+                      
+                      <a
+                        href={post.regLink}
+                        className="block w-full text-center bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-full shadow-md transition-all active:scale-[0.98] mt-3"
+                      >
+                        Register Now
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {/* TAB 2: ANNOUNCEMENTS & REGISTERED EVENTS */}
+            {activeTab === 'announcements' && (
+              <div className="h-full flex flex-col w-full">
+                {!selectedEventChat ? (
+                  <div className="space-y-4 w-full">
+                    <h2 className="text-2xl font-black tracking-tight mb-4">My Registered Events</h2>
+                    {registeredEvents.map((evt) => (
+                      <button
+                        key={evt.id}
+                        onClick={() => setSelectedEventChat(evt)}
+                        className="w-full text-left p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
+                      >
+                        <div className="space-y-1 overflow-hidden pr-2">
+                          <div className="text-xs font-bold text-amber-500 uppercase tracking-wider">{evt.clubName}</div>
+                          <div className="font-bold text-slate-900 dark:text-white text-lg truncate">{evt.eventName}</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {evt.announcements[evt.announcements.length - 1]?.message}
+                          </div>
+                        </div>
+                        {evt.unreadCount > 0 && (
+                          <span className="bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 rounded-full shrink-0">
+                            {evt.unreadCount} new
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-col min-h-[calc(100vh-12rem)] lg:min-h-0 lg:h-[75vh] bg-transparent lg:bg-white lg:dark:bg-slate-950 lg:border lg:border-slate-200 lg:dark:border-slate-900 rounded-2xl overflow-hidden lg:shadow-sm w-full">
+                    <div className="hidden lg:flex p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 items-center gap-3">
+                      <button onClick={() => setSelectedEventChat(null)} className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800">
+                        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                      </button>
+                      <div>
+                        <h3 className="font-bold text-base leading-tight">{selectedEventChat.eventName}</h3>
+                        <p className="text-xs text-amber-500 font-semibold">{selectedEventChat.clubName} Announcements</p>
+                      </div>
+                    </div>
+
+                    <div className="flex-1 px-1 py-2 lg:p-5 overflow-y-auto space-y-4">
+                      {selectedEventChat.announcements.map((msg) => (
+                        <div key={msg.id} className="flex flex-col items-start max-w-full">
+                          <span className="text-[11px] text-slate-400 mb-1 ml-1">{msg.sender} • {msg.time}</span>
+                          <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl rounded-tl-xs p-4 text-sm shadow-sm leading-relaxed w-full sm:w-auto sm:max-w-md">
+                            {msg.message}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: PROFILE SECTION */}
+            {activeTab === 'profile' && (
+              <div className="space-y-6 w-full">
+                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-4">Student Profile</h2>
+                
+                <div className="flex flex-col items-center bg-white dark:bg-slate-950 p-8 rounded-2xl border border-slate-200 dark:border-slate-900 text-center relative shadow-sm w-full">
+                  <div className="relative mb-4">
+                    <img src={profilePic} alt="Profile" className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400" />
+                    <label htmlFor="pic-upload-desktop" className="absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-md transition-all">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                    </label>
+                    <input id="pic-upload-desktop" type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                  </div>
+                  <h2 className="text-2xl font-bold">{studentInfo.name}</h2>
+                  <p className="text-sm text-amber-500 font-semibold mt-1">{studentInfo.studentId}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">{studentInfo.department} • {studentInfo.semester}</p>
+                </div>
+
+                <div className="space-y-3 w-full">
+                  <button
+                    onClick={() => handleTabSwitch('history')}
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 p-4.5 rounded-2xl flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                  >
+                    <span className="flex items-center gap-3">
+                      <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                      Event Attended History
+                    </span>
+                    <svg className="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </button>
+
+                  <button
+                    onClick={() => setShowEditPassword(true)}
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 p-4.5 rounded-2xl flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                  >
+                    <span className="flex items-center gap-3">
+                      <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                      Edit Password
+                    </span>
+                    <svg className="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: NOTIFICATIONS */}
+            {activeTab === 'notifications' && (
+              <div className="space-y-4 w-full">
+                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-4">Notifications</h2>
+                {notifications.map((n) => (
+                  <div key={n.id} className="p-4.5 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-900 shadow-sm hover:border-amber-400 transition-all w-full">
+                    <div className="flex justify-between items-center mb-1.5">
+                      <span className="font-bold text-base text-slate-900 dark:text-slate-100">{n.title}</span>
+                      <span className="text-xs font-medium text-amber-500">{n.time}</span>
+                    </div>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{n.desc}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* TAB 5: EVENT HISTORY */}
+            {activeTab === 'history' && (
+              <div className="space-y-4 w-full">
+                <h2 className="hidden lg:block text-2xl font-black tracking-tight mb-4">Event Attended History</h2>
+                {attendedHistory.map((h) => (
+                  <div key={h.id} className="p-5 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-900 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
+                      <p className="text-xs text-slate-500">{h.club} • {h.date}</p>
+                    </div>
+                    <span className="text-xs bg-emerald-500/10 text-emerald-500 font-bold px-3 py-1.5 rounded-full">
+                      {h.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+          </div>
+        </main>
+      </div>
+
+      {/* DESKTOP RIGHT WIDGET PANEL */}
+      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-black border-l border-slate-200 dark:border-slate-900 p-6 z-40 space-y-6 overflow-y-auto">
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Registered Events</h3>
+          <div className="space-y-3">
+            {registeredEvents.map((evt) => (
+              <div 
+                key={evt.id}
+                onClick={() => { handleTabSwitch('announcements'); setSelectedEventChat(evt); }}
+                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-amber-400 transition-all"
+              >
+                <div className="text-[10px] font-bold text-amber-500 uppercase">{evt.clubName}</div>
+                <div className="font-bold text-sm">{evt.eventName}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Recent Notifications</h3>
+          <div className="space-y-3">
+            {notifications.slice(0, 3).map((n) => (
+              <div key={n.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 text-xs space-y-1">
+                <div className="font-bold text-slate-900 dark:text-slate-100">{n.title}</div>
+                <div className="text-slate-500 dark:text-slate-400">{n.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      {/* EDIT PASSWORD MODAL */}
+      {showEditPassword && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
+          <div className="bg-white dark:bg-slate-950 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-900 pb-3">
+              <h3 className="font-bold text-lg">Change Password</h3>
+              <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-white">✕</button>
+            </div>
+            
+            <form onSubmit={(e) => { e.preventDefault(); setShowEditPassword(false); }} className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Current Password</label>
+                <input
+                  type="password"
+                  required
+                  value={passwordForm.oldPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">New Password</label>
+                <input
+                  type="password"
+                  required
+                  value={passwordForm.newPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                />
+              </div>
+
+              <div className="flex justify-between items-center pt-1">
+                <a href="#" className="text-xs font-semibold text-amber-500 hover:underline">Forgot password?</a>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-amber-400 dark:bg-amber-500 text-slate-950 font-bold py-3 rounded-full hover:bg-amber-500 dark:hover:bg-amber-400 active:scale-95 transition-all mt-2"
+              >
+                Update Password
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* APPLE LIQUID GLASS FLOATING MOBILE NAVIGATION BAR */}
+      <nav className="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-xs z-50 bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-1.5 flex justify-between items-center rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.7)]">
+        <button
+          onClick={() => handleTabSwitch('feed')}
+          className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
+            activeTab === 'feed' 
+              ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] scale-105' 
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+          aria-label="Feed Home"
+        >
+          <svg className="w-5 h-5" fill={activeTab === 'feed' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </button>
+
+        <button
+          onClick={() => handleTabSwitch('announcements')}
+          className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
+            activeTab === 'announcements' 
+              ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] scale-105' 
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+          aria-label="Announcements"
+        >
+          <svg className="w-5 h-5" fill={activeTab === 'announcements' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+          </svg>
+        </button>
+
+        <button
+          onClick={() => handleTabSwitch('profile')}
+          className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
+            activeTab === 'profile' || activeTab === 'history' 
+              ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] scale-105' 
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+          aria-label="Profile"
+        >
+          <svg className="w-5 h-5" fill={activeTab === 'profile' || activeTab === 'history' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </button>
+      </nav>
+
+    </div>
+  );
+};
+
+export default StudentHome;
