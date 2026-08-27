@@ -119,7 +119,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-black transition-colors duration-300 relative overflow-hidden">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-[#36393E] transition-colors duration-300 relative overflow-hidden">
       
       {/* THEME TOGGLE BUTTON */}
       <button
@@ -139,7 +139,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
       </button>
 
       {/* LEFT PANEL - Desktop Only */}
-      <div className="hidden lg:flex lg:w-1/2 bg-slate-50 dark:bg-black p-12 flex-col justify-between relative overflow-hidden transition-colors duration-300">
+      <div className="hidden lg:flex lg:w-1/2 bg-slate-50 dark:bg-[#36393E] p-12 flex-col justify-between relative overflow-hidden transition-colors duration-300">
         
         {/* Decorative Background Patterns & Ambient Glow */}
         <div className="absolute inset-0 opacity-[0.05] dark:opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(currentColor 0.5px, transparent 0.5px)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 10px 10px' }}></div>
@@ -173,7 +173,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
       </div>
 
       {/* RIGHT PANEL - Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 sm:px-12 xl:px-24 pt-20 lg:pt-12 bg-slate-50 dark:bg-black transition-colors duration-300 relative">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 sm:px-12 xl:px-24 pt-20 lg:pt-12 bg-slate-50 dark:bg-[#36393E] transition-colors duration-300 relative">
         
         {/* Ambient Glow behind Glass Card */}
         <div className="absolute w-80 h-80 bg-amber-400/20 dark:bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>

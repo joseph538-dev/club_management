@@ -122,7 +122,7 @@ const StudentHome = ({ student, onLogout }) => {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-black text-slate-900 dark:text-white transition-colors duration-300 flex relative">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative">
       
       {/* DIRECTIONAL SLIDE ANIMATIONS */}
       <style>{`
@@ -573,7 +573,7 @@ const StudentHome = ({ student, onLogout }) => {
       </div>
 
       {/* DESKTOP RIGHT WIDGET PANEL */}
-      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-black border-l border-slate-200 dark:border-slate-900 p-6 z-40 space-y-6 overflow-y-auto">
+      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-[#36393E] border-l border-slate-200 dark:border-slate-900 p-6 z-40 space-y-6 overflow-y-auto">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Recent Notifications</h3>
           <div className="space-y-3">

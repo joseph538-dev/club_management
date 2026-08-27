@@ -3,3 +3,8 @@
 @tailwind components;
 @tailwind utilities;
 @custom-variant dark (&:where(.dark, .dark *));
+
+html.dark,
+body.dark {
+  background-color: #36393E;
+}
