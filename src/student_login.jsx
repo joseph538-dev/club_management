@@ -124,7 +124,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
       {/* THEME TOGGLE BUTTON */}
       <button
         onClick={() => setIsDarkMode(!isDarkMode)}
-        className="absolute top-6 right-6 z-50 p-3 rounded-full bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 text-slate-700 dark:text-amber-400 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] hover:scale-105 transition-all duration-200"
+        className="absolute top-6 right-6 z-50 p-3 rounded-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 text-slate-700 dark:text-amber-400 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] hover:scale-105 transition-all duration-200"
         aria-label="Toggle Dark Mode"
       >
         {isDarkMode ? (
@@ -167,7 +167,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
         </div>
 
         {/* BOTTOM SECTION: Footer */}
-        <div className="relative z-10 text-slate-500 text-sm font-medium transition-colors">
+        <div className="relative z-10 text-slate-500 dark:text-slate-400 text-sm font-medium transition-colors">
           © {new Date().getFullYear()} Hive technologies. All rights reserved.
         </div>
       </div>
@@ -185,7 +185,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
         </div>
 
         {/* LIQUID GLASS FORM CONTAINER BOX */}
-        <div className="mx-auto w-full max-w-sm lg:max-w-md relative z-10 bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-8 sm:p-10 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.7)]">
+        <div className="mx-auto w-full max-w-sm lg:max-w-md relative z-10 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-8 sm:p-10 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)]">
           <div className="mb-8 text-left">
             <h2 className="text-3xl font-black tracking-tight text-slate-950 dark:text-white">
               Student Login
@@ -209,7 +209,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
                   placeholder="e.g. TCR24CS024"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/60 dark:bg-slate-950/60 shadow-inner ring-1 ring-inset ring-slate-200 dark:ring-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
+                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/60 dark:bg-[#3A3D44]/70 shadow-inner ring-1 ring-inset ring-slate-200 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/60 dark:bg-slate-950/60 shadow-inner ring-1 ring-inset ring-slate-200 dark:ring-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
+                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/60 dark:bg-[#3A3D44]/70 shadow-inner ring-1 ring-inset ring-slate-200 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
                 />
               </div>
             </div>

@@ -142,7 +142,7 @@ const StudentHome = ({ student, onLogout }) => {
       <aside className={`hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 p-4 transition-all duration-300 gap-3 ${isSidebarExpanded ? 'w-64' : 'w-20'}`}>
         
         {/* BUBBLE 1: HAMBURGER (LEFT), LOGO & NAME (RIGHT) - ALWAYS VISIBLE */}
-        <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-2.5 w-max">
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max">
           <button
             onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
             className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
@@ -160,7 +160,7 @@ const StudentHome = ({ student, onLogout }) => {
         </div>
 
         {/* BUBBLE 2: NAVIGATION LINKS */}
-        <div className="bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex flex-col gap-1.5">
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-1.5">
           <button
             onClick={() => handleTabSwitch('feed')}
             title="Campus Feed"
@@ -222,7 +222,7 @@ const StudentHome = ({ student, onLogout }) => {
         </div>
 
         {/* BUBBLE 3: THEME TOGGLE & CLICKABLE PROFILE CARD (PINNED TO BOTTOM) */}
-        <div className="mt-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex flex-col gap-2">
+        <div className="mt-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-2">
           
           {/* THEME TOGGLE BUTTON */}
           <button
@@ -274,7 +274,7 @@ const StudentHome = ({ student, onLogout }) => {
         <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
           
           {/* BUBBLE 1: BRAND LOGO / EVENT CHAT / SUB-VIEW TITLE */}
-          <div className="pointer-events-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-2 max-w-[75%] min-w-0">
+          <div className="pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2 max-w-[75%] min-w-0">
             {selectedEventChat ? (
               <div className="flex items-center gap-2 min-w-0">
                 <button 
@@ -313,7 +313,7 @@ const StudentHome = ({ student, onLogout }) => {
 
           {/* BUBBLE 2: THEME SWITCH & NOTIFICATIONS (VISIBLE ONLY ON HOME/FEED PAGE) */}
           {activeTab === 'feed' && !selectedEventChat && (
-            <div className="pointer-events-auto bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-2.5 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] flex items-center gap-1 shrink-0">
+            <div className="pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-2.5 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-1 shrink-0">
               <button
                 onClick={() => setIsDarkMode(!isDarkMode)}
                 className="p-1.5 rounded-full text-slate-700 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all"
@@ -350,14 +350,14 @@ const StudentHome = ({ student, onLogout }) => {
             {activeTab === 'feed' && (
               <div className="space-y-6 w-full">
                 {/* GLASS BUBBLE HEADING */}
-                <div className="inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                <div className="inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Campus Feed</h2>
                 </div>
 
                 {feedPosts.map((post) => (
-                  <article key={post.id} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
+                  <article key={post.id} className="bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
                     
-                    <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-slate-900">
+                    <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-white/5">
                       <img src={post.clubLogo} alt={post.clubName} className="w-10 h-10 rounded-full object-cover ring-2 ring-amber-400" />
                       <div>
                         <h4 className="font-bold text-sm leading-tight">{post.clubName}</h4>
@@ -404,7 +404,7 @@ const StudentHome = ({ student, onLogout }) => {
                 {!selectedEventChat ? (
                   <div className="space-y-4 w-full">
                     {/* LIQUID GLASS BUBBLE FOR HEADING (DESKTOP ONLY - HIDDEN ON MOBILE TO PREVENT DUPLICATE HEADER) */}
-                    <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                    <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                       <h2 className="text-base sm:text-lg font-black tracking-tight">My Registered Events</h2>
                     </div>
 
@@ -412,7 +412,7 @@ const StudentHome = ({ student, onLogout }) => {
                       <button
                         key={evt.id}
                         onClick={() => setSelectedEventChat(evt)}
-                        className="w-full text-left p-5 rounded-3xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
+                        className="w-full text-left p-5 rounded-3xl bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
                       >
                         <div className="space-y-1 overflow-hidden pr-2">
                           <div className="text-xs font-bold text-amber-500 uppercase tracking-wider">{evt.clubName}</div>
@@ -434,7 +434,7 @@ const StudentHome = ({ student, onLogout }) => {
                   <div className="flex flex-col w-full min-h-[calc(100vh-10rem)]">
                     
                     {/* LIQUID GLASS BUBBLE HEADER FOR ANNOUNCEMENTS DETAIL (DESKTOP ONLY - HIDDEN ON MOBILE) */}
-                    <div className="hidden lg:inline-flex items-center gap-3 bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-6 self-start max-w-full">
+                    <div className="hidden lg:inline-flex items-center gap-3 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6 self-start max-w-full">
                       <button 
                         onClick={() => setSelectedEventChat(null)} 
                         className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
@@ -453,7 +453,7 @@ const StudentHome = ({ student, onLogout }) => {
                       {selectedEventChat.announcements.map((msg) => (
                         <div key={msg.id} className="flex flex-col items-start w-full">
                           <span className="text-[11px] text-slate-400 mb-1.5 ml-1">{msg.sender} • {msg.time}</span>
-                          <div className="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-900 rounded-3xl rounded-tl-sm p-5 text-sm shadow-sm leading-relaxed w-full">
+                          <div className="bg-white dark:bg-[#40444B] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/5 rounded-3xl rounded-tl-sm p-5 text-sm shadow-sm leading-relaxed w-full">
                             {msg.message}
                           </div>
                         </div>
@@ -468,11 +468,11 @@ const StudentHome = ({ student, onLogout }) => {
             {activeTab === 'profile' && (
               <div className="space-y-6 w-full">
                 {/* GLASS BUBBLE HEADING */}
-                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Student Profile</h2>
                 </div>
                 
-                <div className="flex flex-col items-center bg-white dark:bg-slate-950 p-8 rounded-3xl border border-slate-200 dark:border-slate-900 text-center relative shadow-sm w-full">
+                <div className="flex flex-col items-center bg-white dark:bg-[#40444B] p-8 rounded-3xl border border-slate-200 dark:border-white/5 text-center relative shadow-sm w-full">
                   <div className="relative mb-4">
                     <img src={profilePic} alt="Profile" className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400" />
                     <label htmlFor="pic-upload-desktop" className="absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-md transition-all">
@@ -488,7 +488,7 @@ const StudentHome = ({ student, onLogout }) => {
                 <div className="space-y-3 w-full">
                   <button
                     onClick={() => handleTabSwitch('history')}
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                    className="w-full bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
                   >
                     <span className="flex items-center gap-3">
                       <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -499,7 +499,7 @@ const StudentHome = ({ student, onLogout }) => {
 
                   <button
                     onClick={() => setShowEditPassword(true)}
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                    className="w-full bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
                   >
                     <span className="flex items-center gap-3">
                       <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
@@ -530,12 +530,12 @@ const StudentHome = ({ student, onLogout }) => {
             {activeTab === 'notifications' && (
               <div className="space-y-4 w-full">
                 {/* GLASS BUBBLE HEADING */}
-                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Notifications</h2>
                 </div>
 
                 {notifications.map((n) => (
-                  <div key={n.id} className="p-5 bg-white dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-900 shadow-sm hover:border-amber-400 transition-all w-full">
+                  <div key={n.id} className="p-5 bg-white dark:bg-[#40444B] rounded-3xl border border-slate-200 dark:border-white/20 shadow-sm hover:border-amber-400 transition-all w-full">
                     <div className="flex justify-between items-center mb-1.5">
                       <span className="font-bold text-base text-slate-900 dark:text-slate-100">{n.title}</span>
                       <span className="text-xs font-medium text-amber-500">{n.time}</span>
@@ -550,15 +550,15 @@ const StudentHome = ({ student, onLogout }) => {
             {activeTab === 'history' && (
               <div className="space-y-4 w-full">
                 {/* GLASS BUBBLE HEADING */}
-                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(0,0,0,0.6)] mb-2">
+                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Event Attended History</h2>
                 </div>
 
                 {attendedHistory.map((h) => (
-                  <div key={h.id} className="p-5 bg-white dark:bg-slate-950 rounded-3xl border border-slate-200 dark:border-slate-900 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
+                  <div key={h.id} className="p-5 bg-white dark:bg-[#40444B] rounded-3xl border border-slate-200 dark:border-white/5 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
                     <div className="space-y-1">
                       <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
-                      <p className="text-xs text-slate-500">{h.club} • {h.date}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{h.club} • {h.date}</p>
                     </div>
                     <span className="text-xs bg-emerald-500/10 text-emerald-500 font-bold px-3 py-1.5 rounded-full">
                       {h.status}
@@ -573,12 +573,12 @@ const StudentHome = ({ student, onLogout }) => {
       </div>
 
       {/* DESKTOP RIGHT WIDGET PANEL */}
-      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-[#36393E] border-l border-slate-200 dark:border-slate-900 p-6 z-40 space-y-6 overflow-y-auto">
+      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-[#36393E] border-l border-slate-200 dark:border-white/5 p-6 z-40 space-y-6 overflow-y-auto">
         <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Recent Notifications</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-white mb-4">Recent Notifications</h3>
           <div className="space-y-3">
             {notifications.slice(0, 4).map((n) => (
-              <div key={n.id} className="p-4 rounded-3xl bg-slate-50 dark:bg-slate-900 text-xs space-y-1">
+              <div key={n.id} className="p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1">
                 <div className="font-bold text-slate-900 dark:text-slate-100">{n.title}</div>
                 <div className="text-slate-500 dark:text-slate-400">{n.desc}</div>
               </div>
@@ -590,8 +590,8 @@ const StudentHome = ({ student, onLogout }) => {
       {/* EDIT PASSWORD MODAL */}
       {showEditPassword && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
-          <div className="bg-white dark:bg-slate-950 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-900 pb-3">
+          <div className="bg-white dark:bg-[#40444B] w-full max-w-sm rounded-3xl border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-100 dark:border-white/10 pb-3">
               <h3 className="font-bold text-lg">Change Password</h3>
               <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-white">✕</button>
             </div>
@@ -604,7 +604,7 @@ const StudentHome = ({ student, onLogout }) => {
                   required
                   value={passwordForm.oldPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
-                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
                 />
               </div>
               <div>
@@ -614,7 +614,7 @@ const StudentHome = ({ student, onLogout }) => {
                   required
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
                 />
               </div>
 
@@ -634,7 +634,7 @@ const StudentHome = ({ student, onLogout }) => {
       )}
 
       {/* APPLE LIQUID GLASS FLOATING MOBILE NAVIGATION BAR */}
-      <nav className="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-xs z-50 bg-white/40 dark:bg-slate-900/40 backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/10 p-1.5 flex justify-between items-center rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_12px_32px_rgba(0,0,0,0.7)]">
+      <nav className="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-xs z-50 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-1.5 flex justify-between items-center rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)]">
         <button
           onClick={() => handleTabSwitch('feed')}
           className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
