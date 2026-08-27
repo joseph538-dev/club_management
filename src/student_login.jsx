@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
-const StudentLogin = () => {
+const StudentLogin = ({ onLoginSuccess }) => {
   const [studentId, setStudentId] = useState('');
   const [password, setPassword] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (isDarkMode) {
@@ -13,9 +15,107 @@ const StudentLogin = () => {
     }
   }, [isDarkMode]);
 
-  const handleLogin = (e) => {
+  /* ======================================================================================
+   * STEP n+1: BACKEND VERIFICATION LOGIC (Server Hook & Mock)
+   * ======================================================================================
+   * The backend authentication service is not yet developed. This hook serves as the integration
+   * point for verifying whether a student is valid with the Hive backend API.
+   *
+   * --- FUTURE PRODUCTION INTEGRATION BLUEPRINT ---
+   * When the backend server is ready, replace the mock logic below with the actual fetch/axios call:
+   *
+   * async function verifyStudentWithBackend({ studentId, password }) {
+   *   try {
+   *     const response = await fetch('/api/v1/auth/student-login', {
+   *       method: 'POST',
+   *       headers: {
+   *         'Content-Type': 'application/json',
+   *         'Accept': 'application/json',
+   *       },
+   *       body: JSON.stringify({
+   *         studentId: studentId.trim(),
+   *         password: password,
+   *       }),
+   *     });
+   *
+   *     const result = await response.json();
+   *
+   *     if (!response.ok || !result.success) {
+   *       return {
+   *         isValid: false,
+   *         error: result.message || 'Invalid Student ID or password.',
+   *       };
+   *     }
+   *
+   *     // Save session/JWT token if returned
+   *     if (result.token) {
+   *       localStorage.setItem('hive_auth_token', result.token);
+   *     }
+   *
+   *     return {
+   *       isValid: true,
+   *       student: result.student,
+   *     };
+   *   } catch (error) {
+   *     console.error('Failed to communicate with authentication server:', error);
+   *     return {
+   *       isValid: false,
+   *       error: 'Unable to connect to authentication server. Please check your network.',
+   *     };
+   *   }
+   * }
+   * ====================================================================================== */
+
+  /**
+   * Mock Server Verification function for testing purposes.
+   * As specified: For testing purposes, this check will always return true for now.
+   */
+  const verifyStudentCredentials = async (credentials) => {
+    // Simulate realistic network roundtrip latency for testing UX
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    // Mock confirmation response (always valid for frontend testing)
+    const mockConfirmation = {
+      isValid: true,
+      student: {
+        name: 'Devan',
+        studentId: credentials.studentId || 'TCR24CS024',
+        department: 'Computer Science Engineering',
+        semester: 'Semester 4',
+      },
+      token: 'mock-jwt-token-hive-dev',
+    };
+
+    return mockConfirmation;
+  };
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    console.log('Logging in to Hive with:', studentId, password);
+    setErrorMessage('');
+    setIsLoading(true);
+
+    try {
+      console.log('Step n: Initiating student login for:', studentId);
+
+      // Step n+1: Receive confirmation from server whether the student login is valid or not
+      const confirmation = await verifyStudentCredentials({ studentId, password });
+
+      if (confirmation.isValid) {
+        console.log('Step n+1: Server confirmed student is valid! (Mock check passed)');
+        
+        // Step n+2: Go to home page
+        if (onLoginSuccess) {
+          onLoginSuccess(confirmation.student);
+        }
+      } else {
+        setErrorMessage(confirmation.error || 'Invalid student credentials.');
+      }
+    } catch (err) {
+      console.error('Error during student login verification:', err);
+      setErrorMessage('An unexpected error occurred during verification.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -137,12 +237,29 @@ const StudentLogin = () => {
               </div>
             </div>
 
+            {errorMessage && (
+              <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold text-center">
+                {errorMessage}
+              </div>
+            )}
+
             <div className="pt-2">
               <button
                 type="submit"
-                className="flex w-full justify-center rounded-full bg-amber-400 dark:bg-amber-500 px-5 py-4 text-sm font-black text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.35)] hover:bg-amber-500 dark:hover:bg-amber-400 active:scale-[0.98] transition-all duration-200"
+                disabled={isLoading}
+                className="flex w-full justify-center items-center gap-2 rounded-full bg-amber-400 dark:bg-amber-500 px-5 py-4 text-sm font-black text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.35)] hover:bg-amber-500 dark:hover:bg-amber-400 active:scale-[0.98] transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed cursor-pointer"
               >
-                Sign in to Hive
+                {isLoading ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4 text-slate-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Verifying with Server...</span>
+                  </>
+                ) : (
+                  'Sign in to Hive'
+                )}
               </button>
             </div>
           </form>

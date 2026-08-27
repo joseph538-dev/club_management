@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
-const StudentHome = () => {
+const StudentHome = ({ student, onLogout }) => {
   // Navigation State: 'feed' | 'announcements' | 'profile' | 'notifications' | 'history'
   const [activeTab, setActiveTab] = useState('feed'); 
   const [previousTab, setPreviousTab] = useState('feed');
@@ -28,10 +28,10 @@ const StudentHome = () => {
   // Profile States
   const [profilePic, setProfilePic] = useState('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300');
   const [studentInfo] = useState({
-    name: 'Devan',
-    studentId: 'TCR24CS024',
-    department: 'Computer Science Engineering',
-    semester: 'Semester 4'
+    name: student?.name || 'Devan',
+    studentId: student?.studentId || 'TCR24CS024',
+    department: student?.department || 'Computer Science Engineering',
+    semester: student?.semester || 'Semester 4'
   });
 
   // Chat Sub-view & Password Modal
@@ -507,6 +507,21 @@ const StudentHome = () => {
                     </span>
                     <svg className="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                   </button>
+
+                  {onLogout && (
+                    <button
+                      onClick={onLogout}
+                      className="w-full bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 transition-all shadow-sm box-border"
+                    >
+                      <span className="flex items-center gap-3">
+                        <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        Sign Out / Log Out (Testing Flow)
+                      </span>
+                      <svg className="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  )}
                 </div>
               </div>
             )}
