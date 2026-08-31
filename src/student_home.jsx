@@ -1,21 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const StudentHome = ({ student, onLogout }) => {
-  // Navigation State: 'feed' | 'announcements' | 'profile' | 'notifications' | 'history'
+  // Navigation State: 'feed' | 'announcements' | 'notifications' | 'history' | 'profile'
   const [activeTab, setActiveTab] = useState('feed'); 
   const [previousTab, setPreviousTab] = useState('feed');
   const [slideDirection, setSlideDirection] = useState('animate-slide-right');
   const [isDarkMode, setIsDarkMode] = useState(false); // Default to Light Theme
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false); // Default collapsed (Icons only)
 
+  // Touch Swipe Gesture State
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
+
   // Tab Index Map for directional sliding logic
-  const TAB_INDICES = { feed: 0, announcements: 1, notifications: 2, history: 3, profile: 4 };
+  const TAB_ORDER = ['feed', 'announcements', 'notifications', 'history', 'profile'];
+  const MOBILE_TABS = ['feed', 'announcements', 'profile'];
+  const DESKTOP_NAV_TABS = ['feed', 'announcements', 'notifications', 'history'];
 
   const handleTabSwitch = (newTab) => {
     if (newTab === activeTab) return;
     setPreviousTab(activeTab);
 
-    if (TAB_INDICES[newTab] > TAB_INDICES[activeTab]) {
+    const oldIdx = TAB_ORDER.indexOf(activeTab);
+    const newIdx = TAB_ORDER.indexOf(newTab);
+
+    if (newIdx > oldIdx) {
       setSlideDirection('animate-slide-right');
     } else {
       setSlideDirection('animate-slide-left');
@@ -23,6 +32,34 @@ const StudentHome = ({ student, onLogout }) => {
 
     setActiveTab(newTab);
     setSelectedEventChat(null);
+  };
+
+  // Swipe Gesture Handlers for Mobile
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (selectedEventChat) return; // Disable tab swipe inside chat view
+    const swipeDistance = touchStartX.current - touchEndX.current;
+    const minSwipeDistance = 50;
+
+    const currentIdx = MOBILE_TABS.indexOf(
+      activeTab === 'history' ? 'profile' : activeTab === 'notifications' ? 'feed' : activeTab
+    );
+
+    if (swipeDistance > minSwipeDistance && currentIdx < MOBILE_TABS.length - 1) {
+      // Swiped Left -> Move to Next Tab
+      handleTabSwitch(MOBILE_TABS[currentIdx + 1]);
+    } else if (swipeDistance < -minSwipeDistance && currentIdx > 0) {
+      // Swiped Right -> Move to Previous Tab
+      handleTabSwitch(MOBILE_TABS[currentIdx - 1]);
+    }
   };
 
   // Profile States
@@ -121,10 +158,22 @@ const StudentHome = ({ student, onLogout }) => {
     }
   };
 
+  // Helper Index Calculations for Sliding Indicators
+  const mobileActiveIndex = MOBILE_TABS.indexOf(
+    activeTab === 'history' ? 'profile' : activeTab === 'notifications' ? 'feed' : activeTab
+  );
+  
+  const desktopActiveIndex = DESKTOP_NAV_TABS.indexOf(activeTab);
+
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative">
+    <div 
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative"
+    >
       
-      {/* DIRECTIONAL SLIDE ANIMATIONS */}
+      {/* DIRECTIONAL SLIDE & LIQUID ANIMATIONS */}
       <style>{`
         @keyframes slideInFromRight {
           from { opacity: 0; transform: translateX(20px); }
@@ -136,13 +185,33 @@ const StudentHome = ({ student, onLogout }) => {
         }
         .animate-slide-right { animation: slideInFromRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-slide-left { animation: slideInFromLeft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Liquid Tap Deform Keyframes */
+        @keyframes liquidDeform {
+          0% { transform: scale(1, 1); }
+          30% { transform: scale(1.12, 0.88); } /* Squish down and out */
+          60% { transform: scale(0.92, 1.08); } /* Rebound up and thin */
+          100% { transform: scale(1, 1); }
+        }
+
+        .liquid-tap {
+          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .liquid-tap:active {
+          animation: liquidDeform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Fluid Spring Slide Physics */
+        .liquid-pill-slide {
+          transition: left 0.4s cubic-bezier(0.5, 1.75, 0.3, 0.85), top 0.4s cubic-bezier(0.5, 1.75, 0.3, 0.85);
+        }
       `}</style>
 
       {/* DESKTOP FLOATING LIQUID GLASS SIDEBAR */}
       <aside className={`hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 p-4 transition-all duration-300 gap-3 ${isSidebarExpanded ? 'w-64' : 'w-20'}`}>
         
-        {/* BUBBLE 1: HAMBURGER (LEFT), LOGO & NAME (RIGHT) - ALWAYS VISIBLE */}
-        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max">
+        {/* BUBBLE 1: HAMBURGER (LEFT), LOGO & NAME (RIGHT) */}
+        <div className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max cursor-pointer">
           <button
             onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
             className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
@@ -153,20 +222,31 @@ const StudentHome = ({ student, onLogout }) => {
             </svg>
           </button>
 
-          <div className="flex items-center gap-2 pr-2 shrink-0">
+          <div onClick={() => setIsSidebarExpanded(!isSidebarExpanded)} className="flex items-center gap-2 pr-2 shrink-0">
             <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain shrink-0" />
             <span className="text-lg font-black tracking-tight">Hive</span>
           </div>
         </div>
 
-        {/* BUBBLE 2: NAVIGATION LINKS */}
-        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-1.5">
+        {/* BUBBLE 2: NAVIGATION LINKS WITH VERTICAL SLIDING PILL */}
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-1.5 relative overflow-hidden">
+          
+          {desktopActiveIndex !== -1 && (
+            <div 
+              className="liquid-pill-slide absolute left-2 right-2 rounded-full bg-amber-400/90 dark:bg-amber-500/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] pointer-events-none"
+              style={{
+                height: '44px',
+                top: `calc(8px + ${desktopActiveIndex * 50}px)` // p-2 (8px) + gap (6px) + height (44px)
+              }}
+            />
+          )}
+
           <button
             onClick={() => handleTabSwitch('feed')}
             title="Campus Feed"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all ${
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-colors duration-300 relative z-10 ${
               activeTab === 'feed' 
-                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                ? 'text-slate-950' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
             }`}
           >
@@ -177,9 +257,9 @@ const StudentHome = ({ student, onLogout }) => {
           <button
             onClick={() => handleTabSwitch('announcements')}
             title="Announcements"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all relative ${
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-colors duration-300 relative z-10 ${
               activeTab === 'announcements' 
-                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                ? 'text-slate-950' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
             }`}
           >
@@ -188,18 +268,18 @@ const StudentHome = ({ student, onLogout }) => {
               {isSidebarExpanded && <span className="truncate">Announcements</span>}
             </div>
             {isSidebarExpanded ? (
-              <span className="bg-slate-950/10 dark:bg-white/10 text-slate-900 dark:text-white text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0">2</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 transition-colors ${activeTab === 'announcements' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950/10 dark:bg-white/10 text-slate-900 dark:text-white'}`}>2</span>
             ) : (
-              <span className="absolute top-2 right-2.5 w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+              <span className={`absolute top-2 right-2.5 w-2 h-2 rounded-full animate-pulse ${activeTab === 'announcements' ? 'bg-slate-900' : 'bg-amber-500'}`}></span>
             )}
           </button>
 
           <button
             onClick={() => handleTabSwitch('notifications')}
             title="Notifications"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all ${
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-colors duration-300 relative z-10 ${
               activeTab === 'notifications' 
-                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                ? 'text-slate-950' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
             }`}
           >
@@ -210,9 +290,9 @@ const StudentHome = ({ student, onLogout }) => {
           <button
             onClick={() => handleTabSwitch('history')}
             title="Event History"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} py-3 rounded-full font-bold text-sm transition-all ${
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-colors duration-300 relative z-10 ${
               activeTab === 'history' 
-                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]' 
+                ? 'text-slate-950' 
                 : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
             }`}
           >
@@ -222,13 +302,13 @@ const StudentHome = ({ student, onLogout }) => {
         </div>
 
         {/* BUBBLE 3: THEME TOGGLE & CLICKABLE PROFILE CARD (PINNED TO BOTTOM) */}
-        <div className="mt-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-2">
+        <div className="mt-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-2 relative overflow-hidden">
           
           {/* THEME TOGGLE BUTTON */}
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
             title="Toggle Theme"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'justify-between px-3.5 py-2.5' : 'justify-center py-2.5'} rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-amber-400 transition-all font-bold text-xs`}
+            className={`liquid-tap w-full flex items-center ${isSidebarExpanded ? 'justify-between px-3.5 py-2.5' : 'justify-center py-2.5'} rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-amber-400 transition-colors font-bold text-xs`}
           >
             <div className="flex items-center gap-2">
               {isDarkMode ? (
@@ -244,13 +324,21 @@ const StudentHome = ({ student, onLogout }) => {
             </div>
           </button>
 
+          {/* Sliding pill strictly for profile tab if selected */}
+          {activeTab === 'profile' && (
+            <div 
+              className="absolute left-2 right-2 bottom-2 rounded-full bg-amber-400/90 dark:bg-amber-500/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] pointer-events-none"
+              style={{ height: '44px' }}
+            />
+          )}
+
           {/* CLICKABLE USER PROFILE CARD */}
           <button
             onClick={() => handleTabSwitch('profile')}
             title="My Profile"
-            className={`w-full flex items-center ${isSidebarExpanded ? 'gap-3 p-2 text-left' : 'justify-center p-1'} rounded-full transition-all ${
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'gap-3 p-2 text-left' : 'justify-center p-1'} rounded-full transition-colors relative z-10 ${
               activeTab === 'profile'
-                ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)]'
+                ? 'text-slate-950'
                 : 'bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10'
             }`}
           >
@@ -262,9 +350,7 @@ const StudentHome = ({ student, onLogout }) => {
               </div>
             )}
           </button>
-
         </div>
-
       </aside>
 
       {/* CENTER MAIN WRAPPER */}
@@ -274,7 +360,7 @@ const StudentHome = ({ student, onLogout }) => {
         <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
           
           {/* BUBBLE 1: BRAND LOGO / EVENT CHAT / SUB-VIEW TITLE */}
-          <div className="pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2 max-w-[75%] min-w-0">
+          <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2 max-w-[75%] min-w-0 cursor-pointer">
             {selectedEventChat ? (
               <div className="flex items-center gap-2 min-w-0">
                 <button 
@@ -311,9 +397,9 @@ const StudentHome = ({ student, onLogout }) => {
             )}
           </div>
 
-          {/* BUBBLE 2: THEME SWITCH & NOTIFICATIONS (VISIBLE ONLY ON HOME/FEED PAGE) */}
+          {/* BUBBLE 2: THEME SWITCH & NOTIFICATIONS */}
           {activeTab === 'feed' && !selectedEventChat && (
-            <div className="pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-2.5 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-1 shrink-0">
+            <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-2.5 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-1 shrink-0">
               <button
                 onClick={() => setIsDarkMode(!isDarkMode)}
                 className="p-1.5 rounded-full text-slate-700 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all"
@@ -349,8 +435,7 @@ const StudentHome = ({ student, onLogout }) => {
             {/* TAB 1: CAMPUS FEED */}
             {activeTab === 'feed' && (
               <div className="space-y-6 w-full">
-                {/* GLASS BUBBLE HEADING */}
-                <div className="inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                <div className="liquid-tap inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Campus Feed</h2>
                 </div>
 
@@ -388,7 +473,7 @@ const StudentHome = ({ student, onLogout }) => {
                       
                       <a
                         href={post.regLink}
-                        className="block w-full text-center bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-full shadow-md transition-all active:scale-[0.98] mt-3"
+                        className="liquid-tap block w-full text-center bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-full shadow-md transition-all mt-3"
                       >
                         Register Now
                       </a>
@@ -403,8 +488,7 @@ const StudentHome = ({ student, onLogout }) => {
               <div className="h-full flex flex-col w-full">
                 {!selectedEventChat ? (
                   <div className="space-y-4 w-full">
-                    {/* LIQUID GLASS BUBBLE FOR HEADING (DESKTOP ONLY - HIDDEN ON MOBILE TO PREVENT DUPLICATE HEADER) */}
-                    <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                    <div className="liquid-tap hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                       <h2 className="text-base sm:text-lg font-black tracking-tight">My Registered Events</h2>
                     </div>
 
@@ -412,7 +496,7 @@ const StudentHome = ({ student, onLogout }) => {
                       <button
                         key={evt.id}
                         onClick={() => setSelectedEventChat(evt)}
-                        className="w-full text-left p-5 rounded-3xl bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
+                        className="liquid-tap w-full text-left p-5 rounded-3xl bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-amber-400 transition-all shadow-sm box-border"
                       >
                         <div className="space-y-1 overflow-hidden pr-2">
                           <div className="text-xs font-bold text-amber-500 uppercase tracking-wider">{evt.clubName}</div>
@@ -432,9 +516,7 @@ const StudentHome = ({ student, onLogout }) => {
                 ) : (
                   /* FULL SCREEN ANNOUNCEMENT VIEW */
                   <div className="flex flex-col w-full min-h-[calc(100vh-10rem)]">
-                    
-                    {/* LIQUID GLASS BUBBLE HEADER FOR ANNOUNCEMENTS DETAIL (DESKTOP ONLY - HIDDEN ON MOBILE) */}
-                    <div className="hidden lg:inline-flex items-center gap-3 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6 self-start max-w-full">
+                    <div className="liquid-tap hidden lg:inline-flex items-center gap-3 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6 self-start max-w-full cursor-pointer">
                       <button 
                         onClick={() => setSelectedEventChat(null)} 
                         className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
@@ -442,13 +524,12 @@ const StudentHome = ({ student, onLogout }) => {
                       >
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
                       </button>
-                      <div className="min-w-0 overflow-hidden pr-1">
+                      <div onClick={() => setSelectedEventChat(null)} className="min-w-0 overflow-hidden pr-1">
                         <h3 className="font-black text-sm sm:text-base leading-tight truncate">{selectedEventChat.eventName}</h3>
                         <p className="text-[11px] text-amber-500 font-bold truncate leading-tight">{selectedEventChat.clubName} Announcements</p>
                       </div>
                     </div>
 
-                    {/* ANNOUNCEMENT MESSAGES */}
                     <div className="flex-1 space-y-5 w-full">
                       {selectedEventChat.announcements.map((msg) => (
                         <div key={msg.id} className="flex flex-col items-start w-full">
@@ -467,15 +548,14 @@ const StudentHome = ({ student, onLogout }) => {
             {/* TAB 3: PROFILE SECTION */}
             {activeTab === 'profile' && (
               <div className="space-y-6 w-full">
-                {/* GLASS BUBBLE HEADING */}
-                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                <div className="liquid-tap hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Student Profile</h2>
                 </div>
                 
                 <div className="flex flex-col items-center bg-white dark:bg-[#40444B] p-8 rounded-3xl border border-slate-200 dark:border-white/5 text-center relative shadow-sm w-full">
                   <div className="relative mb-4">
                     <img src={profilePic} alt="Profile" className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400" />
-                    <label htmlFor="pic-upload-desktop" className="absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-md transition-all">
+                    <label htmlFor="pic-upload-desktop" className="liquid-tap absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-md transition-all">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                     </label>
                     <input id="pic-upload-desktop" type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
@@ -488,7 +568,7 @@ const StudentHome = ({ student, onLogout }) => {
                 <div className="space-y-3 w-full">
                   <button
                     onClick={() => handleTabSwitch('history')}
-                    className="w-full bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                    className="liquid-tap w-full bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
                   >
                     <span className="flex items-center gap-3">
                       <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -499,7 +579,7 @@ const StudentHome = ({ student, onLogout }) => {
 
                   <button
                     onClick={() => setShowEditPassword(true)}
-                    className="w-full bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
+                    className="liquid-tap w-full bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:border-amber-400 transition-all shadow-sm box-border"
                   >
                     <span className="flex items-center gap-3">
                       <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
@@ -511,7 +591,7 @@ const StudentHome = ({ student, onLogout }) => {
                   {onLogout && (
                     <button
                       onClick={onLogout}
-                      className="w-full bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 transition-all shadow-sm box-border"
+                      className="liquid-tap w-full bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 transition-all shadow-sm box-border"
                     >
                       <span className="flex items-center gap-3">
                         <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -529,13 +609,12 @@ const StudentHome = ({ student, onLogout }) => {
             {/* TAB 4: NOTIFICATIONS */}
             {activeTab === 'notifications' && (
               <div className="space-y-4 w-full">
-                {/* GLASS BUBBLE HEADING */}
-                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                <div className="liquid-tap hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Notifications</h2>
                 </div>
 
                 {notifications.map((n) => (
-                  <div key={n.id} className="p-5 bg-white dark:bg-[#40444B] rounded-3xl border border-slate-200 dark:border-white/20 shadow-sm hover:border-amber-400 transition-all w-full">
+                  <div key={n.id} className="liquid-tap p-5 bg-white dark:bg-[#40444B] rounded-3xl border border-slate-200 dark:border-white/20 shadow-sm hover:border-amber-400 transition-all w-full">
                     <div className="flex justify-between items-center mb-1.5">
                       <span className="font-bold text-base text-slate-900 dark:text-slate-100">{n.title}</span>
                       <span className="text-xs font-medium text-amber-500">{n.time}</span>
@@ -549,13 +628,12 @@ const StudentHome = ({ student, onLogout }) => {
             {/* TAB 5: EVENT HISTORY */}
             {activeTab === 'history' && (
               <div className="space-y-4 w-full">
-                {/* GLASS BUBBLE HEADING */}
-                <div className="hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                <div className="liquid-tap hidden lg:inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight">Event Attended History</h2>
                 </div>
 
                 {attendedHistory.map((h) => (
-                  <div key={h.id} className="p-5 bg-white dark:bg-[#40444B] rounded-3xl border border-slate-200 dark:border-white/5 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
+                  <div key={h.id} className="liquid-tap p-5 bg-white dark:bg-[#40444B] rounded-3xl border border-slate-200 dark:border-white/5 shadow-sm flex justify-between items-center hover:border-amber-400 transition-all w-full">
                     <div className="space-y-1">
                       <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{h.club} • {h.date}</p>
@@ -578,7 +656,7 @@ const StudentHome = ({ student, onLogout }) => {
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-white mb-4">Recent Notifications</h3>
           <div className="space-y-3">
             {notifications.slice(0, 4).map((n) => (
-              <div key={n.id} className="p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1">
+              <div key={n.id} className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
                 <div className="font-bold text-slate-900 dark:text-slate-100">{n.title}</div>
                 <div className="text-slate-500 dark:text-slate-400">{n.desc}</div>
               </div>
@@ -593,7 +671,7 @@ const StudentHome = ({ student, onLogout }) => {
           <div className="bg-white dark:bg-[#40444B] w-full max-w-sm rounded-3xl border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-slate-100 dark:border-white/10 pb-3">
               <h3 className="font-bold text-lg">Change Password</h3>
-              <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-white">✕</button>
+              <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-white p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">✕</button>
             </div>
             
             <form onSubmit={(e) => { e.preventDefault(); setShowEditPassword(false); }} className="space-y-4">
@@ -604,7 +682,7 @@ const StudentHome = ({ student, onLogout }) => {
                   required
                   value={passwordForm.oldPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
-                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none transition-shadow"
                 />
               </div>
               <div>
@@ -614,7 +692,7 @@ const StudentHome = ({ student, onLogout }) => {
                   required
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none"
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none transition-shadow"
                 />
               </div>
 
@@ -624,7 +702,7 @@ const StudentHome = ({ student, onLogout }) => {
 
               <button
                 type="submit"
-                className="w-full bg-amber-400 dark:bg-amber-500 text-slate-950 font-bold py-3 rounded-full hover:bg-amber-500 dark:hover:bg-amber-400 active:scale-95 transition-all mt-2"
+                className="liquid-tap w-full bg-amber-400 dark:bg-amber-500 text-slate-950 font-bold py-3 rounded-full hover:bg-amber-500 dark:hover:bg-amber-400 transition-colors mt-2"
               >
                 Update Password
               </button>
@@ -633,50 +711,68 @@ const StudentHome = ({ student, onLogout }) => {
         </div>
       )}
 
-      {/* APPLE LIQUID GLASS FLOATING MOBILE NAVIGATION BAR */}
-      <nav className="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-xs z-50 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-1.5 flex justify-between items-center rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)]">
-        <button
-          onClick={() => handleTabSwitch('feed')}
-          className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
-            activeTab === 'feed' 
-              ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] scale-105' 
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-          }`}
-          aria-label="Feed Home"
-        >
-          <svg className="w-5 h-5" fill={activeTab === 'feed' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-        </button>
+      {/* 
+          CRITICAL FIX: 
+          To prevent the giant orange bar bug, the fixed element and the relative element 
+          must be completely separate HTML tags. This traps the sliding absolute pill perfectly!
+      */}
+      <div className="lg:hidden fixed bottom-5 left-0 right-0 z-50 flex justify-center pointer-events-none w-full px-5">
+        <nav className="relative w-full max-w-xs pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-1.5 grid grid-cols-3 items-center rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+          
+          {/* HORIZONTAL LIQUID SLIDING HIGHLIGHT PILL */}
+          {mobileActiveIndex !== -1 && (
+            <div 
+              className="liquid-pill-slide absolute top-1.5 bottom-1.5 rounded-full bg-amber-400/90 dark:bg-amber-500/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] pointer-events-none"
+              style={{
+                width: 'calc(33.333% - 4px)',
+                left: `calc(${mobileActiveIndex * 33.333}% + 2px)`
+              }}
+            />
+          )}
 
-        <button
-          onClick={() => handleTabSwitch('announcements')}
-          className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
-            activeTab === 'announcements' 
-              ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] scale-105' 
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-          }`}
-          aria-label="Announcements"
-        >
-          <svg className="w-5 h-5" fill={activeTab === 'announcements' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-          </svg>
-        </button>
+          <button
+            onClick={() => handleTabSwitch('feed')}
+            className={`liquid-tap relative z-10 flex items-center justify-center w-full py-2.5 rounded-full transition-colors duration-300 ${
+              activeTab === 'feed' 
+                ? 'text-slate-950 font-bold' 
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+            aria-label="Feed Home"
+          >
+            <svg className="w-5 h-5" fill={activeTab === 'feed' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+          </button>
 
-        <button
-          onClick={() => handleTabSwitch('profile')}
-          className={`relative flex items-center justify-center py-2.5 px-5 rounded-full transition-all duration-300 ${
-            activeTab === 'profile' || activeTab === 'history' 
-              ? 'bg-amber-400/90 dark:bg-amber-500/90 text-slate-950 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] scale-105' 
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-          }`}
-          aria-label="Profile"
-        >
-          <svg className="w-5 h-5" fill={activeTab === 'profile' || activeTab === 'history' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        </button>
-      </nav>
+          <button
+            onClick={() => handleTabSwitch('announcements')}
+            className={`liquid-tap relative z-10 flex items-center justify-center w-full py-2.5 rounded-full transition-colors duration-300 ${
+              activeTab === 'announcements' 
+                ? 'text-slate-950 font-bold' 
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+            aria-label="Announcements"
+          >
+            <svg className="w-5 h-5" fill={activeTab === 'announcements' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+            </svg>
+          </button>
+
+          <button
+            onClick={() => handleTabSwitch('profile')}
+            className={`liquid-tap relative z-10 flex items-center justify-center w-full py-2.5 rounded-full transition-colors duration-300 ${
+              activeTab === 'profile' || activeTab === 'history' 
+                ? 'text-slate-950 font-bold' 
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+            aria-label="Profile"
+          >
+            <svg className="w-5 h-5" fill={activeTab === 'profile' || activeTab === 'history' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
 
     </div>
   );
