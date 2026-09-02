@@ -188,7 +188,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
         <div className="mx-auto w-full max-w-sm lg:max-w-md relative z-10 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-8 sm:p-10 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)]">
           <div className="mb-8 text-left">
             <h2 className="text-3xl font-black tracking-tight text-slate-950 dark:text-white">
-              Student Login
+              Login
             </h2>
             <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 font-medium">
               Enter your credentials to access the Hive portal.
