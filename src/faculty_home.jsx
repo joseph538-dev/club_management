@@ -1,0 +1,1278 @@
+import { useState, useEffect, useRef } from 'react';
+
+const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
+  // Active Navigation State:
+  // Core tabs: 'notifications' | 'history' | 'profile'
+  // Role tabs: 'venue_coordinator' | 'club_advisor'
+  // Normal/default view for regular faculty is 'notifications'
+  const [activeTab, setActiveTab] = useState('notifications');
+  const [previousTab, setPreviousTab] = useState('notifications');
+  const [slideDirection, setSlideDirection] = useState('animate-slide-right');
+  const [isDarkMode, setIsDarkMode] = useState(true); // Default to Dark Theme matching screenshot
+  const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
+
+  // Faculty Roles State:
+  // Defaulting to regular faculty only (neither role active), so user immediately sees the clean regular view
+  const [roles, setRoles] = useState({
+    isVenueCoordinator: false,
+    isClubAdvisor: false
+  });
+
+  // Modal & Detail States
+  const [showRoleConfigModal, setShowRoleConfigModal] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
+  const [passwordForm, setPasswordForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
+
+  // Touch Swipe Gesture State (Mobile)
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
+
+  // Core navigation tabs (No Campus Feed for faculty)
+  const CORE_TABS = ['notifications', 'history'];
+
+  // Check if faculty has at least one special administrative role
+  const hasSpecialRoles = roles.isVenueCoordinator || roles.isClubAdvisor;
+
+  // Active role tabs list based on enabled roles
+  const activeRoleTabs = [];
+  if (roles.isVenueCoordinator) activeRoleTabs.push('venue_coordinator');
+  if (roles.isClubAdvisor) activeRoleTabs.push('club_advisor');
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Sync Dark Mode with document
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
+  const handleTabSwitch = (newTab) => {
+    if (newTab === activeTab) return;
+    setPreviousTab(activeTab);
+
+    // Safeguard: Ensure role is actually enabled
+    if (newTab === 'venue_coordinator' && !roles.isVenueCoordinator) {
+      showToast('Venue Coordinator role is not assigned to this faculty.');
+      return;
+    }
+    if (newTab === 'club_advisor' && !roles.isClubAdvisor) {
+      showToast('Club Advisor role is not assigned to this faculty.');
+      return;
+    }
+
+    setSlideDirection('animate-slide-right');
+    setActiveTab(newTab);
+  };
+
+  // Toggle Role Helper (instantly reflects in UI)
+  const toggleRole = (roleKey) => {
+    setRoles((prev) => {
+      const updated = { ...prev, [roleKey]: !prev[roleKey] };
+      // If the currently viewed role was just turned off, return to 'notifications'
+      if (!updated[roleKey] && activeTab === roleKey) {
+        setActiveTab('notifications');
+      }
+      showToast(
+        updated[roleKey]
+          ? `${roleKey === 'isVenueCoordinator' ? 'Venue Coordinator' : 'Club Advisor'} role enabled.`
+          : `${roleKey === 'isVenueCoordinator' ? 'Venue Coordinator' : 'Club Advisor'} role disabled.`
+      );
+      return updated;
+    });
+  };
+
+  // Profile Data
+  const facultyInfo = {
+    name: faculty?.name || 'Dr. Sarah Jenkins',
+    facultyId: faculty?.facultyId || 'FAC-CS-1042',
+    designation: faculty?.designation || 'Associate Professor',
+    department: faculty?.department || 'Computer Science & Engineering',
+    avatar: faculty?.avatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300'
+  };
+
+  // Mock Data: Venue Booking Requests (For Venue Coordinator role)
+  const [venueRequests, setVenueRequests] = useState([
+    {
+      id: 'vr-1',
+      eventName: 'HackHive 2026 - 24hr Hackathon',
+      club: 'IEEE Student Branch',
+      requestedVenue: 'Main Auditorium',
+      date: 'Sept 15, 2026',
+      timeSlot: '08:00 AM - Next Day 09:00 AM',
+      expectedAttendance: '450 Students',
+      coordinator: 'Devan (S4 CSE)',
+      contactPhone: '+91 98765 43210',
+      equipment: ['Dual Projectors', 'PA Audio System (4 Mics)', 'High-speed 1Gbps LAN', 'Backup Generator Support'],
+      status: 'pending',
+      submittedDate: 'Today at 10:15 AM',
+      notes: 'Requires overnight access and security clearance for student attendees.'
+    },
+    {
+      id: 'vr-2',
+      eventName: 'Linux Kernel Development Workshop',
+      club: 'FOSS Cell',
+      requestedVenue: 'CS Lab 2',
+      date: 'Sept 10, 2026',
+      timeSlot: '01:30 PM - 05:30 PM',
+      expectedAttendance: '65 Students',
+      coordinator: 'Arjun K (S6 CSE)',
+      contactPhone: '+91 98451 12345',
+      equipment: ['Projector', 'LAN & Workstation Boot Access'],
+      status: 'approved',
+      submittedDate: 'Yesterday at 04:30 PM',
+      notes: 'Lab assistants informed.'
+    },
+    {
+      id: 'vr-3',
+      eventName: 'RoboWars & Drone Obstacle Arena',
+      club: 'Robotics Club',
+      requestedVenue: 'Mechanical Seminar Hall',
+      date: 'Sept 18, 2026',
+      timeSlot: '09:00 AM - 04:00 PM',
+      expectedAttendance: '180 Students',
+      coordinator: 'Pooja R (S5 ME)',
+      contactPhone: '+91 97123 99881',
+      equipment: ['Power Outlets (High Current)', 'Protective Acrylic Mesh', 'Audio PA'],
+      status: 'pending',
+      submittedDate: 'Sept 01, 2026',
+      notes: 'Safety check certificate from Faculty Advisor attached.'
+    }
+  ]);
+
+  // Mock Data: Venue Matrix
+  const venuesList = [
+    { name: 'Main Auditorium', capacity: 600, status: 'Booked (Sept 15)', isAvailableToday: true, type: 'Large Hall' },
+    { name: 'CS Lab 2', capacity: 70, status: 'Booked (Sept 10)', isAvailableToday: false, type: 'Computing Lab' },
+    { name: 'Mechanical Seminar Hall', capacity: 200, status: 'Reviewing Request', isAvailableToday: true, type: 'Seminar Hall' },
+    { name: 'Open Air Theatre (OAT)', capacity: 1200, status: 'Available', isAvailableToday: true, type: 'Outdoor Amphitheatre' },
+    { name: 'Central Conference Room', capacity: 45, status: 'Available', isAvailableToday: true, type: 'Executive Room' }
+  ];
+
+  // Mock Data: Club Proposals (For Club Advisor role)
+  const [clubProposals, setClubProposals] = useState([
+    {
+      id: 'cp-1',
+      title: 'HackHive 2026 - Sponsorship & Budget Endorsement',
+      clubName: 'IEEE Student Branch',
+      leadStudent: 'Devan (Student Branch Chair)',
+      proposedBudget: '₹45,000',
+      expectedSponsors: '₹30,000 (Industry Sponsored)',
+      collegeGrantRequested: '₹15,000',
+      eventDate: 'Sept 15, 2026',
+      summary: '24-hour national hackathon focused on AI and sustainable tech solutions. Requires faculty endorsement for sponsorship letters and certificates.',
+      status: 'pending',
+      facultyRemarks: ''
+    },
+    {
+      id: 'cp-2',
+      title: 'Web3 & AI Hands-on Bootcamp Series',
+      clubName: 'TinkerHub Campus Chapter',
+      leadStudent: 'Ananya S (Lead Organizer)',
+      proposedBudget: '₹12,000',
+      expectedSponsors: '₹12,000 (TinkerHub Central)',
+      collegeGrantRequested: '₹0 (Self-funded)',
+      eventDate: 'Sept 22, 2026',
+      summary: '3-weekend hands-on development series with guest industry mentors from Google and Polygon.',
+      status: 'pending',
+      facultyRemarks: ''
+    },
+    {
+      id: 'cp-3',
+      title: 'Annual IEEE Tech Day & Paper Presentation',
+      clubName: 'IEEE Student Branch',
+      leadStudent: 'Devan',
+      proposedBudget: '₹20,000',
+      expectedSponsors: '₹10,000',
+      collegeGrantRequested: '₹10,000',
+      eventDate: 'Oct 04, 2026',
+      summary: 'Student research paper track with IEEE Xplore publishing assistance.',
+      status: 'endorsed',
+      facultyRemarks: 'Endorsed. Ensure peer review committee includes 2 senior professors.'
+    }
+  ]);
+
+  // Mock Data: Notifications (identical to student home right sidebar + faculty specific)
+  const [notifications] = useState([
+    { id: 1, title: 'Registration Approved', desc: 'Your registration for HackHive 2026 has been confirmed.', time: '1h ago', category: 'event' },
+    { id: 2, title: 'New Announcement', desc: 'IEEE Club posted an update in HackHive 2026.', time: '2h ago', category: 'announcement' },
+    { id: 3, title: 'Event Permission Granted', desc: 'FOSS Cell workshop venue confirmed.', time: '1d ago', category: 'approval' },
+    { id: 4, title: 'Certificate Released', desc: 'Your certificate for Web3 Summit is available.', time: '2d ago', category: 'certificate' },
+    { id: 5, title: 'Venue Booking Request', desc: 'Robotics Club submitted request for Mechanical Seminar Hall.', time: '2d ago', category: 'venue' },
+    { id: 6, title: 'Club Proposal Submission', desc: 'TinkerHub submitted proposal for AI Bootcamp Series.', time: '3d ago', category: 'club' }
+  ]);
+
+  // Mock Data: Event History
+  const [eventHistory] = useState([
+    { id: 1, title: 'Web3 & AI Summit', role: 'Faculty Presiding Officer', date: 'August 12, 2026', club: 'TinkerHub', status: 'Completed', attendees: 320 },
+    { id: 2, title: 'Git & GitHub Bootcamp', role: 'Lab Supervisor', date: 'July 28, 2026', club: 'FOSS Cell', status: 'Completed', attendees: 85 },
+    { id: 3, title: 'National Robotics Conclave', role: 'Venue Coordinator', date: 'April 14, 2026', club: 'Robotics Club', status: 'Completed', attendees: 210 },
+    { id: 4, title: 'StackOnam 2025', role: 'Staff In-charge', date: 'Sept 05, 2025', club: 'College Union', status: 'Completed', attendees: 550 }
+  ]);
+
+  // Venue Coordinator Actions
+  const handleApproveVenue = (requestId) => {
+    setVenueRequests((prev) =>
+      prev.map((req) => (req.id === requestId ? { ...req, status: 'approved' } : req))
+    );
+    showToast('Venue booking successfully approved and room reserved!');
+  };
+
+  const handleRejectVenue = (requestId) => {
+    setVenueRequests((prev) =>
+      prev.map((req) => (req.id === requestId ? { ...req, status: 'rejected' } : req))
+    );
+    showToast('Venue request rejected. Notification sent to student coordinator.');
+  };
+
+  // Club Advisor Actions
+  const handleEndorseProposal = (proposalId) => {
+    setClubProposals((prev) =>
+      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'endorsed' } : prop))
+    );
+    showToast('Club event proposal endorsed and forwarded to Principal office!');
+  };
+
+  const handleRequestRevision = (proposalId) => {
+    setClubProposals((prev) =>
+      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'revision_requested' } : prop))
+    );
+    showToast('Revision remarks sent to club student committee.');
+  };
+
+  // Indices for sliding active indicators
+  const coreActiveIndex = CORE_TABS.indexOf(activeTab);
+  const roleActiveIndex = activeRoleTabs.indexOf(activeTab);
+
+  // Pending count badges
+  const pendingVenueCount = venueRequests.filter((r) => r.status === 'pending').length;
+  const pendingProposalCount = clubProposals.filter((p) => p.status === 'pending').length;
+
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative">
+      {/* DIRECTIONAL SLIDE & LIQUID ANIMATIONS */}
+      <style>{`
+        @keyframes slideInFromRight {
+          from { opacity: 0; transform: translateX(20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInFromLeft {
+          from { opacity: 0; transform: translateX(-20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        .animate-slide-right { animation: slideInFromRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-slide-left { animation: slideInFromLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes liquidDeform {
+          0% { transform: scale(1, 1); }
+          30% { transform: scale(1.1, 0.9); }
+          60% { transform: scale(0.94, 1.06); }
+          100% { transform: scale(1, 1); }
+        }
+        .liquid-tap {
+          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .liquid-tap:active {
+          animation: liquidDeform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .liquid-pill-slide {
+          transition: top 0.35s cubic-bezier(0.5, 1.75, 0.3, 0.85), left 0.35s cubic-bezier(0.5, 1.75, 0.3, 0.85);
+        }
+      `}</style>
+
+      {/* TOAST NOTIFICATION POPUP */}
+      {toastMessage && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 animate-slide-right">
+          <div className="bg-amber-400 dark:bg-amber-500 text-slate-950 font-extrabold px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-amber-300 text-sm">
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{toastMessage}</span>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* DESKTOP FLOATING LIQUID GLASS SIDEBAR WITH CONDITIONAL ROLE PANEL */}
+      {/* ========================================================================= */}
+      <aside className={`hidden lg:flex flex-col fixed inset-y-0 left-0 z-40 p-4 transition-all duration-300 gap-3 ${isSidebarExpanded ? 'w-64' : 'w-20'}`}>
+        
+        {/* PANEL 1: HAMBURGER TOGGLE + HIVE LOGO */}
+        <div className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max cursor-pointer">
+          <button
+            onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0"
+            aria-label="Toggle Sidebar Menu"
+            title="Toggle Menu"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <div onClick={() => setIsSidebarExpanded(!isSidebarExpanded)} className="flex items-center gap-2 pr-2 shrink-0">
+            <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain shrink-0" />
+            <span className="text-lg font-black tracking-tight">Hive</span>
+            <span className="text-[10px] uppercase font-black px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-500 dark:text-amber-400 border border-amber-400/30">Faculty</span>
+          </div>
+        </div>
+
+        {/* PANEL 2: CORE FACULTY FLOATING PANEL (Notifications, Event History ONLY) */}
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-1.5 relative overflow-hidden">
+          
+          {/* Fluid Spring Sliding Active Pill Indicator */}
+          {coreActiveIndex !== -1 && (
+            <div 
+              className="liquid-pill-slide absolute left-2 right-2 rounded-full bg-amber-400/90 dark:bg-amber-500/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] pointer-events-none"
+              style={{
+                height: '44px',
+                top: `calc(8px + ${coreActiveIndex * 50}px)`
+              }}
+            />
+          )}
+
+          {/* Notifications */}
+          <button
+            onClick={() => handleTabSwitch('notifications')}
+            title="Notifications"
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-colors duration-300 relative z-10 ${
+              activeTab === 'notifications'
+                ? 'text-slate-950 font-black'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              {isSidebarExpanded && <span className="truncate">Notifications</span>}
+            </div>
+            {isSidebarExpanded ? (
+              <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 transition-colors ${activeTab === 'notifications' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-950/10 dark:bg-white/10 text-slate-900 dark:text-white'}`}>
+                3
+              </span>
+            ) : (
+              <span className={`absolute top-2 right-2.5 w-2 h-2 rounded-full ${activeTab === 'notifications' ? 'bg-slate-950' : 'bg-amber-500 animate-pulse'}`}></span>
+            )}
+          </button>
+
+          {/* Event History */}
+          <button
+            onClick={() => handleTabSwitch('history')}
+            title="Event History"
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-start gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-colors duration-300 relative z-10 ${
+              activeTab === 'history'
+                ? 'text-slate-950 font-black'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-black/5 dark:hover:bg-white/10'
+            }`}
+          >
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            {isSidebarExpanded && <span className="truncate">Event History</span>}
+          </button>
+        </div>
+
+        {/* PANEL 3: SECOND FLOATING PANEL JUST BELOW PANEL 2 */}
+        {/* COMPLETELY INVISIBLE if faculty is neither Club Advisor nor Venue Coordinator */}
+        {hasSpecialRoles && (
+          <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-1.5 relative overflow-hidden transition-all animate-slide-right">
+            
+            {/* Small label when expanded */}
+            {isSidebarExpanded && (
+              <div className="px-3 pt-1 pb-0.5 flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-300">
+                <span>Special Roles</span>
+                <button 
+                  onClick={() => setShowRoleConfigModal(true)} 
+                  title="Configure Faculty Roles" 
+                  className="hover:text-amber-500 transition-colors"
+                >
+                  Config ⚙️
+                </button>
+              </div>
+            )}
+
+            {/* Fluid Sliding Active Pill for Role Panel */}
+            {roleActiveIndex !== -1 && (
+              <div 
+                className="liquid-pill-slide absolute left-2 right-2 rounded-full bg-amber-400/90 dark:bg-amber-500/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] pointer-events-none"
+                style={{
+                  height: '44px',
+                  top: `calc(${isSidebarExpanded ? '28px' : '8px'} + ${roleActiveIndex * 50}px)`
+                }}
+              />
+            )}
+
+            {/* Venue Coordinator Tab: Only rendered when role is active */}
+            {roles.isVenueCoordinator && (
+              <button
+                onClick={() => handleTabSwitch('venue_coordinator')}
+                title="Venue Coordinator Portal"
+                className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-all duration-300 relative z-10 ${
+                  activeTab === 'venue_coordinator'
+                    ? 'text-slate-950 font-black'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {/* Building/Hall Icon */}
+                  <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                  {isSidebarExpanded && <span className="truncate">Venue Coordinator</span>}
+                </div>
+                
+                {isSidebarExpanded ? (
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 transition-colors ${
+                    activeTab === 'venue_coordinator' ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-400 text-slate-950'
+                  }`}>
+                    {pendingVenueCount}
+                  </span>
+                ) : (
+                  pendingVenueCount > 0 && (
+                    <span className={`absolute top-2 right-2.5 w-2 h-2 rounded-full ${activeTab === 'venue_coordinator' ? 'bg-slate-950' : 'bg-amber-500 animate-pulse'}`}></span>
+                  )
+                )}
+              </button>
+            )}
+
+            {/* Club Advisor Tab: Only rendered when role is active */}
+            {roles.isClubAdvisor && (
+              <button
+                onClick={() => handleTabSwitch('club_advisor')}
+                title="Club Advisor Portal"
+                className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-all duration-300 relative z-10 ${
+                  activeTab === 'club_advisor'
+                    ? 'text-slate-950 font-black'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {/* Advisor / Shield Badge Icon */}
+                  <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  {isSidebarExpanded && <span className="truncate">Club Advisor</span>}
+                </div>
+
+                {isSidebarExpanded ? (
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 transition-colors ${
+                    activeTab === 'club_advisor' ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-400 text-slate-950'
+                  }`}>
+                    {pendingProposalCount}
+                  </span>
+                ) : (
+                  pendingProposalCount > 0 && (
+                    <span className={`absolute top-2 right-2.5 w-2 h-2 rounded-full ${activeTab === 'club_advisor' ? 'bg-slate-950' : 'bg-amber-500 animate-pulse'}`}></span>
+                  )
+                )}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* PANEL 4: THEME TOGGLE & FACULTY PROFILE CARD (PINNED TO BOTTOM) */}
+        <div className="mt-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-2 relative overflow-hidden">
+          
+          {/* Theme Toggle */}
+          <button
+            onClick={() => setIsDarkMode(!isDarkMode)}
+            title="Toggle Theme"
+            className={`liquid-tap w-full flex items-center ${isSidebarExpanded ? 'justify-between px-3.5 py-2.5' : 'justify-center py-2.5'} rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-amber-400 transition-colors font-bold text-xs`}
+          >
+            <div className="flex items-center gap-2">
+              {isDarkMode ? (
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+              )}
+              {isSidebarExpanded && <span>{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>}
+            </div>
+          </button>
+
+          {/* Profile Button */}
+          {activeTab === 'profile' && (
+            <div 
+              className="absolute left-2 right-2 bottom-2 rounded-full bg-amber-400/90 dark:bg-amber-500/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_12px_rgba(245,158,11,0.35)] pointer-events-none"
+              style={{ height: '44px' }}
+            />
+          )}
+
+          <button
+            onClick={() => handleTabSwitch('profile')}
+            title="Faculty Profile & Role Settings"
+            className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'gap-3 p-2 text-left' : 'justify-center p-1'} rounded-full transition-colors relative z-10 ${
+              activeTab === 'profile'
+                ? 'text-slate-950 font-black'
+                : 'bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10'
+            }`}
+          >
+            <img src={facultyInfo.avatar} alt="Faculty Profile" className="w-9 h-9 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
+            {isSidebarExpanded && (
+              <div className="overflow-hidden min-w-0">
+                <h4 className={`font-bold text-xs truncate leading-tight ${activeTab === 'profile' ? 'text-slate-950' : 'text-slate-900 dark:text-white'}`}>{facultyInfo.name}</h4>
+                <p className={`text-[10px] font-semibold truncate leading-tight ${activeTab === 'profile' ? 'text-slate-900' : 'text-amber-500'}`}>{facultyInfo.facultyId}</p>
+              </div>
+            )}
+          </button>
+        </div>
+      </aside>
+
+      {/* ========================================================================= */}
+      {/* CENTER MAIN WRAPPER */}
+      {/* ========================================================================= */}
+      <div className={`flex-1 transition-all duration-300 ${isSidebarExpanded ? 'lg:pl-64' : 'lg:pl-24'} ${hasSpecialRoles ? 'lg:pr-80' : 'lg:pr-80'} w-full min-h-screen flex flex-col pt-18 pb-28 lg:py-6 overflow-x-hidden`}>
+        
+        {/* APPLE LIQUID GLASS FLOATING MOBILE TOP BAR */}
+        <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+          <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2 max-w-[80%] min-w-0">
+            <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain shrink-0" />
+            <span className="text-sm font-black tracking-tight truncate">
+              {activeTab === 'venue_coordinator' ? 'Venue Coordinator' : activeTab === 'club_advisor' ? 'Club Advisor' : activeTab === 'notifications' ? 'Notifications' : activeTab === 'history' ? 'Event History' : 'Faculty Profile'}
+            </span>
+          </div>
+
+          <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+            <button
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className="p-1.5 rounded-full text-slate-700 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all"
+              aria-label="Toggle Theme"
+            >
+              {isDarkMode ? (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" /></svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
+              )}
+            </button>
+            <button
+              onClick={() => setShowRoleConfigModal(true)}
+              className="p-1.5 rounded-full text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-all"
+              title="Configure Roles"
+            >
+              ⚙️
+            </button>
+          </div>
+        </header>
+
+        {/* MAIN DYNAMIC CONTENT AREA */}
+        <main className="flex-1 p-4 lg:px-8 lg:py-2 max-w-3xl mx-auto w-full box-border overflow-x-hidden">
+          
+          {/* Quick Interactive Role Simulation Bar */}
+          <div className="mb-6 p-3.5 rounded-2xl bg-white/40 dark:bg-white/[0.08] border border-black/5 dark:border-white/10 backdrop-blur-xl flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-extrabold text-slate-600 dark:text-slate-300">Roles Simulator:</span>
+              <span className="px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 font-bold text-slate-700 dark:text-slate-300">
+                Regular Faculty (Always)
+              </span>
+
+              {/* Clickable Quick Toggles */}
+              <button
+                onClick={() => toggleRole('isVenueCoordinator')}
+                className={`liquid-tap px-3 py-1 rounded-full font-black text-xs transition-all flex items-center gap-1.5 border ${
+                  roles.isVenueCoordinator
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                    : 'bg-black/5 dark:bg-white/5 text-slate-500 border-black/5 dark:border-white/10 hover:border-amber-400/40'
+                }`}
+                title="Toggle Venue Coordinator role"
+              >
+                <span>Venue Coordinator:</span>
+                <span className="uppercase">{roles.isVenueCoordinator ? 'ON' : 'OFF'}</span>
+              </button>
+
+              <button
+                onClick={() => toggleRole('isClubAdvisor')}
+                className={`liquid-tap px-3 py-1 rounded-full font-black text-xs transition-all flex items-center gap-1.5 border ${
+                  roles.isClubAdvisor
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                    : 'bg-black/5 dark:bg-white/5 text-slate-500 border-black/5 dark:border-white/10 hover:border-amber-400/40'
+                }`}
+                title="Toggle Club Advisor role"
+              >
+                <span>Club Advisor:</span>
+                <span className="uppercase">{roles.isClubAdvisor ? 'ON' : 'OFF'}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              {onSwitchToStudent && (
+                <button
+                  onClick={onSwitchToStudent}
+                  className="liquid-tap px-3 py-1 rounded-full bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-black/10 dark:hover:bg-white/20 transition-colors"
+                >
+                  Student UI →
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div key={activeTab} className={`${slideDirection} w-full`}>
+            
+            {/* =============================================================== */}
+            {/* TAB 1: NOTIFICATIONS VIEW (DEFAULT VIEW FOR REGULAR FACULTY) */}
+            {/* =============================================================== */}
+            {activeTab === 'notifications' && (
+              <div className="space-y-4 w-full">
+                <div className="flex items-center justify-between">
+                  <div className="liquid-tap inline-flex items-center gap-2 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)]">
+                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <h2 className="text-base sm:text-lg font-black tracking-tight">Faculty Notifications</h2>
+                  </div>
+
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Dept of CS
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {notifications.map((n) => (
+                    <div
+                      key={n.id}
+                      className="liquid-tap p-5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] transition-all w-full flex items-start justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-base text-slate-900 dark:text-slate-100">{n.title}</span>
+                          <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-500 dark:text-amber-400 border border-amber-400/30">
+                            {n.category}
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{n.desc}</p>
+                      </div>
+                      <span className="text-xs font-bold text-amber-500 shrink-0">{n.time}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* TAB 2: EVENT HISTORY (CORE FACULTY TAB) */}
+            {/* =============================================================== */}
+            {activeTab === 'history' && (
+              <div className="space-y-4 w-full">
+                <div className="liquid-tap inline-flex items-center gap-2 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                  <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <h2 className="text-base sm:text-lg font-black tracking-tight">Faculty Event History</h2>
+                </div>
+
+                <div className="space-y-3">
+                  {eventHistory.map((h) => (
+                    <div
+                      key={h.id}
+                      className="liquid-tap p-5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
+                    >
+                      <div className="space-y-1">
+                        <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
+                        <p className="text-xs text-amber-500 font-semibold">{h.role}</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                          Organized by {h.club} • {h.date} • {h.attendees} attendees
+                        </p>
+                      </div>
+                      <span className="text-xs bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 font-bold px-3 py-1.5 rounded-full shadow-sm self-start sm:self-center">
+                        {h.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* TAB 3: VENUE COORDINATOR WORKSPACE (SPECIAL ROLE VIEW) */}
+            {/* =============================================================== */}
+            {activeTab === 'venue_coordinator' && roles.isVenueCoordinator && (
+              <div className="space-y-6 w-full">
+                {/* Header Pill & Stats */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)]">
+                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <h2 className="text-base sm:text-lg font-black tracking-tight">Venue Coordinator Portal</h2>
+                  </div>
+
+                  <span className="text-xs px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-500 dark:text-amber-400 font-bold border border-amber-400/30">
+                    {pendingVenueCount} Pending Requests
+                  </span>
+                </div>
+
+                {/* Metric Summary Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Venues Tracked</span>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">5</p>
+                  </div>
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-amber-500 font-bold">Pending Approval</span>
+                    <p className="text-2xl font-black text-amber-500 mt-1">{pendingVenueCount}</p>
+                  </div>
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-emerald-500 font-bold">Approved Bookings</span>
+                    <p className="text-2xl font-black text-emerald-500 mt-1">
+                      {venueRequests.filter((v) => v.status === 'approved').length}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Schedule Clashes</span>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">0</p>
+                  </div>
+                </div>
+
+                {/* Section 1: Pending Venue Booking Requests */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Club Venue Booking Requests</h3>
+                    <span className="text-xs text-slate-500">Requires Coordinator Signature</span>
+                  </div>
+
+                  {venueRequests.map((req) => (
+                    <div
+                      key={req.id}
+                      className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4 transition-all"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
+                        <div>
+                          <span className="text-xs font-bold text-amber-500 uppercase tracking-wider">{req.club}</span>
+                          <h4 className="text-lg font-black text-slate-900 dark:text-white">{req.eventName}</h4>
+                        </div>
+                        <span className={`text-xs px-3 py-1 rounded-full font-bold self-start sm:self-center uppercase ${
+                          req.status === 'approved'
+                            ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30'
+                            : req.status === 'rejected'
+                            ? 'bg-rose-500/20 text-rose-500 border border-rose-500/30'
+                            : 'bg-amber-400 text-slate-950'
+                        }`}>
+                          {req.status}
+                        </span>
+                      </div>
+
+                      {/* Request Details Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold">Requested Hall / Space:</span>
+                          <p className="font-extrabold text-sm text-slate-900 dark:text-amber-400">{req.requestedVenue}</p>
+                          <p className="text-slate-600 dark:text-slate-300">{req.date} • {req.timeSlot}</p>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold">Student Organizer & Footfall:</span>
+                          <p className="font-bold text-slate-900 dark:text-white">{req.coordinator}</p>
+                          <p className="text-slate-600 dark:text-slate-300">Expected: {req.expectedAttendance}</p>
+                        </div>
+                      </div>
+
+                      {/* Equipment Needed */}
+                      <div>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block mb-1.5">Required Facilities & Equipment:</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {req.equipment.map((eq, idx) => (
+                            <span key={idx} className="text-[11px] px-2.5 py-1 rounded-full bg-slate-200/60 dark:bg-white/10 font-semibold text-slate-700 dark:text-slate-200">
+                              ✓ {eq}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      {req.status === 'pending' ? (
+                        <div className="pt-2 flex flex-wrap gap-3">
+                          <button
+                            onClick={() => handleApproveVenue(req.id)}
+                            className="liquid-tap flex-1 bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-black py-3 rounded-full text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Approve Venue Booking
+                          </button>
+                          
+                          <button
+                            onClick={() => handleRejectVenue(req.id)}
+                            className="liquid-tap px-5 py-3 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-bold text-xs transition-colors border border-rose-500/20"
+                          >
+                            Decline / Reschedule
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-slate-500 dark:text-slate-400 italic">
+                          Action completed on {req.submittedDate}. Status: <span className="font-bold capitalize">{req.status}</span>.
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Section 2: Venue Availability Matrix */}
+                <div className="space-y-3 pt-4">
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Campus Venues & Availability</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {venuesList.map((venue, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm flex items-center justify-between"
+                      >
+                        <div className="space-y-0.5">
+                          <h5 className="font-bold text-sm text-slate-900 dark:text-white">{venue.name}</h5>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{venue.type} • Capacity {venue.capacity}</p>
+                          <span className="text-[11px] font-semibold text-amber-500">{venue.status}</span>
+                        </div>
+                        <span className={`w-3 h-3 rounded-full ${venue.isAvailableToday ? 'bg-emerald-500 ring-4 ring-emerald-500/20' : 'bg-rose-500 ring-4 ring-rose-500/20'}`} title={venue.isAvailableToday ? 'Available Today' : 'Occupied'}></span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* TAB 4: CLUB ADVISOR WORKSPACE (SPECIAL ROLE VIEW) */}
+            {/* =============================================================== */}
+            {activeTab === 'club_advisor' && roles.isClubAdvisor && (
+              <div className="space-y-6 w-full">
+                {/* Header Pill */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)]">
+                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <h2 className="text-base sm:text-lg font-black tracking-tight">Club Advisor Portal</h2>
+                  </div>
+
+                  <span className="text-xs px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-500 dark:text-amber-400 font-bold border border-amber-400/30">
+                    Advised Clubs: IEEE & TinkerHub
+                  </span>
+                </div>
+
+                {/* Metric Summary Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Clubs Advised</span>
+                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">2</p>
+                  </div>
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-amber-500 font-bold">Proposals Awaiting</span>
+                    <p className="text-2xl font-black text-amber-500 mt-1">{pendingProposalCount}</p>
+                  </div>
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Total Budget Approved</span>
+                    <p className="text-xl font-black text-slate-900 dark:text-white mt-1">₹65,000</p>
+                  </div>
+                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
+                    <span className="text-xs text-emerald-500 font-bold">Active Members</span>
+                    <p className="text-2xl font-black text-emerald-500 mt-1">320+</p>
+                  </div>
+                </div>
+
+                {/* Section: Proposals Awaiting Faculty Advisor Endorsement */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Event Proposals & Budget Endorsements</h3>
+                    <span className="text-xs text-slate-500">Principal Office Routing</span>
+                  </div>
+
+                  {clubProposals.map((prop) => (
+                    <div
+                      key={prop.id}
+                      className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
+                        <div>
+                          <span className="text-xs font-bold text-amber-500 uppercase tracking-wider">{prop.clubName}</span>
+                          <h4 className="text-lg font-black text-slate-900 dark:text-white">{prop.title}</h4>
+                        </div>
+                        <span className={`text-xs px-3 py-1 rounded-full font-bold self-start sm:self-center uppercase ${
+                          prop.status === 'endorsed'
+                            ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30'
+                            : prop.status === 'revision_requested'
+                            ? 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
+                            : 'bg-amber-400 text-slate-950'
+                        }`}>
+                          {prop.status}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {prop.summary}
+                      </p>
+
+                      {/* Financials & Student Lead */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Proposed Budget</span>
+                          <span className="font-extrabold text-sm text-slate-900 dark:text-white">{prop.proposedBudget}</span>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">College Grant Needed</span>
+                          <span className="font-extrabold text-sm text-amber-500">{prop.collegeGrantRequested}</span>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Student Lead</span>
+                          <span className="font-bold text-slate-900 dark:text-white truncate block">{prop.leadStudent}</span>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      {prop.status === 'pending' ? (
+                        <div className="pt-2 flex flex-wrap gap-3">
+                          <button
+                            onClick={() => handleEndorseProposal(prop.id)}
+                            className="liquid-tap flex-1 bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-black py-3 rounded-full text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Endorse & Forward to Principal
+                          </button>
+                          
+                          <button
+                            onClick={() => handleRequestRevision(prop.id)}
+                            className="liquid-tap px-5 py-3 rounded-full bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-black/10 dark:hover:bg-white/20 font-bold text-xs transition-colors"
+                          >
+                            Request Budget Revision
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-emerald-500 font-bold flex items-center gap-1.5">
+                          ✓ Proposal endorsed by Faculty Advisor. Notification sent to student branch.
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* TAB 5: FACULTY PROFILE VIEW */}
+            {/* =============================================================== */}
+            {activeTab === 'profile' && (
+              <div className="space-y-6 w-full">
+                <div className="liquid-tap inline-flex items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-2">
+                  <h2 className="text-base sm:text-lg font-black tracking-tight">Faculty Profile</h2>
+                </div>
+
+                {/* Profile Card */}
+                <div className="flex flex-col items-center bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-8 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] text-center relative w-full">
+                  <div className="relative mb-4">
+                    <img src={facultyInfo.avatar} alt="Faculty" className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400" />
+                  </div>
+                  <h2 className="text-2xl font-bold">{facultyInfo.name}</h2>
+                  <p className="text-sm text-amber-500 font-semibold mt-1">{facultyInfo.facultyId} • {facultyInfo.designation}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{facultyInfo.department}</p>
+
+                  <div className="flex flex-wrap justify-center gap-2 mt-4">
+                    <span className="text-xs px-3 py-1 rounded-full bg-slate-200 dark:bg-white/10 font-bold">Regular Faculty</span>
+                    {roles.isVenueCoordinator && <span className="text-xs px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black">Venue Coordinator</span>}
+                    {roles.isClubAdvisor && <span className="text-xs px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black">Club Advisor</span>}
+                  </div>
+                </div>
+
+                {/* Profile Action Buttons */}
+                <div className="space-y-3 w-full">
+                  <button
+                    onClick={() => setShowRoleConfigModal(true)}
+                    className="liquid-tap w-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] hover:border-amber-400/50 transition-all box-border"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="text-lg">⚙️</span>
+                      Role Configuration (Venue Coordinator / Club Advisor)
+                    </span>
+                    <svg className="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </button>
+
+                  <button
+                    onClick={() => setShowEditPassword(true)}
+                    className="liquid-tap w-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] hover:border-amber-400/50 transition-all box-border"
+                  >
+                    <span className="flex items-center gap-3">
+                      <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                      Change Faculty Password
+                    </span>
+                    <svg className="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                  </button>
+
+                  {onLogout && (
+                    <button
+                      onClick={onLogout}
+                      className="liquid-tap w-full bg-red-500/10 backdrop-blur-2xl backdrop-saturate-200 border border-red-500/20 text-red-600 dark:text-red-400 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 shadow-md transition-all box-border"
+                    >
+                      <span className="flex items-center gap-3">
+                        <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        Sign Out / Log Out
+                      </span>
+                      <svg className="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+          </div>
+        </main>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* DESKTOP RIGHT WIDGET PANEL (EXACT NOTIFICATIONS FROM SCREENSHOT) */}
+      {/* ========================================================================= */}
+      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-[#36393E] border-l border-slate-200 dark:border-white/5 p-6 z-40 space-y-6 overflow-y-auto">
+        <div>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-white mb-4">
+            Recent Notifications
+          </h3>
+          
+          <div className="space-y-3">
+            {/* Same notifications as in the student home screenshot */}
+            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+              <div className="font-bold text-slate-900 dark:text-slate-100">Registration Approved</div>
+              <div className="text-slate-500 dark:text-slate-400">Your registration for HackHive 2026 has been confirmed.</div>
+            </div>
+
+            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+              <div className="font-bold text-slate-900 dark:text-slate-100">New Announcement</div>
+              <div className="text-slate-500 dark:text-slate-400">IEEE Club posted an update in HackHive 2026.</div>
+            </div>
+
+            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+              <div className="font-bold text-slate-900 dark:text-slate-100">Event Permission Granted</div>
+              <div className="text-slate-500 dark:text-slate-400">FOSS Cell workshop venue confirmed.</div>
+            </div>
+
+            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+              <div className="font-bold text-slate-900 dark:text-slate-100">Certificate Released</div>
+              <div className="text-slate-500 dark:text-slate-400">Your certificate for Web3 Summit is available.</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Faculty Special Action Shortcuts in Right Sidebar: COMPLETELY INVISIBLE if neither role */}
+        {hasSpecialRoles && (
+          <div className="pt-4 border-t border-slate-200 dark:border-white/10 space-y-3 animate-slide-right">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Faculty Actions</h4>
+            <div className="space-y-2">
+              {roles.isVenueCoordinator && (
+                <button
+                  onClick={() => handleTabSwitch('venue_coordinator')}
+                  className="liquid-tap w-full p-3 rounded-2xl flex items-center justify-between text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-amber-400/20 text-slate-900 dark:text-slate-200 transition-all"
+                >
+                  <span>Review Venue Requests</span>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">{pendingVenueCount}</span>
+                </button>
+              )}
+
+              {roles.isClubAdvisor && (
+                <button
+                  onClick={() => handleTabSwitch('club_advisor')}
+                  className="liquid-tap w-full p-3 rounded-2xl flex items-center justify-between text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-amber-400/20 text-slate-950 dark:text-slate-200 transition-all"
+                >
+                  <span>Endorse Club Proposals</span>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">{pendingProposalCount}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* ========================================================================= */}
+      {/* ROLE CONFIGURATION MODAL (FOR TESTING COMBINATIONS) */}
+      {/* ========================================================================= */}
+      {showRoleConfigModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
+          <div className="bg-white/95 dark:bg-[#36393E]/95 backdrop-blur-2xl w-full max-w-md rounded-3xl border border-white/60 dark:border-white/20 p-6 space-y-5 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
+              <div>
+                <h3 className="font-black text-lg">Faculty Role Manager</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Toggle roles to test UI changes dynamically</p>
+              </div>
+              <button onClick={() => setShowRoleConfigModal(false)} className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">✕</button>
+            </div>
+
+            <div className="space-y-4">
+              {/* Role 1: Regular Faculty */}
+              <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Regular Faculty</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Standard view: Notifications, Event History</p>
+                </div>
+                <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full">Always Active</span>
+              </div>
+
+              {/* Role 2: Venue Coordinator Toggle */}
+              <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Venue Coordinator</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Enables second floating panel tab & venue approvals</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={roles.isVenueCoordinator}
+                    onChange={() => toggleRole('isVenueCoordinator')}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-300 dark:bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                </label>
+              </div>
+
+              {/* Role 3: Club Advisor Toggle */}
+              <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Club Advisor</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Enables second floating panel tab & proposal endorsements</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={roles.isClubAdvisor}
+                    onChange={() => toggleRole('isClubAdvisor')}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-300 dark:bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                </label>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                onClick={() => setShowRoleConfigModal(false)}
+                className="liquid-tap w-full bg-amber-400 dark:bg-amber-500 text-slate-950 font-black py-3 rounded-full hover:bg-amber-500 transition-colors shadow-md text-sm"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* EDIT PASSWORD MODAL */}
+      {/* ========================================================================= */}
+      {showEditPassword && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
+          <div className="bg-white/90 dark:bg-[#36393E]/90 backdrop-blur-xl w-full max-w-sm rounded-3xl border border-white/60 dark:border-white/20 p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
+              <h3 className="font-bold text-lg">Change Faculty Password</h3>
+              <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">✕</button>
+            </div>
+            
+            <form onSubmit={(e) => { e.preventDefault(); setShowEditPassword(false); showToast('Password successfully updated.'); }} className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Current Password</label>
+                <input
+                  type="password"
+                  required
+                  value={passwordForm.oldPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none transition-shadow"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">New Password</label>
+                <input
+                  type="password"
+                  required
+                  value={passwordForm.newPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                  className="w-full mt-1 px-4 py-2.5 rounded-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-sm focus:ring-2 focus:ring-amber-400 outline-none transition-shadow"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="liquid-tap w-full bg-amber-400 dark:bg-amber-500 text-slate-950 font-bold py-3 rounded-full hover:bg-amber-500 transition-colors mt-2"
+              >
+                Update Password
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* APPLE LIQUID GLASS FLOATING MOBILE NAVIGATION BAR */}
+      {/* ========================================================================= */}
+      <div className="lg:hidden fixed bottom-5 left-0 right-0 z-50 flex justify-center pointer-events-none w-full px-4">
+        <nav className="relative w-full max-w-sm pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-1.5 flex items-center justify-around rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+          {/* Notifications */}
+          <button
+            onClick={() => handleTabSwitch('notifications')}
+            className={`liquid-tap p-2.5 rounded-full transition-colors ${activeTab === 'notifications' ? 'text-amber-500 bg-black/10 dark:bg-white/10' : 'text-slate-500'}`}
+            title="Notifications"
+          >
+            <svg className="w-5 h-5" fill={activeTab === 'notifications' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+          </button>
+
+          {/* Event History */}
+          <button
+            onClick={() => handleTabSwitch('history')}
+            className={`liquid-tap p-2.5 rounded-full transition-colors ${activeTab === 'history' ? 'text-amber-500 bg-black/10 dark:bg-white/10' : 'text-slate-500'}`}
+            title="Event History"
+          >
+            <svg className="w-5 h-5" fill={activeTab === 'history' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+
+          {/* Venue Coordinator (if enabled) */}
+          {roles.isVenueCoordinator && (
+            <button
+              onClick={() => handleTabSwitch('venue_coordinator')}
+              className={`liquid-tap p-2.5 rounded-full transition-colors relative ${activeTab === 'venue_coordinator' ? 'text-amber-500 bg-black/10 dark:bg-white/10' : 'text-slate-500'}`}
+              title="Venue Coordinator"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              {pendingVenueCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>}
+            </button>
+          )}
+
+          {/* Club Advisor (if enabled) */}
+          {roles.isClubAdvisor && (
+            <button
+              onClick={() => handleTabSwitch('club_advisor')}
+              className={`liquid-tap p-2.5 rounded-full transition-colors relative ${activeTab === 'club_advisor' ? 'text-amber-500 bg-black/10 dark:bg-white/10' : 'text-slate-500'}`}
+              title="Club Advisor"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              {pendingProposalCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>}
+            </button>
+          )}
+
+          {/* Profile */}
+          <button
+            onClick={() => handleTabSwitch('profile')}
+            className={`liquid-tap p-2.5 rounded-full transition-colors ${activeTab === 'profile' ? 'text-amber-500 bg-black/10 dark:bg-white/10' : 'text-slate-500'}`}
+            title="Profile"
+          >
+            <svg className="w-5 h-5" fill={activeTab === 'profile' ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+
+    </div>
+  );
+};
+
+export default FacultyHome;
