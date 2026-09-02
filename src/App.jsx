@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import StudentLogin from './student_login';
 import StudentHome from './student_home';
+import ClubAdminHome from './clubadminhome';
 
 function App() {
   // Authentication & Flow State:
@@ -27,7 +28,7 @@ function App() {
         <StudentLogin onLoginSuccess={handleLoginSuccess} />
       ) : (
         // Step n+2: Navigate to student home dashboard
-        <StudentHome student={currentStudent} onLogout={handleLogout} />
+        <ClubAdminHome student={currentStudent} onLogout={handleLogout} />
       )}
     </>
   );
