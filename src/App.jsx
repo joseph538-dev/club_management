@@ -28,7 +28,7 @@ function App() {
         <StudentLogin onLoginSuccess={handleLoginSuccess} />
       ) : (
         // Step n+2: Navigate to student home dashboard
-        <ClubAdminHome student={currentStudent} onLogout={handleLogout} />
+        <StudentHome student={currentStudent} onLogout={handleLogout} />
       )}
     </>
   );
