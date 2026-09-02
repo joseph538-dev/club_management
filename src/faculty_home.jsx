@@ -3,19 +3,19 @@ import { useState, useEffect, useRef } from 'react';
 const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   // Active Navigation State:
   // Core tabs: 'notifications' | 'history' | 'profile'
-  // Role tabs: 'venue_coordinator' | 'club_advisor'
-  // Normal/default view for regular faculty is 'notifications'
-  const [activeTab, setActiveTab] = useState('notifications');
+  // Role tabs: 'venue_coordinator' | 'club_advisor' | 'event_in_charge'
+  const [activeTab, setActiveTab] = useState('club_advisor');
   const [previousTab, setPreviousTab] = useState('notifications');
   const [slideDirection, setSlideDirection] = useState('animate-slide-right');
-  const [isDarkMode, setIsDarkMode] = useState(true); // Default to Dark Theme matching screenshot
+  const [isDarkMode, setIsDarkMode] = useState(false); // Default to Light Mode matching user screenshot
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
 
   // Faculty Roles State:
-  // Defaulting to regular faculty only (neither role active), so user immediately sees the clean regular view
+  // Defaulting to Club Advisor: ON (matching user's screenshot), with Venue Coordinator & Event In-Charge toggles
   const [roles, setRoles] = useState({
     isVenueCoordinator: false,
-    isClubAdvisor: false
+    isClubAdvisor: true,
+    isEventInCharge: false
   });
 
   // Modal & Detail States
@@ -24,20 +24,17 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   const [toastMessage, setToastMessage] = useState(null);
   const [passwordForm, setPasswordForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
 
-  // Touch Swipe Gesture State (Mobile)
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
-
   // Core navigation tabs (No Campus Feed for faculty)
   const CORE_TABS = ['notifications', 'history'];
 
   // Check if faculty has at least one special administrative role
-  const hasSpecialRoles = roles.isVenueCoordinator || roles.isClubAdvisor;
+  const hasSpecialRoles = roles.isVenueCoordinator || roles.isClubAdvisor || roles.isEventInCharge;
 
   // Active role tabs list based on enabled roles
   const activeRoleTabs = [];
   if (roles.isVenueCoordinator) activeRoleTabs.push('venue_coordinator');
   if (roles.isClubAdvisor) activeRoleTabs.push('club_advisor');
+  if (roles.isEventInCharge) activeRoleTabs.push('event_in_charge');
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -59,11 +56,15 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
 
     // Safeguard: Ensure role is actually enabled
     if (newTab === 'venue_coordinator' && !roles.isVenueCoordinator) {
-      showToast('Venue Coordinator role is not assigned to this faculty.');
+      showToast('Venue Coordinator role is not assigned.');
       return;
     }
     if (newTab === 'club_advisor' && !roles.isClubAdvisor) {
-      showToast('Club Advisor role is not assigned to this faculty.');
+      showToast('Club Advisor role is not assigned.');
+      return;
+    }
+    if (newTab === 'event_in_charge' && !roles.isEventInCharge) {
+      showToast('Event In-Charge role is not assigned.');
       return;
     }
 
@@ -75,14 +76,28 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   const toggleRole = (roleKey) => {
     setRoles((prev) => {
       const updated = { ...prev, [roleKey]: !prev[roleKey] };
-      // If the currently viewed role was just turned off, return to 'notifications'
-      if (!updated[roleKey] && activeTab === roleKey) {
+      const tabName =
+        roleKey === 'isVenueCoordinator'
+          ? 'venue_coordinator'
+          : roleKey === 'isClubAdvisor'
+          ? 'club_advisor'
+          : 'event_in_charge';
+
+      if (!updated[roleKey] && activeTab === tabName) {
         setActiveTab('notifications');
       }
+
+      const displayName =
+        roleKey === 'isVenueCoordinator'
+          ? 'Venue Coordinator'
+          : roleKey === 'isClubAdvisor'
+          ? 'Club Advisor'
+          : 'Event In-Charge';
+
       showToast(
         updated[roleKey]
-          ? `${roleKey === 'isVenueCoordinator' ? 'Venue Coordinator' : 'Club Advisor'} role enabled.`
-          : `${roleKey === 'isVenueCoordinator' ? 'Venue Coordinator' : 'Club Advisor'} role disabled.`
+          ? `${displayName} role enabled.`
+          : `${displayName} role disabled.`
       );
       return updated;
     });
@@ -111,8 +126,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       contactPhone: '+91 98765 43210',
       equipment: ['Dual Projectors', 'PA Audio System (4 Mics)', 'High-speed 1Gbps LAN', 'Backup Generator Support'],
       status: 'pending',
-      submittedDate: 'Today at 10:15 AM',
-      notes: 'Requires overnight access and security clearance for student attendees.'
+      submittedDate: 'Today at 10:15 AM'
     },
     {
       id: 'vr-2',
@@ -126,23 +140,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       contactPhone: '+91 98451 12345',
       equipment: ['Projector', 'LAN & Workstation Boot Access'],
       status: 'approved',
-      submittedDate: 'Yesterday at 04:30 PM',
-      notes: 'Lab assistants informed.'
-    },
-    {
-      id: 'vr-3',
-      eventName: 'RoboWars & Drone Obstacle Arena',
-      club: 'Robotics Club',
-      requestedVenue: 'Mechanical Seminar Hall',
-      date: 'Sept 18, 2026',
-      timeSlot: '09:00 AM - 04:00 PM',
-      expectedAttendance: '180 Students',
-      coordinator: 'Pooja R (S5 ME)',
-      contactPhone: '+91 97123 99881',
-      equipment: ['Power Outlets (High Current)', 'Protective Acrylic Mesh', 'Audio PA'],
-      status: 'pending',
-      submittedDate: 'Sept 01, 2026',
-      notes: 'Safety check certificate from Faculty Advisor attached.'
+      submittedDate: 'Yesterday at 04:30 PM'
     }
   ]);
 
@@ -150,70 +148,107 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   const venuesList = [
     { name: 'Main Auditorium', capacity: 600, status: 'Booked (Sept 15)', isAvailableToday: true, type: 'Large Hall' },
     { name: 'CS Lab 2', capacity: 70, status: 'Booked (Sept 10)', isAvailableToday: false, type: 'Computing Lab' },
-    { name: 'Mechanical Seminar Hall', capacity: 200, status: 'Reviewing Request', isAvailableToday: true, type: 'Seminar Hall' },
-    { name: 'Open Air Theatre (OAT)', capacity: 1200, status: 'Available', isAvailableToday: true, type: 'Outdoor Amphitheatre' },
-    { name: 'Central Conference Room', capacity: 45, status: 'Available', isAvailableToday: true, type: 'Executive Room' }
+    { name: 'Mechanical Seminar Hall', capacity: 200, status: 'Available', isAvailableToday: true, type: 'Seminar Hall' },
+    { name: 'Open Air Theatre (OAT)', capacity: 1200, status: 'Available', isAvailableToday: true, type: 'Outdoor Amphitheatre' }
   ];
 
-  // Mock Data: Club Proposals (For Club Advisor role)
+  // Mock Data: Club Advisor Event Proposals to be approved
+  // Specific format requested:
+  // Club Name -- Event Name | Event Description | Venue | Date & Time | Name of Student Co-ordinator and Contact | Name of Event in-charge
   const [clubProposals, setClubProposals] = useState([
     {
       id: 'cp-1',
-      title: 'HackHive 2026 - Sponsorship & Budget Endorsement',
       clubName: 'IEEE Student Branch',
-      leadStudent: 'Devan (Student Branch Chair)',
-      proposedBudget: '₹45,000',
-      expectedSponsors: '₹30,000 (Industry Sponsored)',
-      collegeGrantRequested: '₹15,000',
-      eventDate: 'Sept 15, 2026',
-      summary: '24-hour national hackathon focused on AI and sustainable tech solutions. Requires faculty endorsement for sponsorship letters and certificates.',
-      status: 'pending',
-      facultyRemarks: ''
+      eventName: 'HackHive 2026',
+      description: '24-hour national hackathon focused on AI and sustainable tech solutions. Requires faculty endorsement for official college permissions and certificates.',
+      venue: 'Main Auditorium & CS Labs',
+      dateTime: 'Sept 15, 2026 • 08:00 AM - Sept 16, 09:00 AM',
+      studentCoordinator: 'Devan (S4 CSE)',
+      studentContact: '+91 98765 43210',
+      eventInCharge: 'Dr. K. R. Sharma (Dept of CS)',
+      status: 'pending'
     },
     {
       id: 'cp-2',
-      title: 'Web3 & AI Hands-on Bootcamp Series',
       clubName: 'TinkerHub Campus Chapter',
-      leadStudent: 'Ananya S (Lead Organizer)',
-      proposedBudget: '₹12,000',
-      expectedSponsors: '₹12,000 (TinkerHub Central)',
-      collegeGrantRequested: '₹0 (Self-funded)',
-      eventDate: 'Sept 22, 2026',
-      summary: '3-weekend hands-on development series with guest industry mentors from Google and Polygon.',
-      status: 'pending',
-      facultyRemarks: ''
+      eventName: 'Web3 & AI Hands-on Bootcamp Series',
+      description: '3-weekend hands-on development series with guest industry mentors covering smart contract fundamentals and LLM orchestration.',
+      venue: 'Seminar Complex A',
+      dateTime: 'Sept 22, 2026 • 10:00 AM - 04:30 PM',
+      studentCoordinator: 'Ananya S (S6 CSE)',
+      studentContact: '+91 94451 67890',
+      eventInCharge: 'Prof. Geetha Nair (Dept of ECE)',
+      status: 'pending'
     },
     {
       id: 'cp-3',
-      title: 'Annual IEEE Tech Day & Paper Presentation',
       clubName: 'IEEE Student Branch',
-      leadStudent: 'Devan',
-      proposedBudget: '₹20,000',
-      expectedSponsors: '₹10,000',
-      collegeGrantRequested: '₹10,000',
-      eventDate: 'Oct 04, 2026',
-      summary: 'Student research paper track with IEEE Xplore publishing assistance.',
-      status: 'endorsed',
-      facultyRemarks: 'Endorsed. Ensure peer review committee includes 2 senior professors.'
+      eventName: 'Annual IEEE Tech Day & Paper Presentation',
+      description: 'Student research paper track with IEEE Xplore publishing assistance and keynote talks by distinguished ACM/IEEE fellows.',
+      venue: 'Mechanical Seminar Hall',
+      dateTime: 'Oct 04, 2026 • 09:30 AM - 05:00 PM',
+      studentCoordinator: 'Rahul M (S7 EEE)',
+      studentContact: '+91 91234 56780',
+      eventInCharge: 'Dr. Joseph Thomas (Dept of ME)',
+      status: 'approved'
     }
   ]);
 
-  // Mock Data: Notifications (identical to student home right sidebar + faculty specific)
+  // Mock Data: Event In-Charge Event Proposals to be approved
+  // Specific format requested:
+  // Club Name -- Event Name | Event Description | Venue | Date & Time | Name of Student Co-ordinator and Contact | Name of Club Advisor
+  const [eventInChargeProposals, setEventInChargeProposals] = useState([
+    {
+      id: 'eic-1',
+      clubName: 'Robotics Club',
+      eventName: 'RoboWars & Drone Obstacle Arena',
+      description: 'Inter-college combat robotics competition featuring 15kg/30kg weight classes and autonomous drone maze navigation challenge.',
+      venue: 'Mechanical Seminar Hall & Courtyard',
+      dateTime: 'Sept 18, 2026 • 09:00 AM - 04:00 PM',
+      studentCoordinator: 'Pooja R (S5 ME)',
+      studentContact: '+91 97123 99881',
+      clubAdvisor: 'Dr. Alex Varghese (Dept of ME)',
+      status: 'pending'
+    },
+    {
+      id: 'eic-2',
+      clubName: 'FOSS Cell',
+      eventName: 'Linux Kernel Development Workshop',
+      description: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines.',
+      venue: 'CS Lab 2',
+      dateTime: 'Sept 10, 2026 • 01:30 PM - 05:30 PM',
+      studentCoordinator: 'Arjun K (S6 CSE)',
+      studentContact: '+91 98451 12345',
+      clubAdvisor: 'Dr. Sarah Jenkins (Dept of CSE)',
+      status: 'pending'
+    },
+    {
+      id: 'eic-3',
+      clubName: 'FOSS Cell',
+      eventName: 'Software Freedom Day Hack & Install Fest',
+      description: 'Annual celebration of free & open source software with distro installations, open-source hardware demos, and community workshops.',
+      venue: 'Central Seminar Hall',
+      dateTime: 'Sept 20, 2026 • 09:00 AM - 05:00 PM',
+      studentCoordinator: 'Siddharth P (S4 CS)',
+      studentContact: '+91 98980 11223',
+      clubAdvisor: 'Prof. Rekha Mathew (Dept of IT)',
+      status: 'approved'
+    }
+  ]);
+
+  // Mock Data: Notifications (matching screenshot)
   const [notifications] = useState([
     { id: 1, title: 'Registration Approved', desc: 'Your registration for HackHive 2026 has been confirmed.', time: '1h ago', category: 'event' },
     { id: 2, title: 'New Announcement', desc: 'IEEE Club posted an update in HackHive 2026.', time: '2h ago', category: 'announcement' },
     { id: 3, title: 'Event Permission Granted', desc: 'FOSS Cell workshop venue confirmed.', time: '1d ago', category: 'approval' },
-    { id: 4, title: 'Certificate Released', desc: 'Your certificate for Web3 Summit is available.', time: '2d ago', category: 'certificate' },
-    { id: 5, title: 'Venue Booking Request', desc: 'Robotics Club submitted request for Mechanical Seminar Hall.', time: '2d ago', category: 'venue' },
-    { id: 6, title: 'Club Proposal Submission', desc: 'TinkerHub submitted proposal for AI Bootcamp Series.', time: '3d ago', category: 'club' }
+    { id: 4, title: 'Certificate Released', desc: 'Your certificate for Web3 Summit is available.', time: '2d ago', category: 'certificate' }
   ]);
 
   // Mock Data: Event History
   const [eventHistory] = useState([
     { id: 1, title: 'Web3 & AI Summit', role: 'Faculty Presiding Officer', date: 'August 12, 2026', club: 'TinkerHub', status: 'Completed', attendees: 320 },
     { id: 2, title: 'Git & GitHub Bootcamp', role: 'Lab Supervisor', date: 'July 28, 2026', club: 'FOSS Cell', status: 'Completed', attendees: 85 },
-    { id: 3, title: 'National Robotics Conclave', role: 'Venue Coordinator', date: 'April 14, 2026', club: 'Robotics Club', status: 'Completed', attendees: 210 },
-    { id: 4, title: 'StackOnam 2025', role: 'Staff In-charge', date: 'Sept 05, 2025', club: 'College Union', status: 'Completed', attendees: 550 }
+    { id: 3, title: 'National Robotics Conclave', role: 'Venue Coordinator', date: 'April 14, 2026', club: 'Robotics Club', status: 'Completed', attendees: 210 }
   ]);
 
   // Venue Coordinator Actions
@@ -232,18 +267,33 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   };
 
   // Club Advisor Actions
-  const handleEndorseProposal = (proposalId) => {
+  const handleApproveClubProposal = (proposalId) => {
     setClubProposals((prev) =>
-      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'endorsed' } : prop))
+      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'approved' } : prop))
     );
-    showToast('Club event proposal endorsed and forwarded to Principal office!');
+    showToast('Event proposal approved.');
   };
 
-  const handleRequestRevision = (proposalId) => {
+  const handleRejectClubProposal = (proposalId) => {
     setClubProposals((prev) =>
-      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'revision_requested' } : prop))
+      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'rejected' } : prop))
     );
-    showToast('Revision remarks sent to club student committee.');
+    showToast('Event proposal rejected.');
+  };
+
+  // Event In-Charge Actions
+  const handleApproveAsInCharge = (proposalId) => {
+    setEventInChargeProposals((prev) =>
+      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'approved' } : prop))
+    );
+    showToast('Event proposal approved.');
+  };
+
+  const handleRejectAsInCharge = (proposalId) => {
+    setEventInChargeProposals((prev) =>
+      prev.map((prop) => (prop.id === proposalId ? { ...prop, status: 'rejected' } : prop))
+    );
+    showToast('Event proposal rejected.');
   };
 
   // Indices for sliding active indicators
@@ -252,7 +302,8 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
 
   // Pending count badges
   const pendingVenueCount = venueRequests.filter((r) => r.status === 'pending').length;
-  const pendingProposalCount = clubProposals.filter((p) => p.status === 'pending').length;
+  const pendingClubProposalCount = clubProposals.filter((p) => p.status === 'pending').length;
+  const pendingEventInChargeCount = eventInChargeProposals.filter((p) => p.status === 'pending').length;
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative">
@@ -380,7 +431,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
         </div>
 
         {/* PANEL 3: SECOND FLOATING PANEL JUST BELOW PANEL 2 */}
-        {/* COMPLETELY INVISIBLE if faculty is neither Club Advisor nor Venue Coordinator */}
+        {/* COMPLETELY INVISIBLE if faculty has none of the 3 special roles */}
         {hasSpecialRoles && (
           <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-2 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col gap-1.5 relative overflow-hidden transition-all animate-slide-right">
             
@@ -409,7 +460,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               />
             )}
 
-            {/* Venue Coordinator Tab: Only rendered when role is active */}
+            {/* Role 1: Venue Coordinator Tab */}
             {roles.isVenueCoordinator && (
               <button
                 onClick={() => handleTabSwitch('venue_coordinator')}
@@ -442,7 +493,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               </button>
             )}
 
-            {/* Club Advisor Tab: Only rendered when role is active */}
+            {/* Role 2: Club Advisor Tab */}
             {roles.isClubAdvisor && (
               <button
                 onClick={() => handleTabSwitch('club_advisor')}
@@ -465,11 +516,44 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 transition-colors ${
                     activeTab === 'club_advisor' ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-400 text-slate-950'
                   }`}>
-                    {pendingProposalCount}
+                    {pendingClubProposalCount}
                   </span>
                 ) : (
-                  pendingProposalCount > 0 && (
+                  pendingClubProposalCount > 0 && (
                     <span className={`absolute top-2 right-2.5 w-2 h-2 rounded-full ${activeTab === 'club_advisor' ? 'bg-slate-950' : 'bg-amber-500 animate-pulse'}`}></span>
+                  )
+                )}
+              </button>
+            )}
+
+            {/* Role 3: Event In-Charge Tab */}
+            {roles.isEventInCharge && (
+              <button
+                onClick={() => handleTabSwitch('event_in_charge')}
+                title="Event In-Charge Portal"
+                className={`liquid-tap w-full h-11 flex items-center ${isSidebarExpanded ? 'px-3.5 justify-between gap-3.5' : 'justify-center'} rounded-full font-bold text-sm transition-all duration-300 relative z-10 ${
+                  activeTab === 'event_in_charge'
+                    ? 'text-slate-950 font-black'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {/* Event In-Charge Checklist/UserCheck Icon */}
+                  <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                  </svg>
+                  {isSidebarExpanded && <span className="truncate">Event In-Charge</span>}
+                </div>
+
+                {isSidebarExpanded ? (
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold shrink-0 transition-colors ${
+                    activeTab === 'event_in_charge' ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-400 text-slate-950'
+                  }`}>
+                    {pendingEventInChargeCount}
+                  </span>
+                ) : (
+                  pendingEventInChargeCount > 0 && (
+                    <span className={`absolute top-2 right-2.5 w-2 h-2 rounded-full ${activeTab === 'event_in_charge' ? 'bg-slate-950' : 'bg-amber-500 animate-pulse'}`}></span>
                   )
                 )}
               </button>
@@ -531,14 +615,24 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       {/* ========================================================================= */}
       {/* CENTER MAIN WRAPPER */}
       {/* ========================================================================= */}
-      <div className={`flex-1 transition-all duration-300 ${isSidebarExpanded ? 'lg:pl-64' : 'lg:pl-24'} ${hasSpecialRoles ? 'lg:pr-80' : 'lg:pr-80'} w-full min-h-screen flex flex-col pt-18 pb-28 lg:py-6 overflow-x-hidden`}>
+      <div className={`flex-1 transition-all duration-300 ${isSidebarExpanded ? 'lg:pl-64' : 'lg:pl-24'} lg:pr-80 w-full min-h-screen flex flex-col pt-18 pb-28 lg:py-6 overflow-x-hidden`}>
         
         {/* APPLE LIQUID GLASS FLOATING MOBILE TOP BAR */}
         <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
           <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2 max-w-[80%] min-w-0">
             <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain shrink-0" />
             <span className="text-sm font-black tracking-tight truncate">
-              {activeTab === 'venue_coordinator' ? 'Venue Coordinator' : activeTab === 'club_advisor' ? 'Club Advisor' : activeTab === 'notifications' ? 'Notifications' : activeTab === 'history' ? 'Event History' : 'Faculty Profile'}
+              {activeTab === 'venue_coordinator'
+                ? 'Venue Coordinator'
+                : activeTab === 'club_advisor'
+                ? 'Club Advisor'
+                : activeTab === 'event_in_charge'
+                ? 'Event In-Charge'
+                : activeTab === 'notifications'
+                ? 'Notifications'
+                : activeTab === 'history'
+                ? 'Event History'
+                : 'Faculty Profile'}
             </span>
           </div>
 
@@ -575,7 +669,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                 Regular Faculty (Always)
               </span>
 
-              {/* Clickable Quick Toggles */}
+              {/* Venue Coordinator Toggle */}
               <button
                 onClick={() => toggleRole('isVenueCoordinator')}
                 className={`liquid-tap px-3 py-1 rounded-full font-black text-xs transition-all flex items-center gap-1.5 border ${
@@ -589,6 +683,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                 <span className="uppercase">{roles.isVenueCoordinator ? 'ON' : 'OFF'}</span>
               </button>
 
+              {/* Club Advisor Toggle */}
               <button
                 onClick={() => toggleRole('isClubAdvisor')}
                 className={`liquid-tap px-3 py-1 rounded-full font-black text-xs transition-all flex items-center gap-1.5 border ${
@@ -600,6 +695,20 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               >
                 <span>Club Advisor:</span>
                 <span className="uppercase">{roles.isClubAdvisor ? 'ON' : 'OFF'}</span>
+              </button>
+
+              {/* Event In-Charge Toggle */}
+              <button
+                onClick={() => toggleRole('isEventInCharge')}
+                className={`liquid-tap px-3 py-1 rounded-full font-black text-xs transition-all flex items-center gap-1.5 border ${
+                  roles.isEventInCharge
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                    : 'bg-black/5 dark:bg-white/5 text-slate-500 border-black/5 dark:border-white/10 hover:border-amber-400/40'
+                }`}
+                title="Toggle Event In-Charge role"
+              >
+                <span>Event In-Charge:</span>
+                <span className="uppercase">{roles.isEventInCharge ? 'ON' : 'OFF'}</span>
               </button>
             </div>
 
@@ -696,7 +805,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             {/* =============================================================== */}
             {activeTab === 'venue_coordinator' && roles.isVenueCoordinator && (
               <div className="space-y-6 w-full">
-                {/* Header Pill & Stats */}
+                {/* Header Pill */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)]">
                     <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -710,33 +819,10 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   </span>
                 </div>
 
-                {/* Metric Summary Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Venues Tracked</span>
-                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">5</p>
-                  </div>
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-amber-500 font-bold">Pending Approval</span>
-                    <p className="text-2xl font-black text-amber-500 mt-1">{pendingVenueCount}</p>
-                  </div>
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-emerald-500 font-bold">Approved Bookings</span>
-                    <p className="text-2xl font-black text-emerald-500 mt-1">
-                      {venueRequests.filter((v) => v.status === 'approved').length}
-                    </p>
-                  </div>
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Schedule Clashes</span>
-                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">0</p>
-                  </div>
-                </div>
-
-                {/* Section 1: Pending Venue Booking Requests */}
+                {/* Venue Booking Requests */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Club Venue Booking Requests</h3>
-                    <span className="text-xs text-slate-500">Requires Coordinator Signature</span>
                   </div>
 
                   {venueRequests.map((req) => (
@@ -760,7 +846,6 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                         </span>
                       </div>
 
-                      {/* Request Details Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
                           <span className="text-slate-500 dark:text-slate-400 font-semibold">Requested Hall / Space:</span>
@@ -774,19 +859,6 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                         </div>
                       </div>
 
-                      {/* Equipment Needed */}
-                      <div>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold block mb-1.5">Required Facilities & Equipment:</span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {req.equipment.map((eq, idx) => (
-                            <span key={idx} className="text-[11px] px-2.5 py-1 rounded-full bg-slate-200/60 dark:bg-white/10 font-semibold text-slate-700 dark:text-slate-200">
-                              ✓ {eq}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Action Buttons */}
                       {req.status === 'pending' ? (
                         <div className="pt-2 flex flex-wrap gap-3">
                           <button
@@ -803,7 +875,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                             onClick={() => handleRejectVenue(req.id)}
                             className="liquid-tap px-5 py-3 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-bold text-xs transition-colors border border-rose-500/20"
                           >
-                            Decline / Reschedule
+                            Decline
                           </button>
                         </div>
                       ) : (
@@ -815,9 +887,9 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   ))}
                 </div>
 
-                {/* Section 2: Venue Availability Matrix */}
-                <div className="space-y-3 pt-4">
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Campus Venues & Availability</h3>
+                {/* Venue Availability Matrix */}
+                <div className="space-y-3 pt-2">
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Campus Venues</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {venuesList.map((venue, idx) => (
                       <div
@@ -840,6 +912,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             {/* =============================================================== */}
             {/* TAB 4: CLUB ADVISOR WORKSPACE (SPECIAL ROLE VIEW) */}
             {/* =============================================================== */}
+            {/* Statistics removed as requested. Shows only proposals with specified fields */}
             {activeTab === 'club_advisor' && roles.isClubAdvisor && (
               <div className="space-y-6 w-full">
                 {/* Header Pill */}
@@ -856,30 +929,10 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   </span>
                 </div>
 
-                {/* Metric Summary Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Clubs Advised</span>
-                    <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">2</p>
-                  </div>
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-amber-500 font-bold">Proposals Awaiting</span>
-                    <p className="text-2xl font-black text-amber-500 mt-1">{pendingProposalCount}</p>
-                  </div>
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Total Budget Approved</span>
-                    <p className="text-xl font-black text-slate-900 dark:text-white mt-1">₹65,000</p>
-                  </div>
-                  <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm text-center">
-                    <span className="text-xs text-emerald-500 font-bold">Active Members</span>
-                    <p className="text-2xl font-black text-emerald-500 mt-1">320+</p>
-                  </div>
-                </div>
-
                 {/* Section: Proposals Awaiting Faculty Advisor Endorsement */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Event Proposals & Budget Endorsements</h3>
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Event Proposals & Approvals</h3>
                     <span className="text-xs text-slate-500">Principal Office Routing</span>
                   </div>
 
@@ -888,39 +941,53 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                       key={prop.id}
                       className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4"
                     >
+                      {/* Format Header: Club Name -- Event Name */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
                         <div>
-                          <span className="text-xs font-bold text-amber-500 uppercase tracking-wider">{prop.clubName}</span>
-                          <h4 className="text-lg font-black text-slate-900 dark:text-white">{prop.title}</h4>
+                          <h4 className="text-lg font-black text-slate-900 dark:text-white">
+                            {prop.clubName} -- {prop.eventName}
+                          </h4>
                         </div>
                         <span className={`text-xs px-3 py-1 rounded-full font-bold self-start sm:self-center uppercase ${
-                          prop.status === 'endorsed'
+                          prop.status === 'approved'
                             ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30'
-                            : prop.status === 'revision_requested'
-                            ? 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
+                            : prop.status === 'rejected'
+                            ? 'bg-rose-500/20 text-rose-500 border border-rose-500/30'
                             : 'bg-amber-400 text-slate-950'
                         }`}>
                           {prop.status}
                         </span>
                       </div>
 
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {prop.summary}
-                      </p>
+                      {/* Event Description */}
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Event Description</span>
+                        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                          {prop.description}
+                        </p>
+                      </div>
 
-                      {/* Financials & Student Lead */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20">
-                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Proposed Budget</span>
-                          <span className="font-extrabold text-sm text-slate-900 dark:text-white">{prop.proposedBudget}</span>
+                      {/* Details Grid: Venue, Date & Time, Student Coordinator & Contact, Name of Event in-charge */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Venue</span>
+                          <span className="font-extrabold text-sm text-slate-900 dark:text-amber-400 block">{prop.venue}</span>
                         </div>
-                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20">
-                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">College Grant Needed</span>
-                          <span className="font-extrabold text-sm text-amber-500">{prop.collegeGrantRequested}</span>
+
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Date & Time</span>
+                          <span className="font-bold text-slate-900 dark:text-white block">{prop.dateTime}</span>
                         </div>
-                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20">
-                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Student Lead</span>
-                          <span className="font-bold text-slate-900 dark:text-white truncate block">{prop.leadStudent}</span>
+
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Student Co-ordinator & Contact</span>
+                          <span className="font-bold text-slate-900 dark:text-white block">{prop.studentCoordinator}</span>
+                          <span className="text-amber-500 font-semibold block">{prop.studentContact}</span>
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Name of Event In-Charge</span>
+                          <span className="font-bold text-slate-900 dark:text-white block">{prop.eventInCharge}</span>
                         </div>
                       </div>
 
@@ -928,25 +995,29 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                       {prop.status === 'pending' ? (
                         <div className="pt-2 flex flex-wrap gap-3">
                           <button
-                            onClick={() => handleEndorseProposal(prop.id)}
+                            onClick={() => handleApproveClubProposal(prop.id)}
                             className="liquid-tap flex-1 bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-black py-3 rounded-full text-xs transition-all shadow-md flex items-center justify-center gap-2"
                           >
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                             </svg>
-                            Endorse & Forward to Principal
+                            Approve
                           </button>
                           
                           <button
-                            onClick={() => handleRequestRevision(prop.id)}
-                            className="liquid-tap px-5 py-3 rounded-full bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-black/10 dark:hover:bg-white/20 font-bold text-xs transition-colors"
+                            onClick={() => handleRejectClubProposal(prop.id)}
+                            className="liquid-tap px-6 py-3 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-bold text-xs transition-colors border border-rose-500/20"
                           >
-                            Request Budget Revision
+                            Reject
                           </button>
                         </div>
                       ) : (
-                        <div className="text-xs text-emerald-500 font-bold flex items-center gap-1.5">
-                          ✓ Proposal endorsed by Faculty Advisor. Notification sent to student branch.
+                        <div className={`text-xs font-bold flex items-center gap-1.5 ${
+                          prop.status === 'approved' ? 'text-emerald-500' : 'text-rose-500'
+                        }`}>
+                          {prop.status === 'approved'
+                            ? '✓ Event proposal approved.'
+                            : '✕ Event proposal rejected.'}
                         </div>
                       )}
                     </div>
@@ -956,7 +1027,125 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             )}
 
             {/* =============================================================== */}
-            {/* TAB 5: FACULTY PROFILE VIEW */}
+            {/* TAB 5: EVENT IN-CHARGE WORKSPACE (THIRD ROLE VIEW) */}
+            {/* =============================================================== */}
+            {/* Specific format requested:
+                Club Name -- Event Name | Event Description | Venue | Date & Time | Name of Student Co-ordinator and Contact | Name of Club Advisor */}
+            {activeTab === 'event_in_charge' && roles.isEventInCharge && (
+              <div className="space-y-6 w-full">
+                {/* Header Pill */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)]">
+                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                    <h2 className="text-base sm:text-lg font-black tracking-tight">Event In-Charge Portal</h2>
+                  </div>
+
+                  <span className="text-xs px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-500 dark:text-amber-400 font-bold border border-amber-400/30">
+                    {pendingEventInChargeCount} Proposals Awaiting In-Charge Approval
+                  </span>
+                </div>
+
+                {/* Section: Proposals Awaiting Event In-Charge Approval */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Assigned Event Proposals</h3>
+                    <span className="text-xs text-slate-500">In-Charge Clearance</span>
+                  </div>
+
+                  {eventInChargeProposals.map((prop) => (
+                    <div
+                      key={prop.id}
+                      className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4"
+                    >
+                      {/* Format Header: Club Name -- Event Name */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
+                        <div>
+                          <h4 className="text-lg font-black text-slate-900 dark:text-white">
+                            {prop.clubName} -- {prop.eventName}
+                          </h4>
+                        </div>
+                        <span className={`text-xs px-3 py-1 rounded-full font-bold self-start sm:self-center uppercase ${
+                          prop.status === 'approved'
+                            ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30'
+                            : prop.status === 'rejected'
+                            ? 'bg-rose-500/20 text-rose-500 border border-rose-500/30'
+                            : 'bg-amber-400 text-slate-950'
+                        }`}>
+                          {prop.status}
+                        </span>
+                      </div>
+
+                      {/* Event Description */}
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Event Description</span>
+                        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                          {prop.description}
+                        </p>
+                      </div>
+
+                      {/* Details Grid: Venue, Date & Time, Student Coordinator & Contact, Name of Club Advisor */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Venue</span>
+                          <span className="font-extrabold text-sm text-slate-900 dark:text-amber-400 block">{prop.venue}</span>
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Date & Time</span>
+                          <span className="font-bold text-slate-900 dark:text-white block">{prop.dateTime}</span>
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Student Co-ordinator & Contact</span>
+                          <span className="font-bold text-slate-900 dark:text-white block">{prop.studentCoordinator}</span>
+                          <span className="text-amber-500 font-semibold block">{prop.studentContact}</span>
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-black/5 dark:bg-black/20 space-y-1">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold block">Name of Club Advisor</span>
+                          <span className="font-bold text-slate-900 dark:text-white block">{prop.clubAdvisor}</span>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      {prop.status === 'pending' ? (
+                        <div className="pt-2 flex flex-wrap gap-3">
+                          <button
+                            onClick={() => handleApproveAsInCharge(prop.id)}
+                            className="liquid-tap flex-1 bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-black py-3 rounded-full text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Approve
+                          </button>
+                          
+                          <button
+                            onClick={() => handleRejectAsInCharge(prop.id)}
+                            className="liquid-tap px-6 py-3 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-bold text-xs transition-colors border border-rose-500/20"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <div className={`text-xs font-bold flex items-center gap-1.5 ${
+                          prop.status === 'approved' ? 'text-emerald-500' : 'text-rose-500'
+                        }`}>
+                          {prop.status === 'approved'
+                            ? '✓ Event proposal approved.'
+                            : '✕ Event proposal rejected.'}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* TAB 6: FACULTY PROFILE VIEW */}
             {/* =============================================================== */}
             {activeTab === 'profile' && (
               <div className="space-y-6 w-full">
@@ -977,6 +1166,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                     <span className="text-xs px-3 py-1 rounded-full bg-slate-200 dark:bg-white/10 font-bold">Regular Faculty</span>
                     {roles.isVenueCoordinator && <span className="text-xs px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black">Venue Coordinator</span>}
                     {roles.isClubAdvisor && <span className="text-xs px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black">Club Advisor</span>}
+                    {roles.isEventInCharge && <span className="text-xs px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black">Event In-Charge</span>}
                   </div>
                 </div>
 
@@ -988,7 +1178,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   >
                     <span className="flex items-center gap-3">
                       <span className="text-lg">⚙️</span>
-                      Role Configuration (Venue Coordinator / Club Advisor)
+                      Role Configuration (Venue Coordinator / Club Advisor / Event In-Charge)
                     </span>
                     <svg className="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                   </button>
@@ -1036,7 +1226,6 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
           </h3>
           
           <div className="space-y-3">
-            {/* Same notifications as in the student home screenshot */}
             <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
               <div className="font-bold text-slate-900 dark:text-slate-100">Registration Approved</div>
               <div className="text-slate-500 dark:text-slate-400">Your registration for HackHive 2026 has been confirmed.</div>
@@ -1059,7 +1248,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
           </div>
         </div>
 
-        {/* Faculty Special Action Shortcuts in Right Sidebar: COMPLETELY INVISIBLE if neither role */}
+        {/* Faculty Special Action Shortcuts in Right Sidebar: Completely hidden if no special roles */}
         {hasSpecialRoles && (
           <div className="pt-4 border-t border-slate-200 dark:border-white/10 space-y-3 animate-slide-right">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Faculty Actions</h4>
@@ -1080,7 +1269,17 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   className="liquid-tap w-full p-3 rounded-2xl flex items-center justify-between text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-amber-400/20 text-slate-950 dark:text-slate-200 transition-all"
                 >
                   <span>Endorse Club Proposals</span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">{pendingProposalCount}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">{pendingClubProposalCount}</span>
+                </button>
+              )}
+
+              {roles.isEventInCharge && (
+                <button
+                  onClick={() => handleTabSwitch('event_in_charge')}
+                  className="liquid-tap w-full p-3 rounded-2xl flex items-center justify-between text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-amber-400/20 text-slate-950 dark:text-slate-200 transition-all"
+                >
+                  <span>Review In-Charge Approvals</span>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">{pendingEventInChargeCount}</span>
                 </button>
               )}
             </div>
@@ -1140,6 +1339,23 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                     type="checkbox"
                     checked={roles.isClubAdvisor}
                     onChange={() => toggleRole('isClubAdvisor')}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-300 dark:bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                </label>
+              </div>
+
+              {/* Role 4: Event In-Charge Toggle */}
+              <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Event In-Charge</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Enables second floating panel tab & in-charge approvals</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={roles.isEventInCharge}
+                    onChange={() => toggleRole('isEventInCharge')}
                     className="sr-only peer"
                   />
                   <div className="w-11 h-6 bg-slate-300 dark:bg-black/40 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
@@ -1254,7 +1470,21 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
-              {pendingProposalCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>}
+              {pendingClubProposalCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>}
+            </button>
+          )}
+
+          {/* Event In-Charge (if enabled) */}
+          {roles.isEventInCharge && (
+            <button
+              onClick={() => handleTabSwitch('event_in_charge')}
+              className={`liquid-tap p-2.5 rounded-full transition-colors relative ${activeTab === 'event_in_charge' ? 'text-amber-500 bg-black/10 dark:bg-white/10' : 'text-slate-500'}`}
+              title="Event In-Charge"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              {pendingEventInChargeCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"></span>}
             </button>
           )}
 
