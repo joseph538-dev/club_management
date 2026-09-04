@@ -36,15 +36,15 @@ function App() {
               onClick={() => setPortalView('faculty')}
               className="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-xl transition-all flex items-center gap-1.5 border border-amber-300"
             >
-              <span>Switch to Faculty Portal</span>
-              <span>→</span>
+              <span></span>
+              <span></span>
             </button>
           </div>
 
           {!isStudentAuthenticated ? (
             <StudentLogin onLoginSuccess={handleStudentLoginSuccess} />
           ) : (
-            <StudentHome student={currentStudent} onLogout={handleStudentLogout} />
+            <ClubAdminHome student={currentStudent} onLogout={handleStudentLogout} />
           )}
         </div>
       )}
