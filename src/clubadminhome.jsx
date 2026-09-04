@@ -740,7 +740,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   });
 
   return (
-    <div className="min-h-screen w-full bg-[#f2f4f3] dark:bg-[#2a2d32] text-slate-900 dark:text-white transition-colors duration-300 p-3 sm:p-4 font-sans">
+    <div className="min-h-screen w-full bg-[#f9edc1] dark:bg-[#2a2d32] text-slate-900 dark:text-white transition-colors duration-300 p-3 sm:p-4 font-sans">
       {/* LIQUID ANIMATION STYLES */}
       <style>{`
         @keyframes liquidDeform {
@@ -766,7 +766,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         }
 
         .glass-card {
-          background: rgba(255, 255, 255, 0.85);
+          background: rgba(255, 255, 255, 0.70);
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
           border: 1px solid rgba(255, 255, 255, 0.6);
