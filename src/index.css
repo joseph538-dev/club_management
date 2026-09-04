@@ -4,7 +4,20 @@
 @tailwind utilities;
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-theme-light: #f9edc1;
+  --color-theme-dark: #36393E;
+}
+
+html,
+body {
+  background-color: #f9edc1;
+  color: #0f172a;
+  transition: background-color 0.3s ease;
+}
+
 html.dark,
 body.dark {
   background-color: #36393E;
+  color: #ffffff;
 }

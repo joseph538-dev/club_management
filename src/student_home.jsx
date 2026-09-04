@@ -178,7 +178,7 @@ const StudentHome = ({ student, onLogout }) => {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative"
+      className="min-h-screen w-full overflow-x-hidden bg-[#f9edc1] dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative"
     >
       
       {/* DIRECTIONAL SLIDE & LIQUID ANIMATIONS */}
@@ -446,7 +446,7 @@ const StudentHome = ({ student, onLogout }) => {
                 </div>
 
                 {feedPosts.map((post) => (
-                  <article key={post.id} className="bg-white dark:bg-[#40444B] border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
+                  <article key={post.id} className="bg-[#fffdf5]/90 dark:bg-[#40444B] border border-amber-900/10 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all w-full">
                     
                     <div className="flex items-center gap-3 p-4 border-b border-slate-100 dark:border-white/5">
                       <img src={post.clubLogo} alt={post.clubName} className="w-10 h-10 rounded-full object-cover ring-2 ring-amber-400" />
@@ -632,7 +632,7 @@ const StudentHome = ({ student, onLogout }) => {
                 </div>
 
                 {notifications.map((n) => (
-                  <div key={n.id} className="liquid-tap p-5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] transition-all w-full">
+                  <div key={n.id} className="liquid-tap p-5 bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 rounded-3xl transition-all w-full">
                     <div className="flex justify-between items-center mb-1.5">
                       <span className="font-bold text-base text-slate-900 dark:text-slate-100">{n.title}</span>
                       <span className="text-xs font-bold text-amber-500">{n.time}</span>
@@ -708,12 +708,12 @@ const StudentHome = ({ student, onLogout }) => {
       </div>
 
       {/* DESKTOP RIGHT WIDGET PANEL */}
-      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-[#36393E] border-l border-slate-200 dark:border-white/5 p-6 z-40 space-y-6 overflow-y-auto">
+      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-[#f9edc1] dark:bg-[#36393E] border-l border-amber-900/10 dark:border-white/5 p-6 z-40 space-y-6 overflow-y-auto">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-white mb-4">Recent Notifications</h3>
           <div className="space-y-3">
             {notifications.slice(0, 4).map((n) => (
-              <div key={n.id} className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+              <div key={n.id} className="liquid-tap p-4 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
                 <div className="font-bold text-slate-900 dark:text-slate-100">{n.title}</div>
                 <div className="text-slate-500 dark:text-slate-400">{n.desc}</div>
               </div>
@@ -725,7 +725,7 @@ const StudentHome = ({ student, onLogout }) => {
       {/* CERTIFICATE VIEWER MODAL */}
       {selectedCertificate && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-slide-right">
-          <div className="bg-white/90 dark:bg-[#36393E]/90 backdrop-blur-2xl w-full max-w-lg rounded-3xl border border-white/60 dark:border-white/20 p-6 space-y-4 shadow-2xl">
+          <div className="bg-[#f9edc1]/95 dark:bg-[#36393E]/90 backdrop-blur-2xl w-full max-w-lg rounded-3xl border border-amber-900/15 dark:border-white/20 p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
               <div>
                 <h3 className="font-extrabold text-base sm:text-lg">{selectedCertificate.title}</h3>

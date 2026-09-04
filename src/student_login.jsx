@@ -119,7 +119,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-[#36393E] transition-colors duration-300 relative overflow-hidden">
+    <div className="min-h-screen flex bg-[#f9edc1] dark:bg-[#36393E] transition-colors duration-300 relative overflow-hidden">
       
       {/* THEME TOGGLE BUTTON */}
       <button
@@ -139,7 +139,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
       </button>
 
       {/* LEFT PANEL - Desktop Only */}
-      <div className="hidden lg:flex lg:w-1/2 bg-slate-50 dark:bg-[#36393E] p-12 flex-col justify-between relative overflow-hidden transition-colors duration-300">
+      <div className="hidden lg:flex lg:w-1/2 bg-[#f9edc1] dark:bg-[#36393E] p-12 flex-col justify-between relative overflow-hidden transition-colors duration-300">
         
         {/* Decorative Background Patterns & Ambient Glow */}
         <div className="absolute inset-0 opacity-[0.05] dark:opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(currentColor 0.5px, transparent 0.5px)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 10px 10px' }}></div>
@@ -173,7 +173,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
       </div>
 
       {/* RIGHT PANEL - Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 sm:px-12 xl:px-24 pt-20 lg:pt-12 bg-slate-50 dark:bg-[#36393E] transition-colors duration-300 relative">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 py-12 sm:px-12 xl:px-24 pt-20 lg:pt-12 bg-[#f9edc1] dark:bg-[#36393E] transition-colors duration-300 relative">
         
         {/* Ambient Glow behind Glass Card */}
         <div className="absolute w-80 h-80 bg-amber-400/20 dark:bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -209,7 +209,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
                   placeholder="e.g. TCR24CS024"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/60 dark:bg-[#3A3D44]/70 shadow-inner ring-1 ring-inset ring-slate-200 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
+                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/70 dark:bg-[#3A3D44]/70 shadow-inner ring-1 ring-inset ring-amber-900/10 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ const StudentLogin = ({ onLoginSuccess }) => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/60 dark:bg-[#3A3D44]/70 shadow-inner ring-1 ring-inset ring-slate-200 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
+                  className="block w-full rounded-full border-0 py-3.5 px-5 text-slate-950 dark:text-white bg-white/70 dark:bg-[#3A3D44]/70 shadow-inner ring-1 ring-inset ring-amber-900/10 dark:ring-white/10 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-amber-400 dark:focus:ring-amber-500 sm:text-sm transition-all outline-none"
                 />
               </div>
             </div>

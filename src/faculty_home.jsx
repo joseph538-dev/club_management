@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   // Active Navigation State:
   // Core tabs: 'notifications' | 'history' | 'profile'
   // Role tabs: 'venue_coordinator' | 'club_advisor' | 'event_in_charge'
   const [activeTab, setActiveTab] = useState('club_advisor');
-  const [previousTab, setPreviousTab] = useState('notifications');
   const [slideDirection, setSlideDirection] = useState('animate-slide-right');
   const [isDarkMode, setIsDarkMode] = useState(false); // Default to Light Mode matching user screenshot
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
@@ -52,7 +51,6 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
 
   const handleTabSwitch = (newTab) => {
     if (newTab === activeTab) return;
-    setPreviousTab(activeTab);
 
     // Safeguard: Ensure role is actually enabled
     if (newTab === 'venue_coordinator' && !roles.isVenueCoordinator) {
@@ -306,7 +304,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
   const pendingEventInChargeCount = eventInChargeProposals.filter((p) => p.status === 'pending').length;
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#f9edc1] dark:bg-[#36393E] text-slate-900 dark:text-white transition-colors duration-300 flex relative">
       {/* DIRECTIONAL SLIDE & LIQUID ANIMATIONS */}
       <style>{`
         @keyframes slideInFromRight {
@@ -748,7 +746,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {notifications.map((n) => (
                     <div
                       key={n.id}
-                      className="liquid-tap p-5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] transition-all w-full flex items-start justify-between gap-3"
+                      className="liquid-tap p-5 bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 rounded-3xl transition-all w-full flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -782,7 +780,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {eventHistory.map((h) => (
                     <div
                       key={h.id}
-                      className="liquid-tap p-5 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
+                      className="liquid-tap p-5 bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
                     >
                       <div className="space-y-1">
                         <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
@@ -828,7 +826,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {venueRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4 transition-all"
+                      className="p-5 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 space-y-4 transition-all"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
                         <div>
@@ -894,7 +892,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                     {venuesList.map((venue, idx) => (
                       <div
                         key={idx}
-                        className="p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 shadow-sm flex items-center justify-between"
+                        className="p-4 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 flex items-center justify-between"
                       >
                         <div className="space-y-0.5">
                           <h5 className="font-bold text-sm text-slate-900 dark:text-white">{venue.name}</h5>
@@ -939,7 +937,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {clubProposals.map((prop) => (
                     <div
                       key={prop.id}
-                      className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4"
+                      className="p-5 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 space-y-4"
                     >
                       {/* Format Header: Club Name -- Event Name */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -1057,7 +1055,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {eventInChargeProposals.map((prop) => (
                     <div
                       key={prop.id}
-                      className="p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] space-y-4"
+                      className="p-5 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 space-y-4"
                     >
                       {/* Format Header: Club Name -- Event Name */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -1219,29 +1217,29 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       {/* ========================================================================= */}
       {/* DESKTOP RIGHT WIDGET PANEL (EXACT NOTIFICATIONS FROM SCREENSHOT) */}
       {/* ========================================================================= */}
-      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-white dark:bg-[#36393E] border-l border-slate-200 dark:border-white/5 p-6 z-40 space-y-6 overflow-y-auto">
+      <aside className="hidden lg:flex flex-col w-80 fixed inset-y-0 right-0 bg-[#f9edc1] dark:bg-[#36393E] border-l border-amber-900/10 dark:border-white/5 p-6 z-40 space-y-6 overflow-y-auto">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-white mb-4">
             Recent Notifications
           </h3>
           
           <div className="space-y-3">
-            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+            <div className="liquid-tap p-4 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
               <div className="font-bold text-slate-900 dark:text-slate-100">Registration Approved</div>
               <div className="text-slate-500 dark:text-slate-400">Your registration for HackHive 2026 has been confirmed.</div>
             </div>
 
-            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+            <div className="liquid-tap p-4 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
               <div className="font-bold text-slate-900 dark:text-slate-100">New Announcement</div>
               <div className="text-slate-500 dark:text-slate-400">IEEE Club posted an update in HackHive 2026.</div>
             </div>
 
-            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+            <div className="liquid-tap p-4 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
               <div className="font-bold text-slate-900 dark:text-slate-100">Event Permission Granted</div>
               <div className="text-slate-500 dark:text-slate-400">FOSS Cell workshop venue confirmed.</div>
             </div>
 
-            <div className="liquid-tap p-4 rounded-3xl bg-slate-50 dark:bg-[#3A3D44] border border-slate-200 dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-400 transition-colors">
+            <div className="liquid-tap p-4 rounded-3xl bg-[#f9edc1] dark:bg-[#36393E] border border-black dark:border-white/20 text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
               <div className="font-bold text-slate-900 dark:text-slate-100">Certificate Released</div>
               <div className="text-slate-500 dark:text-slate-400">Your certificate for Web3 Summit is available.</div>
             </div>
@@ -1292,7 +1290,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       {/* ========================================================================= */}
       {showRoleConfigModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
-          <div className="bg-white/95 dark:bg-[#36393E]/95 backdrop-blur-2xl w-full max-w-md rounded-3xl border border-white/60 dark:border-white/20 p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#f9edc1]/95 dark:bg-[#36393E]/95 backdrop-blur-2xl w-full max-w-md rounded-3xl border border-amber-900/15 dark:border-white/20 p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
               <div>
                 <h3 className="font-black text-lg">Faculty Role Manager</h3>
@@ -1380,7 +1378,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       {/* ========================================================================= */}
       {showEditPassword && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-slide-right">
-          <div className="bg-white/90 dark:bg-[#36393E]/90 backdrop-blur-xl w-full max-w-sm rounded-3xl border border-white/60 dark:border-white/20 p-6 space-y-4 shadow-2xl">
+          <div className="bg-[#f9edc1]/95 dark:bg-[#36393E]/90 backdrop-blur-xl w-full max-w-sm rounded-3xl border border-amber-900/15 dark:border-white/20 p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
               <h3 className="font-bold text-lg">Change Faculty Password</h3>
               <button onClick={() => setShowEditPassword(false)} className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">✕</button>
