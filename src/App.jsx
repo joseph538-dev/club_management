@@ -90,7 +90,7 @@ function App() {
       {/* FLOATING DEBUG SWITCHER (VISIBLE AT THE TOP OF ALL PAGES) */}
       <aside aria-label="Debug navigation" className="fixed top-2.5 left-1/2 -translate-x-1/2 z-[99999] pointer-events-auto">
         {isSwitcherOpen ? (
-          <div className="flex items-center gap-1.5 p-1.5 bg-slate-900/90 dark:bg-black/90 backdrop-blur-2xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.4)] rounded-full text-xs font-bold text-white transition-all select-none">
+          <div className="flex items-center gap-1.5 p-1.5 bg-slate-900/90 dark:bg-black/90 backdrop-blur-2xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.4)] rounded-full text-xs font-bold text-white transition-all select-none animate-ios-menu">
             <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 text-amber-400 flex items-center gap-1 shrink-0">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
               DEBUG

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import MorphModal from './MorphModal';
 
 const appLogo = '/hive_logo.png';
 const clubProfilePic = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=200';
@@ -123,7 +124,9 @@ const renderTagIcon = (tag, className = "w-3.5 h-3.5 shrink-0") => {
     case 'general':
       return (
         <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.684A1.76 1.76 0 013 12.02v-2.04c0-.752.47-1.42 1.18-1.675l4.303-1.536M18 13l2.848 1.424A1 1 0 0121 15.318V18a1 1 0 01-1 1h-2a1 1 0 01-1-1v-5z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 11l14-5v12L3 13v-2z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
         </svg>
       );
     default:
@@ -131,6 +134,55 @@ const renderTagIcon = (tag, className = "w-3.5 h-3.5 shrink-0") => {
         <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
         </svg>
+      );
+  }
+};
+
+const renderNotificationIcon = (type) => {
+  switch (type) {
+    case 'venue':
+      return (
+        <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-500 flex items-center justify-center shrink-0">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+      );
+    case 'milestone':
+      return (
+        <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+      );
+    case 'broadcast':
+      return (
+        <div className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 11l14-5v12L3 13v-2z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
+          </svg>
+        </div>
+      );
+    case 'finance':
+      return (
+        <div className="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      );
+    case 'advisor':
+    default:
+      return (
+        <div className="w-8 h-8 rounded-full bg-purple-500/15 text-purple-500 flex items-center justify-center shrink-0">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
       );
   }
 };
@@ -195,6 +247,67 @@ const renderReactionIcon = (key, className = "w-3 h-3 shrink-0") => {
       );
   }
 };
+
+const tabWatermarkIcons = [
+  {
+    id: 'announcements',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 11l14-5v12L3 13v-2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
+      </svg>
+    )
+  },
+  {
+    id: 'winners',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 21h8m-4-4v4m-5-10a5 5 0 0010 0V3H7v8zm10-5h2a3 3 0 013 3v1a3 3 0 01-3 3h-2M7 6H5a3 3 0 00-3 3v1a3 3 0 003 3h2" />
+      </svg>
+    )
+  },
+  {
+    id: 'register-form',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m-6-4h6m-6 8h6" />
+      </svg>
+    )
+  },
+  {
+    id: 'post',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+      </svg>
+    )
+  },
+  {
+    id: 'report',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    )
+  },
+  {
+    id: 'attendance',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 7V5a2 2 0 012-2h2m12 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2m-12 0H5a2 2 0 01-2-2v-2m4-5l3 3 6-6" />
+      </svg>
+    )
+  },
+  {
+    id: 'profile',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+      </svg>
+    )
+  }
+];
 
 const broadcastTemplates = [
   { label: 'Problem Statements', tag: 'Alert', text: 'Hackathon problem statements are officially unlocked! All teams may now begin working on their repositories in Auditorium 1.' },
@@ -371,10 +484,103 @@ const initialEventsData = [
   }
 ];
 
+// Silk-smooth Fading Title Component (Two-Phase Fade In/Out Animation on Option Switch)
+const FadingTitle = ({ title, count }) => {
+  const [displayedTitle, setDisplayedTitle] = useState(title);
+  const [opacity, setOpacity] = useState(1);
+  const [translateY, setTranslateY] = useState(0);
+
+  useEffect(() => {
+    if (title !== displayedTitle) {
+      // Step 1: Smoothly fade out and float upward
+      setOpacity(0);
+      setTranslateY(-5);
+      const timer = setTimeout(() => {
+        // Step 2: Swap text & position below
+        setDisplayedTitle(title);
+        setTranslateY(5);
+        requestAnimationFrame(() => {
+          // Step 3: Smoothly fade in to neutral position
+          setOpacity(1);
+          setTranslateY(0);
+        });
+      }, 160);
+      return () => clearTimeout(timer);
+    }
+  }, [title, displayedTitle]);
+
+  return (
+    <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+      <span
+        style={{
+          opacity,
+          transform: `translateY(${translateY}px)`,
+          transition: 'opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
+        }}
+        className="inline-block will-change-[opacity,transform]"
+      >
+        {displayedTitle}
+      </span>
+      <span className="text-xs font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 transition-all duration-300">
+        {count}
+      </span>
+    </h2>
+  );
+};
+
 const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState('announcements');
+  const [slideDirection, setSlideDirection] = useState('animate-slide-right');
+  const [pageAnimation, setPageAnimation] = useState('animate-page-from-right');
+
+  const TAB_ORDER = ['announcements', 'winners', 'register-form', 'post', 'report', 'attendance', 'profile'];
+
+  const TAB_TITLES = {
+    'announcements': 'Announcement',
+    'winners': 'Winner Selection',
+    'register-form': 'Registration Forms',
+    'post': 'Campus Feed Posts',
+    'report': 'Event Analytics & Reports',
+    'attendance': 'Attendance Check-In'
+  };
+
+  const handleTabSwitch = (newTabId, context) => {
+    if (newTabId === activeTab) {
+      setSelectedEventId(null);
+      setMobileShowChat(false);
+      setSlideDirection('animate-slide-left');
+      return;
+    }
+
+    const prevIdx = TAB_ORDER.indexOf(activeTab);
+    const nextIdx = TAB_ORDER.indexOf(newTabId);
+    const isMobile = context
+      ? context === 'mobile'
+      : (typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+
+    if (isMobile) {
+      // Phone mode: horizontal left & right move animation
+      if (nextIdx >= prevIdx) {
+        setPageAnimation('animate-page-from-right');
+      } else {
+        setPageAnimation('animate-page-from-left');
+      }
+    } else {
+      // Desktop mode: vertical up & down move animation
+      if (nextIdx >= prevIdx) {
+        setPageAnimation('animate-page-from-bottom');
+      } else {
+        setPageAnimation('animate-page-from-top');
+      }
+    }
+
+    setActiveTab(newTabId);
+    setSelectedEventId(null);
+    setMobileShowChat(false);
+    setSlideDirection('animate-slide-left');
+  };
 
   // Multi-Event Announcements State
   const [events, setEvents] = useState(initialEventsData);
@@ -401,6 +607,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [selectedTag, setSelectedTag] = useState('General');
   const [isPinned, setIsPinned] = useState(false);
   const messagesEndRef = useRef(null);
+  const chatTextareaRef = useRef(null);
+  const mobileDownbarRef = useRef(null);
+  const mobileNavBtnRefs = useRef([]);
 
   // Available Tags Palette
   const [allTags, setAllTags] = useState([
@@ -415,6 +624,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
   // Quick Create Event Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createModalTriggerRect, setCreateModalTriggerRect] = useState(null);
   const [newEventForm, setNewEventForm] = useState({
     title: '',
     subtitle: '',
@@ -424,6 +634,79 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     initialAnnouncement: ''
   });
 
+  // Notifications State & Modal
+  const [showNotificationsModal, setShowNotificationsModal] = useState(false);
+  const [notificationTriggerRect, setNotificationTriggerRect] = useState(null);
+  const [notifications, setNotifications] = useState([
+    {
+      id: 'notif-1',
+      type: 'venue',
+      title: 'Auditorium Hall A Approved',
+      message: 'Faculty Administration approved your venue booking request for Web3 & AI Summit.',
+      time: '10m ago',
+      unread: true,
+      category: 'Venue'
+    },
+    {
+      id: 'notif-2',
+      type: 'milestone',
+      title: 'Registration Milestone: 215 Participants',
+      message: 'Web3 & AI Summit crossed the 200 participants milestone! Early registrations closed.',
+      time: '45m ago',
+      unread: true,
+      category: 'Milestone'
+    },
+    {
+      id: 'notif-3',
+      type: 'broadcast',
+      title: 'Broadcast Delivered Successfully',
+      message: "'Keynote Speaker Announcement' delivered to 215 students via Hive push notification.",
+      time: '2h ago',
+      unread: false,
+      category: 'Broadcast'
+    },
+    {
+      id: 'notif-4',
+      type: 'finance',
+      title: 'Budget Allocation Credited',
+      message: 'Student Affairs disbursed ₹15,000 sponsorship grant for HackCon 2026 kits & swag.',
+      time: '5h ago',
+      unread: false,
+      category: 'Finance'
+    },
+    {
+      id: 'notif-5',
+      type: 'advisor',
+      title: 'Faculty Advisor Endorsement',
+      message: 'Dr. Ramanathan reviewed and endorsed the RoboSprint 2026 rulebook and schedule.',
+      time: '1d ago',
+      unread: false,
+      category: 'Advisory'
+    }
+  ]);
+
+  const unreadNotifsCount = notifications.filter(n => n.unread).length;
+
+  const markAllNotificationsAsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
+  };
+
+  const toggleNotificationRead = (id) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, unread: !n.unread } : n));
+  };
+
+  const handleOpenNotifications = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setNotificationTriggerRect({
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      borderRadius: '9999px'
+    });
+    setShowNotificationsModal(true);
+  };
+
   // ALL 6 NAVIGATION TABS
   const navItemsLeft = [
     {
@@ -432,7 +715,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       badge: `${events.reduce((acc, evt) => acc + evt.announcements.length, 0)}`,
       icon: (
         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.684A1.76 1.76 0 013 12.02v-2.04c0-.752.47-1.42 1.18-1.675l4.303-1.536M18 13l2.848 1.424A1 1 0 0121 15.318V18a1 1 0 01-1 1h-2a1 1 0 01-1-1v-5z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 11l14-5v12L3 13v-2z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
         </svg>
       )
     },
@@ -442,7 +727,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       badge: null,
       icon: (
         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.143-5.714L5 13l6.857-2.286L13 3z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 21h8m-4-4v4m-5-10a5 5 0 0010 0V3H7v8zm10-5h2a3 3 0 013 3v1a3 3 0 01-3 3h-2M7 6H5a3 3 0 00-3 3v1a3 3 0 003 3h2" />
         </svg>
       )
     },
@@ -452,7 +737,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       badge: null,
       icon: (
         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m-6-4h6m-6 8h6" />
         </svg>
       )
     }
@@ -465,7 +750,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       badge: null,
       icon: (
         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
         </svg>
       )
     },
@@ -475,7 +760,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       badge: null,
       icon: (
         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
       )
     },
@@ -485,7 +770,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       badge: null,
       icon: (
         <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 7V5a2 2 0 012-2h2m12 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2m-12 0H5a2 2 0 01-2-2v-2m4-5l3 3 6-6" />
         </svg>
       )
     }
@@ -494,8 +779,35 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const allNavItems = [...navItemsLeft, ...navItemsRight];
 
   const desktopActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
-  const mobileLeftIndex = navItemsLeft.findIndex((i) => i.id === activeTab);
-  const mobileRightIndex = navItemsRight.findIndex((i) => i.id === activeTab);
+  const mobileActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
+
+  // Default coordinate offsets for all 6 tabs across the split downbars
+  // Left pill items: 0: 6px, 1: 54px, 2: 102px | Right pill items: 3: 226px, 4: 274px, 5: 322px
+  const MOBILE_TAB_OFFSETS = [6, 54, 102, 226, 274, 322];
+  const [mobileIndicatorLeft, setMobileIndicatorLeft] = useState(() => {
+    const idx = allNavItems.findIndex((i) => i.id === activeTab);
+    return idx >= 0 && idx < 6 ? MOBILE_TAB_OFFSETS[idx] : 6;
+  });
+
+  useEffect(() => {
+    const updatePosition = () => {
+      const idx = allNavItems.findIndex((i) => i.id === activeTab);
+      if (idx !== -1 && idx < 6) {
+        const btn = mobileNavBtnRefs.current[idx];
+        const bar = mobileDownbarRef.current;
+        if (btn && bar) {
+          const btnRect = btn.getBoundingClientRect();
+          const barRect = bar.getBoundingClientRect();
+          setMobileIndicatorLeft(btnRect.left - barRect.left);
+        } else {
+          setMobileIndicatorLeft(MOBILE_TAB_OFFSETS[idx]);
+        }
+      }
+    };
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    return () => window.removeEventListener('resize', updatePosition);
+  }, [activeTab]);
 
   useEffect(() => {
     if (isDarkMode) {
@@ -514,6 +826,29 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   useEffect(() => {
     scrollToBottom();
   }, [selectedEventId, activeEvent?.announcements?.length]);
+
+  // Dynamic Auto-Grow Textarea (Up & Down only, according to text content)
+  const resizeChatTextarea = () => {
+    const textarea = chatTextareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    const minHeight = 36;
+    const maxHeight = 160;
+    const nextHeight = Math.min(Math.max(textarea.scrollHeight, minHeight), maxHeight);
+    textarea.style.height = `${nextHeight}px`;
+  };
+
+  useEffect(() => {
+    resizeChatTextarea();
+  }, [announcementText]);
+
+  const handleAnnouncementChange = (e) => {
+    setAnnouncementText(e.target.value);
+    const textarea = e.target;
+    textarea.style.height = 'auto';
+    const nextHeight = Math.min(Math.max(textarea.scrollHeight, 36), 160);
+    textarea.style.height = `${nextHeight}px`;
+  };
 
   // Send announcement handler
   const handleSendAnnouncement = (e) => {
@@ -550,6 +885,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
     setAnnouncementText('');
     setIsPinned(false);
+    if (chatTextareaRef.current) {
+      chatTextareaRef.current.style.height = '36px';
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -711,6 +1049,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     };
 
     setEvents((prev) => [createdEvent, ...prev]);
+    setSlideDirection('animate-slide-right');
     setSelectedEventId(newId);
     setMobileShowChat(true);
     setShowCreateModal(false);
@@ -739,22 +1078,266 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     return matchesChatSearch;
   });
 
+  // Helper to check if event announcement chat stream is currently open
+  const isChatOpen = activeTab === 'announcements' && Boolean(selectedEventId);
+
+  // Lock outer window scroll when chat view is active, ensuring only 1 clean scrollbar exists
+  useEffect(() => {
+    if (isChatOpen) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [isChatOpen]);
+
+  // Reusable Events List View for all sidebar options (Stable cards, identical subtext, fading title)
+  const renderEventsListView = (title) => {
+    return (
+      <div key="clubadmin-shared-events-list" className="space-y-4 w-full">
+        {/* Floating Header Pill */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
+            <FadingTitle title={title} count={events.length} />
+          </div>
+
+          {/* Search Bar */}
+          <div className="relative w-full sm:w-64">
+            <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search events..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-7 py-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] border border-white/55 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] dark:shadow-none"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Event Cards List */}
+        <div className="space-y-3 w-full">
+          {filteredEvents.length === 0 ? (
+            <div className="p-12 text-center text-slate-400 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] rounded-3xl border border-white/55 dark:border-white/10 shadow-sm">
+              <div className="w-12 h-12 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <p className="font-bold text-sm text-slate-700 dark:text-slate-200">No events found</p>
+              <p className="text-xs text-slate-500 mt-1">Try changing your search keywords.</p>
+            </div>
+          ) : (
+            filteredEvents.map((evt) => {
+              return (
+                <button
+                  key={evt.id}
+                  onClick={() => {
+                    setSlideDirection('animate-slide-right');
+                    setSelectedEventId(evt.id);
+                    if (activeTab === 'announcements') {
+                      setActiveTagFilter('All');
+                      setChatSearchQuery('');
+                    }
+                  }}
+                  className={`group w-full text-left p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[6px] backdrop-saturate-150 border transition-all duration-150 box-border cursor-pointer relative flex items-center justify-between shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] active:scale-[0.99] ${
+                    evt.status === 'Live'
+                      ? 'border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.18)] hover:border-amber-400'
+                      : 'border-white/55 dark:border-white/10 hover:border-amber-400/70 hover:shadow-[0_4px_20px_rgba(245,158,11,0.15)]'
+                  }`}
+                >
+                  <div className="flex items-center gap-4 min-w-0 flex-1 pr-4">
+                    {/* Darker Profile Pic Badge with Border */}
+                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${evt.gradient} flex items-center justify-center shadow-lg shrink-0 group-hover:scale-105 transition-transform border border-white/20 dark:border-white/10 ring-2 ring-black/10 dark:ring-black/40`}>
+                      {renderEventIcon(evt.iconType || evt.category, "w-6 h-6 text-white")}
+                    </div>
+
+                    <div className="space-y-1 overflow-hidden min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                          {evt.category}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          • {evt.participantsCount} Registered Students
+                        </span>
+                        {evt.status === 'Live' && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Live
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="font-black text-slate-900 dark:text-white text-base sm:text-lg truncate group-hover:text-amber-500 transition-colors">
+                        {evt.title}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right side Open action & stats */}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-xs sm:text-sm font-bold text-amber-500 group-hover:text-amber-400 transition-colors">
+                      Open
+                    </span>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                      evt.status === 'Live'
+                        ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/30'
+                        : 'bg-black/5 dark:bg-white/10 text-slate-400 group-hover:bg-amber-400 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-amber-400/20'
+                    }`}>
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Reusable Event Detail Header with Back Button for all tabs
+  const renderEventDetailHeader = (badgeLabel) => (
+    <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          onClick={() => {
+            setSlideDirection('animate-slide-left');
+            setSelectedEventId(null);
+          }}
+          className="liquid-tap p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-white shrink-0 cursor-pointer"
+          title="Back to Events"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${activeEvent?.gradient || 'from-amber-600 to-orange-600'} flex items-center justify-center shadow-md shrink-0 border border-white/20 dark:border-white/10`}>
+          {renderEventIcon(activeEvent?.iconType || activeEvent?.category || 'lightning', "w-4 h-4 text-white")}
+        </div>
+
+        <div className="min-w-0 pr-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-black text-sm sm:text-base leading-tight truncate text-slate-900 dark:text-white">
+              {activeEvent?.title}
+            </h3>
+            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">
+              {badgeLabel}
+            </span>
+          </div>
+          <p className="text-[11px] text-amber-500 font-bold truncate leading-tight">
+            IEEE Student Branch • {activeEvent?.participantsCount} Registered Students
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={() => {
+          setSlideDirection('animate-slide-left');
+          setSelectedEventId(null);
+        }}
+        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-amber-500 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+      >
+        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Back to Events</span>
+      </button>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen w-full bg-[#f9edc1] dark:bg-[#2a2d32] text-slate-900 dark:text-white transition-colors duration-300 p-3 sm:p-4 font-sans">
+    <div className={`w-full bg-[#f9edc1] dark:bg-[#2a2d32] text-slate-900 dark:text-white transition-colors duration-300 p-3 sm:p-4 font-sans ${
+      isChatOpen ? 'h-screen overflow-hidden' : 'min-h-screen'
+    }`}>
       {/* LIQUID ANIMATION STYLES */}
       <style>{`
-        @keyframes liquidDeform {
-          0% { transform: scale(1, 1); }
-          30% { transform: scale(1.12, 0.88); }
-          60% { transform: scale(0.92, 1.08); }
-          100% { transform: scale(1, 1); }
+        @keyframes slideInFromRight {
+          from { opacity: 0; transform: translateX(24px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInFromLeft {
+          from { opacity: 0; transform: translateX(-24px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        .animate-slide-right { animation: slideInFromRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-slide-left { animation: slideInFromLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Page Switch Transitions: Phone (horizontal) vs Desktop (vertical) */
+        @keyframes pageSlideInFromRight {
+          0% { opacity: 0; transform: translate3d(28px, 0, 0); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes pageSlideInFromLeft {
+          0% { opacity: 0; transform: translate3d(-28px, 0, 0); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes pageSlideInFromBottom {
+          0% { opacity: 0; transform: translate3d(0, 28px, 0); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes pageSlideInFromTop {
+          0% { opacity: 0; transform: translate3d(0, -28px, 0); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .animate-page-from-right {
+          animation: pageSlideInFromRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity;
+        }
+        .animate-page-from-left {
+          animation: pageSlideInFromLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity;
+        }
+        .animate-page-from-bottom {
+          animation: pageSlideInFromBottom 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity;
+        }
+        .animate-page-from-top {
+          animation: pageSlideInFromTop 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity;
+        }
+
+        /* Title Cross-Fade for Option Switch */
+        @keyframes titleFade {
+          0% {
+            opacity: 0;
+            transform: translateY(-2px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-title-fade {
+          animation: titleFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          display: inline-block;
+          will-change: opacity, transform;
         }
 
         .liquid-tap {
-          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+          transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
         }
         .liquid-tap:active {
-          animation: liquidDeform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+          transform: scale(0.97);
         }
 
         .liquid-slide-vertical {
@@ -766,39 +1349,88 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         }
 
         .glass-card {
-          background: rgba(255, 255, 255, 0.70);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(255, 255, 255, 0.6);
+          background: rgba(255, 255, 255, 0.40);
+          backdrop-filter: blur(8px) saturate(160%);
+          -webkit-backdrop-filter: blur(8px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.60);
+          box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.70), 0 8px 28px -4px rgba(0, 0, 0, 0.12);
         }
 
         .dark .glass-card {
-          background: rgba(255, 255, 255, 0.08);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
+          background: rgba(24, 27, 33, 0.55);
+          backdrop-filter: blur(8px) saturate(160%);
+          -webkit-backdrop-filter: blur(8px) saturate(160%);
           border: 1px solid rgba(255, 255, 255, 0.12);
+          box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 8px 28px -4px rgba(0, 0, 0, 0.35);
         }
 
+        .custom-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(217, 119, 6, 0.35) transparent;
+        }
+        .dark .custom-scrollbar {
+          scrollbar-color: rgba(245, 158, 11, 0.45) transparent;
+        }
         .custom-scrollbar::-webkit-scrollbar {
-          width: 5px;
-          height: 5px;
+          width: 6px;
+          height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-button {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(156, 163, 175, 0.35);
+          background: rgba(180, 83, 9, 0.28);
           border-radius: 9999px;
+          border: 1.5px solid transparent;
+          background-clip: content-box;
+          transition: background-color 0.2s ease;
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(156, 163, 175, 0.6);
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.25);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(245, 158, 11, 0.75);
+          border: 1.5px solid transparent;
+          background-clip: content-box;
         }
       `}</style>
 
+      {/* AMBIENT YELLOW WATERMARK BACKGROUND ICON WITH CROSS-FADE */}
+      <div className={`fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden select-none transition-all duration-300 ${
+        isCollapsed ? 'md:left-20' : 'md:left-64'
+      }`}>
+        {/* Soft ambient yellow blur glow */}
+        <div className="absolute w-[500px] sm:w-[650px] h-[500px] sm:h-[650px] bg-amber-400/[0.12] dark:bg-amber-400/[0.08] rounded-full blur-3xl pointer-events-none transition-opacity duration-700" />
+        
+        {tabWatermarkIcons.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <div
+              key={tab.id}
+              className={`absolute flex items-center justify-center transition-all duration-700 ease-in-out text-amber-500/50 dark:text-amber-400/40 ${
+                isActive
+                  ? 'opacity-100 scale-100 rotate-0'
+                  : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
+              }`}
+            >
+              <div className="w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] md:w-[540px] md:h-[540px] flex items-center justify-center">
+                {tab.renderIcon("w-full h-full drop-shadow-[0_0_35px_rgba(245,158,11,0.35)]")}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* TOP HEADER BAR */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
-        {/* BRAND LOGO PILL */}
-        <div className="liquid-tap pointer-events-auto glass-card px-4 py-2.5 rounded-full shadow-xl flex items-center gap-3">
+        {/* BRAND LOGO PILL (IPHONE LIQUID GLASS) */}
+        <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-3">
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer p-0.5 items-center justify-center"
@@ -818,27 +1450,53 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </div>
         </div>
 
-        {/* MOBILE TOP RIGHT: THEME + PROFILE */}
+        {/* MOBILE TOP RIGHT: THEME + NOTIFICATIONS (SINGLE PILL) & PROFILE (OTHER PILL) */}
         <div className="md:hidden pointer-events-auto flex items-center gap-2">
-          <button
-            onClick={() => setIsDarkMode(!isDarkMode)}
-            className="liquid-tap glass-card p-2 rounded-full text-slate-700 dark:text-amber-400 shadow-lg cursor-pointer"
-            title="Toggle Theme"
-          >
-            {isDarkMode ? (
-              <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-          </button>
+          {/* THEME & NOTIFICATIONS SINGLE PILL */}
+          <div className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-2 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-1.5">
+            {/* THEME TOGGLE */}
+            <button
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className="p-1 rounded-full text-slate-700 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              title="Toggle Theme"
+            >
+              {isDarkMode ? (
+                <svg className="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              )}
+            </button>
 
-          <div className="liquid-tap glass-card p-1 rounded-full shadow-lg">
-            <img src={clubProfilePic} alt="Club Profile" className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
+            {/* VERTICAL DIVIDER */}
+            <div className="w-[1px] h-3.5 bg-slate-300 dark:bg-white/20" />
+
+            {/* NOTIFICATION BELL */}
+            <button
+              onClick={handleOpenNotifications}
+              className="p-1 rounded-full text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors relative cursor-pointer"
+              title="Notifications"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              {unreadNotifsCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
+              )}
+            </button>
           </div>
+
+          {/* PROFILE PILL */}
+          <button
+            onClick={() => handleTabSwitch('profile', 'mobile')}
+            className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-1 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer"
+            title="Club Profile"
+          >
+            <img src={clubProfilePic} alt="Club Profile" className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
+          </button>
         </div>
       </header>
 
@@ -846,13 +1504,21 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       <aside className={`hidden md:flex fixed left-4 top-20 z-30 flex-col gap-3 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-14' : 'w-60'}`}>
         {/* DESKTOP CREATE EVENT BUTTON */}
         <button
-          onClick={() => {
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setCreateModalTriggerRect({
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              height: rect.height,
+              borderRadius: '16px'
+            });
             if (onCreateEvent) onCreateEvent();
             else setShowCreateModal(true);
           }}
-          className={`liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-2xl p-3 shadow-lg shadow-amber-400/30 flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+          className={`w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-2xl p-3 border border-amber-300/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
             isCollapsed ? 'h-11 px-0' : 'h-11 px-4'
-          }`}
+          } ${showCreateModal ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'}`}
           title="Create Event"
         >
           <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -861,11 +1527,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           {!isCollapsed && <span className="text-xs font-black tracking-wide truncate">Create Event</span>}
         </button>
 
-        {/* DESKTOP MENU SIDEBAR (6 ITEMS) */}
-        <div className="glass-card rounded-3xl p-2 shadow-xl relative flex flex-col">
+        {/* DESKTOP MENU SIDEBAR (6 ITEMS) (IPHONE LIQUID GLASS) */}
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] relative flex flex-col">
           {desktopActiveIndex !== -1 && (
             <div
-              className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-2xl shadow-[0_4px_14px_rgba(245,158,11,0.45)]"
+              className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-2xl border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)]"
               style={{ top: `${8 + desktopActiveIndex * 48}px` }}
             />
           )}
@@ -877,11 +1543,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 <button
                   key={item.id}
                   onClick={() => {
-                    setActiveTab(item.id);
-                    if (item.id === 'announcements') {
-                      setSelectedEventId(null);
-                      setMobileShowChat(false);
-                    }
+                    handleTabSwitch(item.id, 'desktop');
                   }}
                   className={`liquid-tap h-10 px-2.5 rounded-2xl flex items-center transition-colors cursor-pointer ${
                     isCollapsed ? 'justify-center' : 'justify-between'
@@ -904,13 +1566,14 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </div>
       </aside>
 
-      {/* DESKTOP BOTTOM-LEFT FIXED CONTROLS */}
+      {/* DESKTOP BOTTOM-LEFT FIXED CONTROLS: 2 SEPARATE PILLS (PILL 1: THEME & NOTIFICATIONS, PILL 2: PROFILE) */}
       <div className={`hidden md:flex fixed left-4 bottom-4 z-30 flex-col gap-2 transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-60'}`}>
-        <div className="glass-card rounded-3xl p-2 shadow-xl flex flex-col gap-2">
+        {/* PILL 1: THEME & NOTIFICATIONS SINGLE PILL */}
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex flex-col gap-1">
           {/* THEME TOGGLE */}
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
-            className={`liquid-tap h-10 px-2.5 rounded-2xl flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer ${
+            className={`liquid-tap h-9 px-2.5 rounded-2xl flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer ${
               isCollapsed ? 'justify-center' : 'justify-start'
             }`}
             title="Toggle Theme"
@@ -933,10 +1596,42 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             )}
           </button>
 
-          {/* CLUB PROFILE BUTTON */}
+          {/* NOTIFICATION BUTTON */}
           <button
-            onClick={() => setActiveTab('profile')}
-            className={`liquid-tap h-10 px-2 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 transition-colors ${
+            onClick={handleOpenNotifications}
+            className={`liquid-tap h-9 px-2.5 rounded-2xl flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer relative ${
+              isCollapsed ? 'justify-center' : 'justify-between'
+            }`}
+            title="Notifications"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-5 h-5 shrink-0 flex items-center justify-center relative">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                {unreadNotifsCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
+                )}
+              </div>
+              {!isCollapsed && (
+                <span className="text-xs font-black tracking-tight truncate">
+                  Notifications
+                </span>
+              )}
+            </div>
+            {!isCollapsed && unreadNotifsCount > 0 && (
+              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                {unreadNotifsCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* PILL 2: CLUB PROFILE SEPARATE PILL */}
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)]">
+          <button
+            onClick={() => handleTabSwitch('profile', 'desktop')}
+            className={`liquid-tap h-10 px-2 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 transition-colors w-full ${
               isCollapsed ? 'justify-center' : 'justify-start'
             }`}
             title="Club Profile"
@@ -947,8 +1642,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0"
             />
             {!isCollapsed && (
-              <div className="flex flex-col text-left truncate">
-                <span className="text-xs font-black leading-tight truncate text-slate-900 dark:text-white">
+              <div className="flex flex-col text-left overflow-hidden min-w-0">
+                <span className="text-xs font-black text-slate-900 dark:text-white leading-tight truncate">
                   IEEE Student Branch
                 </span>
                 <span className="text-[10px] font-bold text-amber-500 leading-tight">
@@ -960,222 +1655,154 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </div>
       </div>
 
-      {/* MOBILE SPLIT DOWNBAR */}
-      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5">
-        {/* LEFT DOWNBAR PILL (3 ITEMS) */}
-        <nav className="glass-card rounded-full p-1.5 shadow-2xl flex items-center gap-1 border border-white/20 dark:border-white/10 relative">
-          {mobileLeftIndex !== -1 && (
-            <div
-              className="liquid-slide-horizontal absolute top-1.5 bottom-1.5 w-11 bg-amber-400 rounded-full shadow-[0_4px_14px_rgba(245,158,11,0.45)]"
-              style={{ left: `${6 + mobileLeftIndex * 48}px` }}
-            />
-          )}
-          {navItemsLeft.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  if (item.id === 'announcements') {
-                    setSelectedEventId(null);
-                    setMobileShowChat(false);
-                  }
-                }}
-                className={`liquid-tap relative z-10 w-11 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title={item.label}
-              >
-                <div className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</div>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* CENTER FLOATING CREATE EVENT (+) BUTTON */}
-        <button
-          onClick={() => {
-            if (onCreateEvent) onCreateEvent();
-            else setShowCreateModal(true);
-          }}
-          className="liquid-tap w-12 h-12 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full shadow-[0_6px_20px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0 cursor-pointer border border-amber-300/60"
-          title="Create Event"
+      {/* MOBILE SPLIT DOWNBAR (IPHONE LIQUID GLASS WITH CROSS-BAR FLUID SLIDE) - HIDDEN IN CHAT VIEW */}
+      {!isChatOpen && (
+        <div
+          ref={mobileDownbarRef}
+          className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 select-none"
         >
-          <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
-          </svg>
-        </button>
+          {/* LEFT DOWNBAR GLASS PILL BACKGROUND */}
+          <div className="w-[152px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
 
-        {/* RIGHT DOWNBAR PILL (3 ITEMS) */}
-        <nav className="glass-card rounded-full p-1.5 shadow-2xl flex items-center gap-1 border border-white/20 dark:border-white/10 relative">
-          {mobileRightIndex !== -1 && (
+          {/* CENTER FLOATING CREATE EVENT (+) BUTTON */}
+          <button
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setCreateModalTriggerRect({
+                left: rect.left,
+                top: rect.top,
+                width: rect.width,
+                height: rect.height,
+                borderRadius: '9999px'
+              });
+              if (onCreateEvent) onCreateEvent();
+              else setShowCreateModal(true);
+            }}
+            className={`relative z-30 w-12 h-12 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0 cursor-pointer border border-amber-300/60 transition-all duration-300 ${
+              showCreateModal ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-100 scale-100'
+            }`}
+            title="Create Event"
+          >
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+
+          {/* RIGHT DOWNBAR GLASS PILL BACKGROUND */}
+          <div className="w-[152px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+
+          {/* SINGLE UNIFIED AMBER SLIDING INDICATOR (GLIDES SEAMLESSLY ACROSS BOTH PILLS) */}
+          {mobileActiveIndex !== -1 && (
             <div
-              className="liquid-slide-horizontal absolute top-1.5 bottom-1.5 w-11 bg-amber-400 rounded-full shadow-[0_4px_14px_rgba(245,158,11,0.45)]"
-              style={{ left: `${6 + mobileRightIndex * 48}px` }}
+              className="liquid-slide-horizontal absolute top-1.5 h-9 w-11 bg-amber-400 rounded-full border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)] pointer-events-none z-10"
+              style={{
+                left: `${mobileIndicatorLeft}px`,
+                opacity: mobileActiveIndex === -1 ? 0 : 1
+              }}
             />
           )}
-          {navItemsRight.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                }}
-                className={`liquid-tap relative z-10 w-11 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title={item.label}
-              >
-                <div className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</div>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+
+          {/* INTERACTIVE BUTTONS LAYER (Z-20, SITS DIRECTLY ON TOP OF THE SLIDING AMBER INDICATOR) */}
+          <div className="absolute inset-0 z-20 flex items-center pointer-events-none">
+            {/* Left 3 Buttons */}
+            <div className="w-[152px] flex items-center gap-1 p-1.5 pointer-events-auto">
+              {navItemsLeft.map((item, idx) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => (mobileNavBtnRefs.current[idx] = el)}
+                    onClick={() => {
+                      handleTabSwitch(item.id, 'mobile');
+                    }}
+                    className={`liquid-tap relative z-20 w-11 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                    title={item.label}
+                  >
+                    <div className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Center Spacer for Create Event Button (w-12 + 2x gap-2.5 = 48 + 20 = 68px) */}
+            <div className="w-[68px] shrink-0 pointer-events-none" />
+
+            {/* Right 3 Buttons */}
+            <div className="w-[152px] flex items-center gap-1 p-1.5 pointer-events-auto">
+              {navItemsRight.map((item, idx) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => (mobileNavBtnRefs.current[idx + 3] = el)}
+                    onClick={() => {
+                      handleTabSwitch(item.id, 'mobile');
+                    }}
+                    className={`liquid-tap relative z-20 w-11 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                    title={item.label}
+                  >
+                    <div className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MAIN CONTENT AREA */}
-      <main className={`transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 pb-28 md:pb-6 min-h-screen flex flex-col`}>
-        {/* TAB 1: ANNOUNCEMENT SECTION (MULTI-EVENT CHANNELS + OPEN STREAM, NO BOX!) */}
-        {activeTab === 'announcements' && (
-          <div className="flex-1 flex flex-col w-full max-w-5xl mx-auto space-y-4">
-            {!selectedEventId || !activeEvent ? (
-              /* EVENT BROADCAST CHANNELS LIST VIEW */
-              <div className="space-y-4 w-full">
-                {/* Floating Header Pill */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] self-start">
-                    <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                      <span>Announcement</span>
-                      <span className="text-xs font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                        {events.length}
-                      </span>
-                    </h2>
-                  </div>
+<main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 ${
+        isChatOpen
+          ? 'pb-0 md:pb-0 h-[calc(100vh-1.5rem)] md:h-[calc(100vh-2rem)] supports-[height:100dvh]:h-[calc(100dvh-1.5rem)] md:supports-[height:100dvh]:h-[calc(100dvh-2rem)] overflow-hidden'
+          : 'pb-28 md:pb-6 min-h-screen'
+      } flex flex-col`}>
+        {/* PROFILE TAB (DEDICATED CLUB PROFILE VIEW) */}
+        {activeTab === 'profile' ? (
+          <div key="profile-tab" className={`w-full flex-1 flex flex-col ${pageAnimation}`}>
+            <div className="max-w-3xl w-full mx-auto space-y-6">
+              <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 text-center">
+                <img src={clubProfilePic} alt="Club Profile" className="w-24 h-24 rounded-full object-cover ring-4 ring-amber-400 mx-auto mb-3 shadow-lg" />
+                <h2 className="text-xl font-black text-slate-900 dark:text-white">IEEE Student Branch</h2>
+                <p className="text-xs font-bold text-amber-500 mt-0.5">Government Engineering College, Thrissur</p>
+                <p className="text-xs text-slate-500 dark:text-slate-300 max-w-md mx-auto mt-2">
+                  Fostering technological innovation and excellence for the benefit of humanity. Conducting hackathons, robotics bootcamps, and technical conferences.
+                </p>
 
-                  {/* Search Bar Only (New Channel button and All/Live/Upcoming removed) */}
-                  <div className="relative w-full sm:w-64">
-                    <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <input
-                      type="text"
-                      placeholder="Search events or messages..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-7 py-2 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl border border-white/60 dark:border-white/20 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all"
-                    />
-                    {searchQuery && (
-                      <button
-                        onClick={() => setSearchQuery('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Event Channels List (NO ENCLOSING BOX - LIQUID GLASS KEPT ON CARDS) */}
-                <div className="space-y-3 w-full">
-                  {filteredEvents.length === 0 ? (
-                    <div className="p-12 text-center text-slate-400 bg-white/40 dark:bg-white/[0.08] backdrop-blur-2xl rounded-3xl border border-white/60 dark:border-white/10 shadow-sm">
-                      <div className="w-12 h-12 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-3">
-                        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                      </div>
-                      <p className="font-bold text-sm text-slate-700 dark:text-slate-200">No events found</p>
-                      <p className="text-xs text-slate-500 mt-1">Try changing your search keywords.</p>
-                    </div>
-                  ) : (
-                    filteredEvents.map((evt) => {
-                      const latestAnnouncement = evt.announcements[evt.announcements.length - 1];
-                      return (
-                        <button
-                          key={evt.id}
-                          onClick={() => {
-                            setSelectedEventId(evt.id);
-                            setActiveTagFilter('All');
-                            setChatSearchQuery('');
-                          }}
-                          className="liquid-tap group w-full text-left p-5 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] hover:border-amber-400/60 hover:shadow-lg flex items-center justify-between transition-all box-border cursor-pointer relative"
-                        >
-                          <div className="flex items-center gap-4 min-w-0 flex-1 pr-4">
-                            {/* Darker Profile Pic Badge with Border */}
-                            <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${evt.gradient} flex items-center justify-center shadow-lg shrink-0 group-hover:scale-105 transition-transform border border-white/20 dark:border-white/10 ring-2 ring-black/10 dark:ring-black/40`}>
-                              {renderEventIcon(evt.iconType || evt.category, "w-6 h-6 text-white")}
-                            </div>
-
-                            <div className="space-y-1 overflow-hidden min-w-0 flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
-                                  {evt.category}
-                                </span>
-                                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                  • {evt.participantsCount} Registered Students
-                                </span>
-                                {evt.status === 'Live' && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                    Live
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="font-black text-slate-900 dark:text-white text-base sm:text-lg truncate group-hover:text-amber-500 transition-colors">
-                                {evt.title}
-                              </div>
-
-                              <div className="text-xs text-slate-600 dark:text-slate-300 truncate flex items-center gap-1">
-                                {latestAnnouncement ? (
-                                  <>
-                                    <span className="font-bold text-slate-700 dark:text-slate-200">
-                                      {latestAnnouncement.sender}:
-                                    </span>
-                                    <span>{latestAnnouncement.message}</span>
-                                  </>
-                                ) : (
-                                  <span className="italic text-slate-400">No announcements yet. Click to broadcast.</span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Right side stats & open arrow */}
-                          <div className="flex items-center gap-3 shrink-0">
-                            <div className="text-right hidden sm:block">
-                              <div className="text-[11px] font-bold text-slate-400">
-                                {latestAnnouncement ? latestAnnouncement.time.split(',')[1] || latestAnnouncement.time : ''}
-                              </div>
-                              <div className="text-xs font-black text-amber-500 mt-0.5">
-                                {evt.announcements.length} {evt.announcements.length === 1 ? 'broadcast' : 'broadcasts'}
-                              </div>
-                            </div>
-                            <div className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 group-hover:bg-amber-400 group-hover:text-slate-950 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors">
-                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                              </svg>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
+                {onLogout && (
+                  <button
+                    onClick={onLogout}
+                    className="mt-6 px-6 py-2.5 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs border border-red-500/30 transition-all cursor-pointer"
+                  >
+                    Sign Out of Club Admin
+                  </button>
+                )}
               </div>
-            ) : (
-              /* OPENED EVENT VIEW: STREAM & BOTTOM TYPE BAR (LIQUID GLASS REMOVED FROM CHAT!) */
-              <div className="flex flex-col w-full min-h-[calc(100vh-10rem)] space-y-4">
-                {/* Floating Header Pill (LIQUID GLASS KEPT ON TITLE!) */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            </div>
+          </div>
+        ) : !selectedEventId || !activeEvent ? (
+          /* INITIAL VIEW FOR ALL 6 TABS: STABLE EVENTS LIST WITH FADING TITLE & WATERMARK */
+          <div key="shared-events-list-wrapper" className="flex-1 flex flex-col w-full max-w-5xl mx-auto space-y-4">
+            {renderEventsListView(TAB_TITLES[activeTab] || 'Announcement')}
+          </div>
+        ) : (
+          /* OPENED EVENT VIEW: TAILORED FOR THE SELECTED OPTION WITH BACK NAVIGATION */
+          <div key={`opened-event-view-${activeTab}-${activeEvent.id}`} className={`w-full flex-1 flex flex-col ${isChatOpen ? 'min-h-0' : ''}`}>
+            {/* TAB 1: ANNOUNCEMENT SECTION (MULTI-EVENT CHANNELS + OPEN STREAM) */}
+            {activeTab === 'announcements' && (
+              <div key={`announcements-chat-${activeEvent.id}`} className={`flex-1 flex flex-col w-full max-w-5xl mx-auto min-h-0 overflow-hidden ${slideDirection}`}>
+                {/* Fixed Header Pill (LIQUID GLASS KEPT ON TITLE!) */}
+                <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
                   <div className="inline-flex items-center gap-3 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] self-start max-w-full">
                     <button
-                      onClick={() => setSelectedEventId(null)}
-                      className="liquid-tap p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer flex items-center gap-1"
+                      onClick={() => {
+                        setSlideDirection('animate-slide-left');
+                        setSelectedEventId(null);
+                      }}
+                      className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all text-slate-700 dark:text-slate-200 shrink-0 cursor-pointer flex items-center gap-1"
                       title="Back to All Events"
                       aria-label="Back"
                     >
@@ -1228,13 +1855,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   </div>
                 </div>
 
-                {/* CLEAN CHAT STREAM (NO LIQUID GLASS!) */}
-                <div className="flex-1 space-y-3 w-full py-1">
+                {/* CLEAN CHAT STREAM (SCROLLABLE, NO LIQUID GLASS IN CHAT!) */}
+                <div className="flex-1 overflow-y-auto space-y-3 w-full pr-1 pt-1 pb-24 sm:pb-28 custom-scrollbar">
                   {displayedAnnouncements.length === 0 ? (
                     <div className="p-12 text-center text-slate-400 bg-white dark:bg-[#202328] rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm">
                       <div className="w-12 h-12 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-3">
                         <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.684A1.76 1.76 0 013 12.02v-2.04c0-.752.47-1.42 1.18-1.675l4.303-1.536M18 13l2.848 1.424A1 1 0 0121 15.318V18a1 1 0 01-1 1h-2a1 1 0 01-1-1v-5z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 11l14-5v12L3 13v-2z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
                         </svg>
                       </div>
                       <h4 className="font-bold text-sm text-slate-700 dark:text-slate-200">
@@ -1325,9 +1954,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                               <button
                                 onClick={() => handleTogglePin(msg.id)}
                                 className={`p-1 rounded transition-colors cursor-pointer ${
-                                  msg.pinned ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'
+                                  msg.pinned ? 'text-amber-500' : 'text-slate-400 hover:text-slate-700 dark:hover:text-white'
                                 }`}
-                                title={msg.pinned ? 'Unpin from Top' : 'Pin to Top'}
+                                title={msg.pinned ? 'Unpin' : 'Pin to top'}
                               >
                                 <PinIcon className="w-3.5 h-3.5" />
                               </button>
@@ -1345,19 +1974,19 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                             </div>
                           </div>
 
-                          {/* Announcement Message Content */}
+                          {/* Announcement Content (Editing vs Display) */}
                           {isEditing ? (
-                            <div className="mt-2 space-y-2 pl-1 sm:pl-8">
+                            <div className="mt-2 space-y-2">
                               <textarea
+                                rows={3}
                                 value={editingMessageText}
                                 onChange={(e) => setEditingMessageText(e.target.value)}
-                                className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#16181b] border border-amber-400/60 text-sm text-slate-900 dark:text-white focus:outline-none resize-none"
-                                rows={3}
+                                className="w-full p-2.5 rounded-xl border border-amber-400/80 bg-white dark:bg-[#1a1d21] text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none"
                               />
-                              <div className="flex gap-2 justify-end">
+                              <div className="flex items-center justify-end gap-2">
                                 <button
-                                  onClick={() => setEditingMessageId(null)}
-                                  className="px-3 py-1 rounded-full text-xs font-bold text-slate-500 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                                  onClick={handleCancelEdit}
+                                  className="px-3 py-1 rounded-full bg-slate-200 dark:bg-white/10 text-xs font-bold cursor-pointer"
                                 >
                                   Cancel
                                 </button>
@@ -1414,11 +2043,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* TYPE BAR (ROUNDED RECTANGULAR, SIMPLE & CLEAN) */}
-                <div className="sticky bottom-2 sm:bottom-4 z-20 w-full">
+                {/* FLOATING BOTTOM TYPE BAR (DYNAMIC AUTO-GROW UP & DOWN, FIXED CENTERED WIDTH) */}
+                <div className={`fixed bottom-2 sm:bottom-4 left-0 right-0 z-30 pointer-events-none flex justify-center px-3 sm:px-4 transition-all duration-300 ${isCollapsed ? 'md:left-20' : 'md:left-64'}`}>
                   {/* Quick Broadcast Templates Dropdown Menu */}
                   {showTemplatesMenu && (
-                    <div className="absolute bottom-full right-0 mb-2 p-3 rounded-2xl bg-white dark:bg-[#1a1d21] border border-slate-200 dark:border-slate-700 shadow-2xl z-30 animate-slide-right max-w-md w-full">
+                    <div className="absolute bottom-full mb-2 p-3 rounded-2xl bg-white dark:bg-[#1a1d21] border border-slate-200 dark:border-slate-700 shadow-2xl z-30 pointer-events-auto max-w-md w-full animate-ios-menu">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                           <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1453,434 +2082,630 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     </div>
                   )}
 
-                  {/* Single Sleek Rounded Rectangular Type Bar */}
+                  {/* Single Sleek Rounded Type Bar (Expands Up and Down) */}
                   <form
                     onSubmit={handleSendAnnouncement}
-                    className="flex items-center gap-2 p-2 sm:p-2.5 rounded-3xl bg-white dark:bg-[#202328] border border-slate-200 dark:border-white/10 shadow-lg relative"
+                    className="pointer-events-auto w-full max-w-xl sm:max-w-2xl flex items-end gap-1.5 sm:gap-2 p-1.5 sm:p-2 pl-3.5 sm:pl-4 rounded-[26px] bg-white/95 dark:bg-[#202328]/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)] relative transition-[border-radius] duration-150"
                   >
-                    {/* Compact Tag Selector Dropdown Pill */}
-                    <div className="relative shrink-0">
+                    {/* Integrated Textarea - Auto-expands Up & Down based on content */}
+                    <textarea
+                      ref={chatTextareaRef}
+                      rows={1}
+                      value={announcementText}
+                      onChange={handleAnnouncementChange}
+                      onKeyDown={handleKeyDown}
+                      placeholder={`Type an announcement for ${activeEvent.title}... (Enter to send, Shift+Enter for newline)`}
+                      className="flex-1 bg-transparent border-none text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none px-1 py-1.5 min-h-[36px] max-h-[160px] leading-relaxed custom-scrollbar overflow-y-auto"
+                      style={{ height: '36px' }}
+                    />
+
+                    {/* Action Buttons Layer - Anchored neatly on the bottom baseline */}
+                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 self-end mb-0.5 sm:mb-1">
+                      {/* Quick Templates Toggle Icon */}
                       <button
                         type="button"
-                        onClick={() => setShowTagMenu(!showTagMenu)}
-                        className="liquid-tap px-3.5 py-1.5 rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
-                        title="Change Tag"
+                        onClick={() => setShowTemplatesMenu(!showTemplatesMenu)}
+                        className="liquid-tap p-1.5 sm:p-2 rounded-full text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+                        title="Quick Templates"
                       >
-                        {renderTagIcon(selectedTag, "w-3.5 h-3.5 text-amber-500")}
-                        <span>{selectedTag}</span>
-                        <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                       </button>
 
-                      {/* Tag Dropdown Menu */}
-                      {showTagMenu && (
-                        <div className="absolute bottom-full left-0 mb-2 w-48 p-1.5 rounded-xl bg-white dark:bg-[#1a1d21] border border-slate-200 dark:border-slate-700 shadow-2xl z-30 space-y-0.5">
-                          <div className="text-[10px] font-black uppercase text-slate-400 px-2 py-1">Select Tag</div>
-                          <div className="max-h-48 overflow-y-auto custom-scrollbar space-y-0.5">
-                            {allTags.map((tag) => (
-                              <button
-                                key={tag.label}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedTag(tag.label);
-                                  setShowTagMenu(false);
-                                }}
-                                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                                  selectedTag === tag.label
-                                    ? 'bg-amber-400 text-slate-950 font-black'
-                                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
-                                }`}
-                              >
-                                {renderTagIcon(tag.type || tag.label, "w-3.5 h-3.5")}
-                                <span>{tag.label}</span>
-                              </button>
-                            ))}
-                          </div>
+                      {/* Pin Announcement Toggle Icon */}
+                      <button
+                        type="button"
+                        onClick={() => setIsPinned(!isPinned)}
+                        className={`liquid-tap p-1.5 sm:p-2 rounded-full transition-colors cursor-pointer shrink-0 ${
+                          isPinned
+                            ? 'text-amber-500 bg-amber-400/15'
+                            : 'text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
+                        }`}
+                        title={isPinned ? 'Pinned to top' : 'Pin to top'}
+                      >
+                        <PinIcon className="w-4 h-4" />
+                      </button>
 
-                          {/* Custom Tag Creator inside Dropdown */}
-                          <div className="pt-1 border-t border-slate-200 dark:border-slate-700 mt-1">
-                            {showCustomTagInput ? (
-                              <div className="flex items-center gap-1 p-1">
-                                <input
-                                  type="text"
-                                  autoFocus
-                                  placeholder="Tag name..."
-                                  value={customTagValue}
-                                  onChange={(e) => setCustomTagValue(e.target.value)}
-                                  className="w-full px-2 py-1 bg-slate-100 dark:bg-white/10 border border-amber-400 rounded-lg text-xs text-slate-900 dark:text-white focus:outline-none"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    handleAddCustomTag(e);
-                                    setShowTagMenu(false);
-                                  }}
-                                  className="text-[10px] font-black px-2 py-1 rounded-lg bg-amber-400 text-slate-950 cursor-pointer shrink-0"
-                                >
-                                  Add
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setShowCustomTagInput(true)}
-                                className="w-full text-left px-2 py-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
-                              >
-                                + New Custom Tag
-                              </button>
-                            )}
+                      {/* Send / Broadcast Button */}
+                      <button
+                        type="submit"
+                        disabled={!announcementText.trim()}
+                        className={`liquid-tap h-8 sm:h-9 px-3 sm:px-4 rounded-full flex items-center justify-center gap-1.5 text-xs font-black transition-all shrink-0 cursor-pointer ${
+                          announcementText.trim()
+                            ? 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-md shadow-amber-400/30'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-400 cursor-not-allowed'
+                        }`}
+                        title="Broadcast Announcement"
+                      >
+                        <span className="hidden sm:inline">Broadcast</span>
+                        <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: WINNER SELECTION DASHBOARD */}
+            {activeTab === 'winners' && (
+              <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderEventDetailHeader('Winner Selection')}
+                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                      <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                        {activeEvent.title} — Winner Awards
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Finalize judges scoring and declare verified event winners for {activeEvent.participantsCount} participants
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => alert(`Winners published for ${activeEvent.title}!`)}
+                      className="liquid-tap px-4 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
+                    >
+                      Publish Winners to Feed
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    {[
+                      { place: '1st Place Winner', prize: '₹25,000 + Trophy', team: 'Team NeuralByte', project: 'Decentralized Autonomous Mesh', medalColor: 'text-amber-400' },
+                      { place: '2nd Place Winner', prize: '₹15,000 + Certificate', team: 'Team QuantumPulse', project: 'Edge AI Vision Assistant', medalColor: 'text-slate-400' },
+                      { place: '3rd Place Winner', prize: '₹10,000 + Certificate', team: 'Team CyberGuard', project: 'Zero-Knowledge Campus Identity', medalColor: 'text-amber-700' }
+                    ].map((w, idx) => (
+                      <div key={idx} className="p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center space-y-2">
+                        <div className="flex justify-center mb-1">
+                          <svg className={`w-10 h-10 ${w.medalColor}`} fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 16.1l-4.8 2.5.9-5.3-3.8-3.7 5.3-.8L12 2z" />
+                          </svg>
+                        </div>
+                        <span className="text-[10px] font-black uppercase text-amber-500">{w.place}</span>
+                        <h3 className="font-extrabold text-base text-slate-900 dark:text-white">{w.team}</h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{w.project}</p>
+                        <div className="pt-2 text-xs font-black text-emerald-600 dark:text-emerald-400">{w.prize}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Judges Scoreboard */}
+                  <div className="border-t border-slate-200 dark:border-white/10 pt-4">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                      Judges Evaluation Tally ({activeEvent.title})
+                    </h4>
+                    <div className="space-y-2">
+                      {[
+                        { team: 'Team NeuralByte', leader: 'Arjun Das', score: '98.5 / 100', verdict: 'Gold Nominee' },
+                        { team: 'Team QuantumPulse', leader: 'Sneha Roy', score: '94.0 / 100', verdict: 'Silver Nominee' },
+                        { team: 'Team CyberGuard', leader: 'Karthik V', score: '91.2 / 100', verdict: 'Bronze Nominee' },
+                        { team: 'Team CloudMatrix', leader: 'Rohan Sharma', score: '87.5 / 100', verdict: 'Honorable Mention' }
+                      ].map((item, i) => (
+                        <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-white/30 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs">
+                          <div className="flex items-center gap-3">
+                            <span className="font-bold text-slate-900 dark:text-white">{item.team}</span>
+                            <span className="text-slate-400">({item.leader})</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono font-black text-amber-500">{item.score}</span>
+                            <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 font-black text-[10px]">
+                              {item.verdict}
+                            </span>
                           </div>
                         </div>
-                      )}
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: REGISTER FORM */}
+            {activeTab === 'register-form' && (
+              <div className={`max-w-4xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderEventDetailHeader('Registration Forms')}
+                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                        {activeEvent.title} — Registration Form
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Customize registration questions, cap entries, and manage student responses
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black border border-emerald-500/30">
+                        ● Accepting Submissions
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Form Metrics */}
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+                      <span className="text-lg sm:text-xl font-black text-amber-500">{activeEvent.participantsCount}</span>
+                      <p className="text-[10px] font-bold text-slate-500">Total Applicants</p>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+                      <span className="text-lg sm:text-xl font-black text-emerald-500">250 Max</span>
+                      <p className="text-[10px] font-bold text-slate-500">Capacity Cap</p>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+                      <span className="text-lg sm:text-xl font-black text-blue-500">6 Fields</span>
+                      <p className="text-[10px] font-bold text-slate-500">Active Questions</p>
+                    </div>
+                  </div>
+
+                  {/* Form Fields Config */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Registration Questions
+                      </h4>
+                      <button
+                        onClick={() => alert(`Custom question editor opened for ${activeEvent.title}`)}
+                        className="text-xs font-bold text-amber-500 hover:text-amber-600 cursor-pointer"
+                      >
+                        + Add Custom Question
+                      </button>
                     </div>
 
-                    {/* Integrated Textarea */}
-                    <textarea
-                      rows={1}
-                      value={announcementText}
-                      onChange={(e) => setAnnouncementText(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder={`Type an announcement for ${activeEvent.title}... (Enter to send)`}
-                      className="flex-1 bg-transparent border-none text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none px-2 py-2 min-h-[38px] max-h-32"
+                    {[
+                      { name: 'Full Student Name', type: 'Short Text', required: true },
+                      { name: 'College Email ID (@gectcr.ac.in)', type: 'Email', required: true },
+                      { name: 'University Roll Number', type: 'Text / ID', required: true },
+                      { name: 'Department & Semester', type: 'Dropdown', required: true },
+                      { name: 'GitHub Profile or Portfolio Link', type: 'URL', required: false },
+                      { name: 'Team Name & Member IDs', type: 'Multi-line', required: true }
+                    ].map((field, idx) => (
+                      <div key={idx} className="p-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-500 flex items-center justify-center text-xs font-black">
+                            {idx + 1}
+                          </div>
+                          <div>
+                            <span className="text-xs font-bold text-slate-900 dark:text-white">{field.name}</span>
+                            <span className="text-[10px] text-slate-400 ml-2">({field.type})</span>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${field.required ? 'bg-amber-400/20 text-amber-600 dark:text-amber-400' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>
+                          {field.required ? 'Required' : 'Optional'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Submissions Action Bar */}
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      onClick={() => alert(`Exporting CSV submissions for ${activeEvent.title}...`)}
+                      className="liquid-tap px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-black/10 transition-colors cursor-pointer"
+                    >
+                      Export CSV ({activeEvent.participantsCount} Submissions)
+                    </button>
+                    <button
+                      onClick={() => alert(`Saved form configuration for ${activeEvent.title}!`)}
+                      className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow-md cursor-pointer"
+                    >
+                      Save Form Changes
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 4: POST CREATOR */}
+            {activeTab === 'post' && (
+              <div className={`max-w-3xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderEventDetailHeader('Campus Feed Composer')}
+                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-4">
+                  <div>
+                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                      Publish Feed Post: {activeEvent.title}
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Share posters, milestones, and announcements on the public student campus feed.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Post Title</label>
+                    <input
+                      type="text"
+                      defaultValue={`${activeEvent.title} — Registrations Now Open!`}
+                      className="w-full p-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50"
                     />
+                  </div>
 
-                    {/* Quick Templates Toggle Icon */}
-                    <button
-                      type="button"
-                      onClick={() => setShowTemplatesMenu(!showTemplatesMenu)}
-                      className="liquid-tap p-2 rounded-2xl text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
-                      title="Quick Templates"
-                    >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  <div>
+                    <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Description</label>
+                    <textarea
+                      rows={4}
+                      defaultValue={`Calling all students! IEEE Student Branch invites you to participate in ${activeEvent.title}. Prizes worth ₹50,000, hands-on mentorship, and networking opportunities. Register before spots fill up!`}
+                      className="w-full p-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 resize-none"
+                    />
+                  </div>
+
+                  <div className="border-2 border-dashed border-amber-400/40 rounded-2xl p-6 text-center text-slate-500 dark:text-slate-400 hover:border-amber-400 transition-colors cursor-pointer bg-white/20 dark:bg-white/5">
+                    <div className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-2">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
-                    </button>
+                    </div>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Drag & drop promotional banner or poster</p>
+                    <p className="text-[10px] text-slate-400 mt-1">PNG, JPG, or WEBP up to 10MB</p>
+                  </div>
 
-                    {/* Pin Announcement Toggle Icon */}
-                    <button
-                      type="button"
-                      onClick={() => setIsPinned(!isPinned)}
-                      className={`liquid-tap p-2 rounded-2xl transition-colors cursor-pointer shrink-0 ${
-                        isPinned
-                          ? 'text-amber-500 bg-amber-400/15'
-                          : 'text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
-                      }`}
-                      title={isPinned ? 'Pinned to top' : 'Pin to top'}
-                    >
-                      <PinIcon className="w-4 h-4" />
-                    </button>
+                  <button
+                    onClick={() => alert(`Published post for ${activeEvent.title} to student campus feed!`)}
+                    className="liquid-tap w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm shadow-md cursor-pointer transition-colors"
+                  >
+                    Publish to Student Campus Feed
+                  </button>
+                </div>
+              </div>
+            )}
 
-                    {/* Send Button */}
+            {/* TAB 5: EVENT REPORT */}
+            {activeTab === 'report' && (
+              <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderEventDetailHeader('Event Analytics & Reports')}
+                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                        {activeEvent.title} — Analytics & Report
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Real-time student turnout, engagement index, and registration velocity
+                      </p>
+                    </div>
                     <button
-                      type="submit"
-                      disabled={!announcementText.trim()}
-                      className={`liquid-tap h-10 px-4 rounded-2xl flex items-center justify-center gap-1.5 text-xs font-black transition-all shrink-0 cursor-pointer ${
-                        announcementText.trim()
-                          ? 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-md shadow-amber-400/30'
-                          : 'bg-slate-200 dark:bg-white/10 text-slate-400 cursor-not-allowed'
-                      }`}
-                      title="Broadcast Announcement"
+                      onClick={() => alert(`Downloading summary report for ${activeEvent.title}...`)}
+                      className="liquid-tap px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
                     >
-                      <span className="hidden sm:inline">Broadcast</span>
-                      <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-                      </svg>
+                      Export PDF Report
                     </button>
-                  </form>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
+                      <span className="text-2xl font-black text-amber-500">{activeEvent.participantsCount}</span>
+                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Registered Students</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
+                      <span className="text-2xl font-black text-blue-500">92%</span>
+                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Attendance Rate</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
+                      <span className="text-2xl font-black text-emerald-500">4.9/5</span>
+                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Participant Rating</p>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
+                      <span className="text-2xl font-black text-purple-500">{activeEvent.announcements.length}</span>
+                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Announcements Sent</p>
+                    </div>
+                  </div>
+
+                  {/* Department Distribution */}
+                  <div className="border-t border-slate-200 dark:border-white/10 pt-4">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                      Department Turnout Distribution
+                    </h4>
+                    <div className="space-y-2.5">
+                      {[
+                        { dept: 'Computer Science & Engineering', pct: '48%', count: Math.round(activeEvent.participantsCount * 0.48), color: 'bg-amber-400' },
+                        { dept: 'Electronics & Communication', pct: '28%', count: Math.round(activeEvent.participantsCount * 0.28), color: 'bg-blue-400' },
+                        { dept: 'Electrical & Electronics', pct: '14%', count: Math.round(activeEvent.participantsCount * 0.14), color: 'bg-emerald-400' },
+                        { dept: 'Mechanical & Civil', pct: '10%', count: Math.round(activeEvent.participantsCount * 0.10), color: 'bg-purple-400' }
+                      ].map((d, i) => (
+                        <div key={i} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
+                            <span>{d.dept}</span>
+                            <span className="text-slate-400">{d.count} ({d.pct})</span>
+                          </div>
+                          <div className="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                            <div className={`h-full ${d.color} rounded-full`} style={{ width: d.pct }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 6: ATTENDANCE SCANNER */}
+            {activeTab === 'attendance' && (
+              <div className={`max-w-4xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderEventDetailHeader('Attendance Check-In')}
+                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
+                  <div>
+                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                      {activeEvent.title} — Check-In Desk
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Scan participant QR passes or verify registration IDs at entry gates
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                    <div className="w-36 h-36 rounded-2xl bg-slate-900 flex items-center justify-center text-white font-mono shadow-inner border border-amber-400/40 relative overflow-hidden shrink-0">
+                      <div className="w-28 h-28 border-2 border-amber-400 border-dashed rounded-xl flex flex-col items-center justify-center text-xs font-bold text-amber-400 text-center p-2">
+                        <svg className="w-8 h-8 mb-1 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                        </svg>
+                        <span>QR Live</span>
+                      </div>
+                      <div className="absolute left-0 right-0 top-1/2 h-0.5 bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-bounce" />
+                    </div>
+
+                    <div className="space-y-3 flex-1 w-full">
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">Manual Check-In</h3>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Enter Student Registration ID (e.g. TCR24CS024)"
+                          className="flex-1 p-2.5 rounded-xl bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        />
+                        <button
+                          onClick={() => alert(`Verified student for ${activeEvent.title}!`)}
+                          className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs cursor-pointer shadow-md"
+                        >
+                          Verify & Check In
+                        </button>
+                      </div>
+
+                      {/* Check-in Progress */}
+                      <div className="space-y-1 pt-1">
+                        <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                          <span>Check-in Progress</span>
+                          <span className="text-amber-500">142 of {activeEvent.participantsCount} Students</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                            style={{ width: `${Math.min(100, Math.round((142 / Math.max(activeEvent.participantsCount, 1)) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
           </div>
         )}
-
-        {/* TAB 2: WINNER SELECTION DASHBOARD */}
-        {activeTab === 'winners' && (
-          <div className="max-w-5xl w-full mx-auto space-y-6">
-            <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h2 className="text-xl font-black text-slate-900 dark:text-white">Winner Selection & Awards</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Finalize judges scoring and declare verified event winners</p>
-                </div>
-                <button className="liquid-tap px-4 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer">
-                  Publish Winners to Feed
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { place: '1st Place Winner', prize: '₹25,000 + Trophy', team: 'Team NeuralByte', project: 'Decentralized Autonomous Mesh', medalColor: 'text-amber-400' },
-                  { place: '2nd Place Winner', prize: '₹15,000 + Certificate', team: 'Team QuantumPulse', project: 'Edge AI Vision Assistant', medalColor: 'text-slate-400' },
-                  { place: '3rd Place Winner', prize: '₹10,000 + Certificate', team: 'Team CyberGuard', project: 'Zero-Knowledge Campus Identity', medalColor: 'text-amber-700' }
-                ].map((w, idx) => (
-                  <div key={idx} className="p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center space-y-2">
-                    <div className="flex justify-center mb-1">
-                      <svg className={`w-10 h-10 ${w.medalColor}`} fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 16.1l-4.8 2.5.9-5.3-3.8-3.7 5.3-.8L12 2z" />
-                      </svg>
-                    </div>
-                    <span className="text-[10px] font-black uppercase text-amber-500">{w.place}</span>
-                    <h3 className="font-extrabold text-base text-slate-900 dark:text-white">{w.team}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{w.project}</p>
-                    <div className="pt-2 text-xs font-black text-emerald-600 dark:text-emerald-400">{w.prize}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: REGISTER FORM */}
-        {activeTab === 'register-form' && (
-          <div className="max-w-4xl w-full mx-auto space-y-6">
-            <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">Registration Forms</h2>
-                <button className="liquid-tap px-4 py-2 rounded-full bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">
-                  + Create New Form
-                </button>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">Manage event participant registration forms, fields, and limits.</p>
-              
-              <div className="space-y-3">
-                {events.map((evt) => (
-                  <div key={evt.id} className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center">
-                        {renderEventIcon(evt.iconType || evt.category, "w-5 h-5 text-amber-500")}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-slate-900 dark:text-white">{evt.title}</h4>
-                        <span className="text-xs text-slate-400">{evt.participantsCount} Registered • Form Status: Active</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button className="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
-                        Edit Form
-                      </button>
-                      <button className="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">
-                        View Submissions
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: POST CREATOR */}
-        {activeTab === 'post' && (
-          <div className="max-w-3xl w-full mx-auto space-y-6">
-            <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
-              <h2 className="text-xl font-black text-slate-900 dark:text-white mb-2">Create Campus Feed Post</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">Share updates, posters, and highlights on the campus student feed.</p>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Post Title</label>
-                  <input type="text" placeholder="e.g. HackHive 2026 Registrations Now Open!" className="w-full p-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Description</label>
-                  <textarea rows={4} placeholder="Describe the event, registration details, eligibility..." className="w-full p-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm resize-none"></textarea>
-                </div>
-                <div className="border-2 border-dashed border-slate-300 dark:border-white/20 rounded-2xl p-6 text-center text-slate-500 hover:border-amber-400 transition-colors cursor-pointer">
-                  <p className="text-xs font-bold">Drag & drop poster image, or click to browse</p>
-                  <p className="text-[10px] text-slate-400 mt-1">Supports PNG, JPG up to 10MB</p>
-                </div>
-                <button className="liquid-tap w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm shadow-md cursor-pointer">
-                  Publish to Student Campus Feed
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 5: EVENT REPORT */}
-        {activeTab === 'report' && (
-          <div className="max-w-5xl w-full mx-auto space-y-6">
-            <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
-              <h2 className="text-xl font-black text-slate-900 dark:text-white mb-1">Event Analytics & Reports</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">Real-time statistics on registrations, student turnout, and engagement.</p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-                <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center">
-                  <span className="text-2xl font-black text-amber-500">604</span>
-                  <p className="text-[11px] font-bold text-slate-500 mt-0.5">Total Registrations</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center">
-                  <span className="text-2xl font-black text-blue-500">92%</span>
-                  <p className="text-[11px] font-bold text-slate-500 mt-0.5">Attendance Rate</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center">
-                  <span className="text-2xl font-black text-emerald-500">4.8/5</span>
-                  <p className="text-[11px] font-bold text-slate-500 mt-0.5">Participant Rating</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center">
-                  <span className="text-2xl font-black text-purple-500">5</span>
-                  <p className="text-[11px] font-bold text-slate-500 mt-0.5">Active Events</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 6: ATTENDANCE SCANNER */}
-        {activeTab === 'attendance' && (
-          <div className="max-w-4xl w-full mx-auto space-y-6">
-            <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
-              <h2 className="text-xl font-black text-slate-900 dark:text-white mb-1">Student Attendance Check-In</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">Scan student event badges or verify registration IDs at the entry desk.</p>
-
-              <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                <div className="w-32 h-32 rounded-2xl bg-slate-900 flex items-center justify-center text-white text-3xl font-mono shadow-inner border border-amber-400/40">
-                  <div className="w-24 h-24 border-2 border-amber-400 border-dashed rounded-xl flex items-center justify-center text-xs font-bold text-amber-400 text-center p-2">
-                    QR Camera Live
-                  </div>
-                </div>
-                <div className="space-y-3 flex-1">
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">Manual Check-In</h3>
-                  <div className="flex gap-2">
-                    <input type="text" placeholder="Enter Student Registration ID (e.g. TCR24CS024)" className="flex-1 p-2.5 rounded-xl bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs" />
-                    <button className="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">Verify</button>
-                  </div>
-                  <p className="text-[11px] text-slate-400">142 of 142 students checked in for HackHive 2026</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 7: CLUB PROFILE */}
-        {activeTab === 'profile' && (
-          <div className="max-w-3xl w-full mx-auto space-y-6">
-            <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 text-center">
-              <img src={clubProfilePic} alt="Club Profile" className="w-24 h-24 rounded-full object-cover ring-4 ring-amber-400 mx-auto mb-3 shadow-lg" />
-              <h2 className="text-xl font-black text-slate-900 dark:text-white">IEEE Student Branch</h2>
-              <p className="text-xs font-bold text-amber-500 mt-0.5">Government Engineering College, Thrissur</p>
-              <p className="text-xs text-slate-500 dark:text-slate-300 max-w-md mx-auto mt-2">
-                Fostering technological innovation and excellence for the benefit of humanity. Conducting hackathons, robotics bootcamps, and technical conferences.
-              </p>
-
-              {onLogout && (
-                <button
-                  onClick={onLogout}
-                  className="mt-6 px-6 py-2.5 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs border border-red-500/30 transition-all cursor-pointer"
-                >
-                  Sign Out of Club Admin
-                </button>
-              )}
-            </div>
-          </div>
-        )}
       </main>
 
-      {/* CREATE EVENT CHANNEL MODAL */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="glass-card w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-white/60 dark:border-white/20 animate-slide-right">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Create Event Broadcast Channel</span>
-              </h3>
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+      {/* CREATE BROADCAST CHANNEL / EVENT MODAL */}
+      <MorphModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        triggerRect={createModalTriggerRect}
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span>Create Event Broadcast Channel</span>
+          </h3>
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(false)}
+            className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form onSubmit={handleCreateNewEvent} className="space-y-3.5">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Event Title *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. AI Prompt Engineering Conclave"
+              value={newEventForm.title}
+              onChange={(e) => setNewEventForm({ ...newEventForm, title: e.target.value })}
+              className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+              <select
+                value={newEventForm.category}
+                onChange={(e) => setNewEventForm({ ...newEventForm, category: e.target.value })}
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
               >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+                <option value="Hackathon">Hackathon</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Conference">Conference</option>
+                <option value="Bootcamp">Bootcamp</option>
+                <option value="Design">Design</option>
+              </select>
             </div>
 
-            <form onSubmit={handleCreateNewEvent} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Event Title *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. AI Prompt Engineering Conclave"
-                  value={newEventForm.title}
-                  onChange={(e) => setNewEventForm({ ...newEventForm, title: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Channel Icon</label>
+              <select
+                value={newEventForm.iconType}
+                onChange={(e) => setNewEventForm({ ...newEventForm, iconType: e.target.value })}
+                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
+              >
+                <option value="lightning">Lightning (Hackathon)</option>
+                <option value="robot">Robot (Robotics / Hardware)</option>
+                <option value="globe">Globe (Web3 / AI)</option>
+                <option value="terminal">Terminal (Bootcamp / OS)</option>
+                <option value="palette">Palette (Design / UI)</option>
+              </select>
+            </div>
+          </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
-                  <select
-                    value={newEventForm.category}
-                    onChange={(e) => setNewEventForm({ ...newEventForm, category: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
-                  >
-                    <option value="Hackathon">Hackathon</option>
-                    <option value="Workshop">Workshop</option>
-                    <option value="Conference">Conference</option>
-                    <option value="Bootcamp">Bootcamp</option>
-                    <option value="Design">Design</option>
-                  </select>
-                </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tagline / Subtitle</label>
+            <input
+              type="text"
+              placeholder="e.g. Generative AI & Multi-Agent Hackathon"
+              value={newEventForm.subtitle}
+              onChange={(e) => setNewEventForm({ ...newEventForm, subtitle: e.target.value })}
+              className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
+            />
+          </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Channel Icon</label>
-                  <select
-                    value={newEventForm.iconType}
-                    onChange={(e) => setNewEventForm({ ...newEventForm, iconType: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
-                  >
-                    <option value="lightning">Lightning (Hackathon)</option>
-                    <option value="robot">Robot (Robotics / Hardware)</option>
-                    <option value="globe">Globe (Web3 / AI)</option>
-                    <option value="terminal">Terminal (Bootcamp / OS)</option>
-                    <option value="palette">Palette (Design / UI)</option>
-                  </select>
-                </div>
-              </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">First Announcement (Optional)</label>
+            <textarea
+              rows={2}
+              placeholder="Welcome message broadcasted immediately to registered participants..."
+              value={newEventForm.initialAnnouncement}
+              onChange={(e) => setNewEventForm({ ...newEventForm, initialAnnouncement: e.target.value })}
+              className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white resize-none"
+            />
+          </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tagline / Subtitle</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Generative AI & Multi-Agent Hackathon"
-                  value={newEventForm.subtitle}
-                  onChange={(e) => setNewEventForm({ ...newEventForm, subtitle: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs"
-                />
-              </div>
+          <div className="pt-2 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(false)}
+              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
+            >
+              Create Channel
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">First Announcement (Optional)</label>
-                <textarea
-                  rows={2}
-                  placeholder="Welcome message broadcasted immediately to registered participants..."
-                  value={newEventForm.initialAnnouncement}
-                  onChange={(e) => setNewEventForm({ ...newEventForm, initialAnnouncement: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs resize-none"
-                />
-              </div>
+      {/* NOTIFICATIONS MODAL (FLUID MORPH FROM NOTIFICATION BELL) */}
+      <MorphModal
+        isOpen={showNotificationsModal}
+        onClose={() => setShowNotificationsModal(false)}
+        triggerRect={notificationTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-5 border border-white/60 dark:border-white/20 bg-white/90 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10 mb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+                Notifications
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                {unreadNotifsCount > 0 ? `${unreadNotifsCount} unread notification${unreadNotifsCount > 1 ? 's' : ''}` : 'All caught up!'}
+              </p>
+            </div>
+          </div>
 
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
-                >
-                  Create Channel
-                </button>
-              </div>
-            </form>
+          <div className="flex items-center gap-2">
+            {unreadNotifsCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllNotificationsAsRead}
+                className="text-[11px] font-bold text-amber-500 hover:text-amber-600 dark:hover:text-amber-400 px-2 py-1 rounded-lg hover:bg-amber-400/10 transition-colors cursor-pointer"
+              >
+                Mark all read
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowNotificationsModal(false)}
+              className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         </div>
-      )}
+
+        {/* Notifications List */}
+        <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1">
+          {notifications.length === 0 ? (
+            <div className="text-center py-8 text-slate-400">
+              <svg className="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+              </svg>
+              <p className="text-xs font-semibold">No notifications yet</p>
+            </div>
+          ) : (
+            notifications.map((notif) => (
+              <div
+                key={notif.id}
+                onClick={() => toggleNotificationRead(notif.id)}
+                className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 relative ${
+                  notif.unread
+                    ? 'bg-amber-500/5 dark:bg-amber-400/5 border-amber-400/30 hover:border-amber-400/50'
+                    : 'bg-white/50 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10'
+                }`}
+              >
+                {renderNotificationIcon(notif.type)}
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1 mb-0.5">
+                    <span className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      {notif.title}
+                    </span>
+                    <span className="text-[10px] text-slate-400 shrink-0 font-medium">
+                      {notif.time}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                    {notif.message}
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+                      {notif.category}
+                    </span>
+                    {notif.unread && (
+                      <span className="text-[9px] font-bold text-amber-500 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
+                        Unread
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </MorphModal>
     </div>
   );
 };
