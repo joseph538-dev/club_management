@@ -300,6 +300,14 @@ const tabWatermarkIcons = [
     )
   },
   {
+    id: 'history',
+    renderIcon: (className = "w-full h-full") => (
+      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    )
+  },
+  {
     id: 'profile',
     renderIcon: (className = "w-full h-full") => (
       <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -405,8 +413,25 @@ const initialEventsData = [
     subtitle: 'Decentralized Apps & LLM Agents',
     category: 'Conference',
     iconType: 'globe',
-    status: 'Open',
+    status: 'Conducted',
+    conductedDate: 'Aug 15 - 16, 2026',
+    conductedTimestamp: 1786960000000,
+    venue: 'Main Auditorium & CS Lab 3',
     participantsCount: 215,
+    attendeesCount: 204,
+    rating: 4.9,
+    certificatesIssued: 204,
+    summary: 'Two-day flagship conference covering autonomous AI agents on decentralized networks. Featured keynotes from industry pioneers, live hack demos, and verified credential issuance for 204 attendees.',
+    highlights: [
+      'Keynote by Dr. Sarah Jenkins (Polygon Labs)',
+      'Smart Contract Security Live Audit Battle',
+      'Over 35 working decentralized prototypes submitted'
+    ],
+    winners: [
+      { rank: '1st Place', team: 'BlockForge', project: 'Zero-Knowledge Credential Issuer', prize: '₹25,000' },
+      { rank: '2nd Place', team: 'AetherAI', project: 'Autonomous DeFi Agent Swarm', prize: '₹15,000' },
+      { rank: '3rd Place', team: 'PolygonPulse', project: 'On-Chain Campus Voting System', prize: '₹10,000' }
+    ],
     unreadCount: 0,
     gradient: 'from-purple-950 via-indigo-950 to-neutral-950',
     announcements: [
@@ -414,8 +439,8 @@ const initialEventsData = [
         id: 1,
         sender: 'IEEE Club Admin',
         role: 'Host',
-        time: 'Sept 01, 11:00 AM',
-        date: 'Sept 01',
+        time: 'Aug 15, 11:00 AM',
+        date: 'Aug 15',
         tag: 'Keynote',
         pinned: true,
         message: 'Keynote Speaker Announcement: Dr. Sarah Jenkins from Polygon Labs will deliver an exclusive session on Autonomous AI Agents on Decentralized Networks.',
@@ -425,12 +450,63 @@ const initialEventsData = [
         id: 2,
         sender: 'IEEE Club Admin',
         role: 'Host',
-        time: 'Yesterday, 12:15 PM',
-        date: 'Yesterday',
-        tag: 'Schedule',
+        time: 'Aug 16, 4:30 PM',
+        date: 'Aug 16',
+        tag: 'Results',
         pinned: false,
-        message: 'Session track schedules and auditorium seating maps have been published. Check your registered email for track pass QR codes.',
-        reactions: { like: 33 }
+        message: 'Valedictory ceremony concluded! Verified blockchain participation certificates have been dispatched to all 204 attendees.',
+        reactions: { like: 82, check: 64 }
+      }
+    ]
+  },
+  {
+    id: 'iot-robotics-summit',
+    title: 'IoT & Embedded Robotics Expo',
+    subtitle: 'Hands-on Telemetry & Autonomous Hardware',
+    category: 'Workshop',
+    iconType: 'robot',
+    status: 'Conducted',
+    conductedDate: 'July 10 - 11, 2026',
+    conductedTimestamp: 1783850000000,
+    venue: 'Mechanical Seminar Hall & CS Lab 1',
+    participantsCount: 160,
+    attendeesCount: 152,
+    rating: 4.8,
+    certificatesIssued: 152,
+    summary: 'Hands-on embedded systems and robotics sprint. Students built custom PCB circuits and programmed ESP32 telemetry nodes in real-time.',
+    highlights: [
+      '40 hardware development kits distributed',
+      'Hands-on live obstacle navigation course',
+      'Guest evaluation & critique from ISRO scientist'
+    ],
+    winners: [
+      { rank: 'Best Hardware Hack', team: 'RoboKnights', project: 'Autonomous Quadruped Scout Robot', prize: '₹15,000' },
+      { rank: 'Best Embedded UI', team: 'PulseSensors', project: 'LoRa-based Disaster Early Warning Mesh', prize: '₹10,000' }
+    ],
+    unreadCount: 0,
+    gradient: 'from-cyan-950 via-blue-950 to-neutral-950',
+    announcements: [
+      {
+        id: 1,
+        sender: 'IEEE Club Admin',
+        role: 'Host',
+        time: 'July 10, 10:00 AM',
+        date: 'July 10',
+        tag: 'Welcome',
+        pinned: true,
+        message: 'Welcome to the IoT & Embedded Robotics Expo! Hardware toolkits are available for collection at Bench 4.',
+        reactions: { check: 34 }
+      },
+      {
+        id: 2,
+        sender: 'IEEE Club Admin',
+        role: 'Host',
+        time: 'July 11, 5:00 PM',
+        date: 'July 11',
+        tag: 'Results',
+        pinned: false,
+        message: 'Final track evaluations complete! Congratulations to RoboKnights and PulseSensors for winning top honors.',
+        reactions: { rocket: 48, like: 29 }
       }
     ]
   },
@@ -535,7 +611,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [slideDirection, setSlideDirection] = useState('animate-slide-right');
   const [pageAnimation, setPageAnimation] = useState('animate-page-from-right');
 
-  const TAB_ORDER = ['announcements', 'winners', 'register-form', 'post', 'report', 'attendance', 'profile'];
+  const TAB_ORDER = ['announcements', 'winners', 'register-form', 'post', 'report', 'attendance', 'history', 'profile'];
 
   const TAB_TITLES = {
     'announcements': 'Announcement',
@@ -543,7 +619,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     'register-form': 'Registration Forms',
     'post': 'Campus Feed Posts',
     'report': 'Event Analytics & Reports',
-    'attendance': 'Attendance Check-In'
+    'attendance': 'Attendance Check-In',
+    'history': 'Event History',
+    'profile': 'Club Profile'
   };
 
   const handleTabSwitch = (newTabId, context) => {
@@ -633,6 +711,41 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     participantsCount: 50,
     initialAnnouncement: ''
   });
+
+  // Profile Settings & Change Password Modal State
+  const [adminProfilePic, setAdminProfilePic] = useState(clubProfilePic);
+  const profilePicInputRef = useRef(null);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [passwordTriggerRect, setPasswordTriggerRect] = useState(null);
+  const [passwordForm, setPasswordForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
+  const [passwordStatus, setPasswordStatus] = useState({ type: '', message: '' });
+
+  const handleProfilePicChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
+      setAdminProfilePic(imageUrl);
+    }
+  };
+
+  const handlePasswordSubmit = (e) => {
+    e.preventDefault();
+    if (!passwordForm.oldPassword || !passwordForm.newPassword) return;
+    if (passwordForm.newPassword.length < 6) {
+      setPasswordStatus({ type: 'error', message: 'New password must be at least 6 characters.' });
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordStatus({ type: 'error', message: 'New passwords do not match.' });
+      return;
+    }
+    setPasswordStatus({ type: 'success', message: 'Password updated successfully!' });
+    setTimeout(() => {
+      setShowChangePassword(false);
+      setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordStatus({ type: '', message: '' });
+    }, 1200);
+  };
 
   // Notifications State & Modal
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
@@ -773,6 +886,16 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 7V5a2 2 0 012-2h2m12 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2m-12 0H5a2 2 0 01-2-2v-2m4-5l3 3 6-6" />
         </svg>
       )
+    },
+    {
+      id: 'history',
+      label: 'Event History',
+      badge: `${events.filter(e => e.status === 'Conducted' || e.status === 'Completed').length}`,
+      icon: (
+        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      )
     }
   ];
 
@@ -781,25 +904,26 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const desktopActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
   const mobileActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
 
-  // Default coordinate offsets for all 6 tabs across the split downbars
-  // Left pill items: 0: 6px, 1: 54px, 2: 102px | Right pill items: 3: 226px, 4: 274px, 5: 322px
-  const MOBILE_TAB_OFFSETS = [6, 54, 102, 226, 274, 322];
+  // Default coordinate offsets for all 7 tabs across the split downbars
+  const MOBILE_TAB_OFFSETS = [6, 48, 90, 198, 238, 278, 318];
   const [mobileIndicatorLeft, setMobileIndicatorLeft] = useState(() => {
     const idx = allNavItems.findIndex((i) => i.id === activeTab);
-    return idx >= 0 && idx < 6 ? MOBILE_TAB_OFFSETS[idx] : 6;
+    return idx >= 0 && idx < MOBILE_TAB_OFFSETS.length ? MOBILE_TAB_OFFSETS[idx] : 6;
   });
+  const [mobileIndicatorWidth, setMobileIndicatorWidth] = useState(36);
 
   useEffect(() => {
     const updatePosition = () => {
       const idx = allNavItems.findIndex((i) => i.id === activeTab);
-      if (idx !== -1 && idx < 6) {
+      if (idx !== -1 && idx < allNavItems.length) {
         const btn = mobileNavBtnRefs.current[idx];
         const bar = mobileDownbarRef.current;
         if (btn && bar) {
           const btnRect = btn.getBoundingClientRect();
           const barRect = bar.getBoundingClientRect();
           setMobileIndicatorLeft(btnRect.left - barRect.left);
-        } else {
+          setMobileIndicatorWidth(btnRect.width);
+        } else if (idx < MOBILE_TAB_OFFSETS.length) {
           setMobileIndicatorLeft(MOBILE_TAB_OFFSETS[idx]);
         }
       }
@@ -1063,14 +1187,36 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     });
   };
 
-  // Filter events based on search
-  const filteredEvents = events.filter((evt) => {
-    return (
-      evt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      evt.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      evt.announcements.some((m) => m.message.toLowerCase().includes(searchQuery.toLowerCase()))
-    );
-  });
+  // Status Priority: 1. Live, 2. Upcoming/Open, 3. Conducted/Completed
+  const getEventStatusPriority = (status) => {
+    if (status === 'Live') return 1;
+    if (status === 'Upcoming' || status === 'Open') return 2;
+    if (status === 'Conducted' || status === 'Completed') return 3;
+    return 4;
+  };
+
+  // Filter & Sort events: Live first, then upcoming, then conducted
+  const filteredEvents = events
+    .filter((evt) => {
+      const matchesSearch =
+        evt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        evt.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        evt.announcements.some((m) => m.message.toLowerCase().includes(searchQuery.toLowerCase()));
+
+      if (activeTab === 'history') {
+        return (evt.status === 'Conducted' || evt.status === 'Completed') && matchesSearch;
+      }
+      return matchesSearch;
+    })
+    .sort((a, b) => {
+      if (activeTab === 'history') {
+        return (b.conductedTimestamp || 0) - (a.conductedTimestamp || 0);
+      }
+      const pA = getEventStatusPriority(a.status);
+      const pB = getEventStatusPriority(b.status);
+      if (pA !== pB) return pA - pB;
+      return 0;
+    });
 
   // Filter announcements by in-chat search query
   const displayedAnnouncements = (activeEvent?.announcements || []).filter((msg) => {
@@ -1098,12 +1244,13 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
   // Reusable Events List View for all sidebar options (Stable cards, identical subtext, fading title)
   const renderEventsListView = (title) => {
+    const conductedCount = events.filter((e) => e.status === 'Conducted' || e.status === 'Completed').length;
     return (
       <div key="clubadmin-shared-events-list" className="space-y-4 w-full">
         {/* Floating Header Pill */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
-            <FadingTitle title={title} count={events.length} />
+            <FadingTitle title={title} count={activeTab === 'history' ? conductedCount : events.length} />
           </div>
 
           {/* Search Bar */}
@@ -1113,7 +1260,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </svg>
             <input
               type="text"
-              placeholder="Search events..."
+              placeholder={activeTab === 'history' ? "Search conducted events..." : "Search events..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-7 py-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] border border-white/55 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] dark:shadow-none"
@@ -1131,6 +1278,21 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </div>
         </div>
 
+        {/* Event History Archive Banner */}
+        {activeTab === 'history' && (
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-400/10 dark:bg-amber-400/5 border border-amber-400/25 text-xs text-amber-700 dark:text-amber-300 animate-title-fade">
+            <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold leading-tight text-slate-900 dark:text-white">Conducted Events Archive</p>
+              <p className="text-[11px] opacity-80 mt-0.5">Explore completed events, final attendee turnout records, winner podiums, and verified credentials.</p>
+            </div>
+          </div>
+        )}
+
         {/* Event Cards List */}
         <div className="space-y-3 w-full">
           {filteredEvents.length === 0 ? (
@@ -1140,14 +1302,20 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
-              <p className="font-bold text-sm text-slate-700 dark:text-slate-200">No events found</p>
+              <p className="font-bold text-sm text-slate-700 dark:text-slate-200">
+                {activeTab === 'history' ? "No conducted events found" : "No events found"}
+              </p>
               <p className="text-xs text-slate-500 mt-1">Try changing your search keywords.</p>
             </div>
           ) : (
-            filteredEvents.map((evt) => {
+            filteredEvents.map((evt, idx) => {
+              const isLive = evt.status === 'Live';
+              const isConducted = evt.status === 'Conducted' || evt.status === 'Completed';
+
               return (
                 <button
                   key={evt.id}
+                  style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
                   onClick={() => {
                     setSlideDirection('animate-slide-right');
                     setSelectedEventId(evt.id);
@@ -1156,9 +1324,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       setChatSearchQuery('');
                     }
                   }}
-                  className={`group w-full text-left p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[6px] backdrop-saturate-150 border transition-all duration-150 box-border cursor-pointer relative flex items-center justify-between shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] active:scale-[0.99] ${
-                    evt.status === 'Live'
+                  className={`group w-full text-left p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[6px] backdrop-saturate-150 border transition-all duration-150 box-border cursor-pointer relative flex items-center justify-between shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] active:scale-[0.99] animate-card-cascade ${
+                    isLive
                       ? 'border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.18)] hover:border-amber-400'
+                      : isConducted
+                      ? 'border-slate-300/60 dark:border-white/10 hover:border-emerald-400/70 hover:shadow-[0_4px_20px_rgba(16,185,129,0.15)]'
                       : 'border-white/55 dark:border-white/10 hover:border-amber-400/70 hover:shadow-[0_4px_20px_rgba(245,158,11,0.15)]'
                   }`}
                 >
@@ -1173,13 +1343,31 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
                           {evt.category}
                         </span>
+
                         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                          • {evt.participantsCount} Registered Students
+                          • {isConducted && evt.attendeesCount ? `${evt.attendeesCount} Attended` : `${evt.participantsCount} Registered`}
+                          {isConducted && evt.winners?.[0]?.team ? ` • 🏆 ${evt.winners[0].team}` : ''}
                         </span>
-                        {evt.status === 'Live' && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
+
+                        {isLive && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Live
+                          </span>
+                        )}
+
+                        {isConducted && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-white/10 px-2 py-0.5 rounded-full border border-slate-300/60 dark:border-white/10">
+                            <svg className="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                            {evt.conductedDate ? `Conducted • ${evt.conductedDate}` : 'Conducted'}
+                          </span>
+                        )}
+
+                        {!isLive && !isConducted && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-400/25">
+                            Upcoming
                           </span>
                         )}
                       </div>
@@ -1192,12 +1380,16 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
                   {/* Right side Open action & stats */}
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-xs sm:text-sm font-bold text-amber-500 group-hover:text-amber-400 transition-colors">
-                      Open
+                    <span className={`text-xs sm:text-sm font-bold transition-colors ${
+                      isConducted ? 'text-emerald-500 group-hover:text-emerald-400' : 'text-amber-500 group-hover:text-amber-400'
+                    }`}>
+                      {activeTab === 'history' ? 'Details' : 'Open'}
                     </span>
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                      evt.status === 'Live'
+                      isLive
                         ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/30'
+                        : isConducted
+                        ? 'bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-emerald-500/30'
                         : 'bg-black/5 dark:bg-white/10 text-slate-400 group-hover:bg-amber-400 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-amber-400/20'
                     }`}>
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1216,7 +1408,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
   // Reusable Event Detail Header with Back Button for all tabs
   const renderEventDetailHeader = (badgeLabel) => (
-    <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6">
+    <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6 transform-gpu">
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={() => {
@@ -1282,38 +1474,38 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         .animate-slide-right { animation: slideInFromRight 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-slide-left { animation: slideInFromLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-        /* Page Switch Transitions: Phone (horizontal) vs Desktop (vertical) */
+        /* Page Switch Transitions: Phone (horizontal) vs Desktop (vertical) with Liquid Glass feel */
         @keyframes pageSlideInFromRight {
-          0% { opacity: 0; transform: translate3d(28px, 0, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+          0% { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.99); filter: blur(3px); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
         }
         @keyframes pageSlideInFromLeft {
-          0% { opacity: 0; transform: translate3d(-28px, 0, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+          0% { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.99); filter: blur(3px); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
         }
         @keyframes pageSlideInFromBottom {
-          0% { opacity: 0; transform: translate3d(0, 28px, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+          0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.99); filter: blur(3px); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
         }
         @keyframes pageSlideInFromTop {
-          0% { opacity: 0; transform: translate3d(0, -28px, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+          0% { opacity: 0; transform: translate3d(0, -20px, 0) scale(0.99); filter: blur(3px); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
         }
         .animate-page-from-right {
-          animation: pageSlideInFromRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-          will-change: transform, opacity;
+          animation: pageSlideInFromRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity, filter;
         }
         .animate-page-from-left {
-          animation: pageSlideInFromLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-          will-change: transform, opacity;
+          animation: pageSlideInFromLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity, filter;
         }
         .animate-page-from-bottom {
-          animation: pageSlideInFromBottom 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-          will-change: transform, opacity;
+          animation: pageSlideInFromBottom 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity, filter;
         }
         .animate-page-from-top {
-          animation: pageSlideInFromTop 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-          will-change: transform, opacity;
+          animation: pageSlideInFromTop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity, filter;
         }
 
         /* Title Cross-Fade for Option Switch */
@@ -1345,7 +1537,41 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         }
 
         .liquid-slide-horizontal {
-          transition: left 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88);
+          transition: left 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88), width 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88);
+        }
+
+        /* Event History Switch Fluid Liquid Glass Entrance */
+        @keyframes historyEnter {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0) scale(0.985);
+            filter: blur(5px);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0px);
+          }
+        }
+        .animate-history-enter {
+          animation: historyEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          will-change: transform, opacity, filter;
+        }
+
+        /* Staggered Event Cards Cascade */
+        @keyframes cardCascade {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+          }
+        }
+        .animate-card-cascade {
+          animation: cardCascade 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+          will-change: transform, opacity;
         }
 
         .glass-card {
@@ -1430,30 +1656,58 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       {/* TOP HEADER BAR */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
         {/* BRAND LOGO PILL (IPHONE LIQUID GLASS) */}
-        <div className="liquid-tap pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-3">
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer p-0.5 items-center justify-center"
-            title="Toggle Sidebar"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+        <div
+          className={`pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 h-11 rounded-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center transition-all duration-300 ease-in-out transform-gpu ${
+            isCollapsed
+              ? 'md:w-14 md:justify-center md:px-0 px-3.5 gap-2.5'
+              : 'md:w-60 md:justify-between md:px-3.5 px-3.5 gap-2.5'
+          }`}
+        >
+          {/* Desktop Collapsed View: Centered Hamburger Toggle */}
+          {isCollapsed && (
+            <button
+              onClick={() => setIsCollapsed(false)}
+              className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer w-full h-full items-center justify-center"
+              title="Expand Sidebar"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
 
-          <div className="flex items-center gap-2">
-            <img src={appLogo} alt="Hive" className="w-6 h-6 object-contain" />
-            <span className="font-black text-base md:text-lg tracking-tight text-slate-900 dark:text-white">Hive</span>
-            <span className="hidden sm:inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
-              Club Admin
+          {/* Desktop Expanded & Mobile View: Full Content */}
+          <div className={`items-center gap-2.5 min-w-0 ${isCollapsed ? 'flex md:hidden' : 'flex'}`}>
+            <button
+              onClick={() => setIsCollapsed(true)}
+              className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer p-0.5 items-center justify-center shrink-0"
+              title="Collapse Sidebar"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
+            <img src={appLogo} alt="Hive" className="w-6 h-6 object-contain shrink-0" />
+            <span className="font-black text-base md:text-lg tracking-tight text-slate-900 dark:text-white truncate">
+              Hive
             </span>
           </div>
+
+          {/* CLUB ADMIN BADGE (hidden when collapsed on desktop) */}
+          <span
+            className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30 shrink-0 ${
+              isCollapsed ? 'inline-block md:hidden' : 'inline-block'
+            }`}
+          >
+            Club Admin
+          </span>
         </div>
 
         {/* MOBILE TOP RIGHT: THEME + NOTIFICATIONS (SINGLE PILL) & PROFILE (OTHER PILL) */}
         <div className="md:hidden pointer-events-auto flex items-center gap-2">
           {/* THEME & NOTIFICATIONS SINGLE PILL */}
-          <div className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-2 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-1.5">
+          <div className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 px-2 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-1.5 transform-gpu">
             {/* THEME TOGGLE */}
             <button
               onClick={() => setIsDarkMode(!isDarkMode)}
@@ -1492,10 +1746,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           {/* PROFILE PILL */}
           <button
             onClick={() => handleTabSwitch('profile', 'mobile')}
-            className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 p-1 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer"
+            className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 p-1 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer transform-gpu"
             title="Club Profile"
           >
-            <img src={clubProfilePic} alt="Club Profile" className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
+            <img src={adminProfilePic} alt="Club Profile" className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
           </button>
         </div>
       </header>
@@ -1528,7 +1782,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </button>
 
         {/* DESKTOP MENU SIDEBAR (6 ITEMS) (IPHONE LIQUID GLASS) */}
-        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] relative flex flex-col">
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] relative flex flex-col transform-gpu">
           {desktopActiveIndex !== -1 && (
             <div
               className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-2xl border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)]"
@@ -1569,7 +1823,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       {/* DESKTOP BOTTOM-LEFT FIXED CONTROLS: 2 SEPARATE PILLS (PILL 1: THEME & NOTIFICATIONS, PILL 2: PROFILE) */}
       <div className={`hidden md:flex fixed left-4 bottom-4 z-30 flex-col gap-2 transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-60'}`}>
         {/* PILL 1: THEME & NOTIFICATIONS SINGLE PILL */}
-        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex flex-col gap-1">
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex flex-col gap-1 transform-gpu">
           {/* THEME TOGGLE */}
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
@@ -1628,7 +1882,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </div>
 
         {/* PILL 2: CLUB PROFILE SEPARATE PILL */}
-        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)]">
+        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] transform-gpu">
           <button
             onClick={() => handleTabSwitch('profile', 'desktop')}
             className={`liquid-tap h-10 px-2 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 transition-colors w-full ${
@@ -1637,7 +1891,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             title="Club Profile"
           >
             <img
-              src={clubProfilePic}
+              src={adminProfilePic}
               alt="Club Profile"
               className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0"
             />
@@ -1659,10 +1913,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       {!isChatOpen && (
         <div
           ref={mobileDownbarRef}
-          className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 select-none"
+          className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 select-none"
         >
           {/* LEFT DOWNBAR GLASS PILL BACKGROUND */}
-          <div className="w-[152px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+          <div className="w-[130px] sm:w-[152px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
 
           {/* CENTER FLOATING CREATE EVENT (+) BUTTON */}
           <button
@@ -1689,14 +1943,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </button>
 
           {/* RIGHT DOWNBAR GLASS PILL BACKGROUND */}
-          <div className="w-[152px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+          <div className="w-[166px] sm:w-[188px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
 
           {/* SINGLE UNIFIED AMBER SLIDING INDICATOR (GLIDES SEAMLESSLY ACROSS BOTH PILLS) */}
           {mobileActiveIndex !== -1 && (
             <div
-              className="liquid-slide-horizontal absolute top-1.5 h-9 w-11 bg-amber-400 rounded-full border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)] pointer-events-none z-10"
+              className="liquid-slide-horizontal absolute top-1.5 h-9 bg-amber-400 rounded-full border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)] pointer-events-none z-10"
               style={{
                 left: `${mobileIndicatorLeft}px`,
+                width: `${mobileIndicatorWidth}px`,
                 opacity: mobileActiveIndex === -1 ? 0 : 1
               }}
             />
@@ -1705,7 +1960,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           {/* INTERACTIVE BUTTONS LAYER (Z-20, SITS DIRECTLY ON TOP OF THE SLIDING AMBER INDICATOR) */}
           <div className="absolute inset-0 z-20 flex items-center pointer-events-none">
             {/* Left 3 Buttons */}
-            <div className="w-[152px] flex items-center gap-1 p-1.5 pointer-events-auto">
+            <div className="w-[130px] sm:w-[152px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
               {navItemsLeft.map((item, idx) => {
                 const isActive = activeTab === item.id;
                 return (
@@ -1715,7 +1970,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     onClick={() => {
                       handleTabSwitch(item.id, 'mobile');
                     }}
-                    className={`liquid-tap relative z-20 w-11 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`liquid-tap relative z-20 w-9 sm:w-10 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                     title={item.label}
@@ -1726,21 +1981,21 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               })}
             </div>
 
-            {/* Center Spacer for Create Event Button (w-12 + 2x gap-2.5 = 48 + 20 = 68px) */}
-            <div className="w-[68px] shrink-0 pointer-events-none" />
+            {/* Center Spacer for Create Event Button */}
+            <div className="w-[60px] sm:w-[68px] shrink-0 pointer-events-none" />
 
-            {/* Right 3 Buttons */}
-            <div className="w-[152px] flex items-center gap-1 p-1.5 pointer-events-auto">
+            {/* Right 4 Buttons */}
+            <div className="w-[166px] sm:w-[188px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
               {navItemsRight.map((item, idx) => {
                 const isActive = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
-                    ref={(el) => (mobileNavBtnRefs.current[idx + 3] = el)}
+                    ref={(el) => (mobileNavBtnRefs.current[idx + navItemsLeft.length] = el)}
                     onClick={() => {
                       handleTabSwitch(item.id, 'mobile');
                     }}
-                    className={`liquid-tap relative z-20 w-11 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`liquid-tap relative z-20 w-9 sm:w-10 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                     title={item.label}
@@ -1755,37 +2010,153 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       )}
 
       {/* MAIN CONTENT AREA */}
-<main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 ${
+      <main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 ${
         isChatOpen
           ? 'pb-0 md:pb-0 h-[calc(100vh-1.5rem)] md:h-[calc(100vh-2rem)] supports-[height:100dvh]:h-[calc(100dvh-1.5rem)] md:supports-[height:100dvh]:h-[calc(100dvh-2rem)] overflow-hidden'
           : 'pb-28 md:pb-6 min-h-screen'
-      } flex flex-col`}>
+      } flex flex-col px-4 sm:px-6`}>
         {/* PROFILE TAB (DEDICATED CLUB PROFILE VIEW) */}
         {activeTab === 'profile' ? (
-          <div key="profile-tab" className={`w-full flex-1 flex flex-col ${pageAnimation}`}>
-            <div className="max-w-3xl w-full mx-auto space-y-6">
-              <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 text-center">
-                <img src={clubProfilePic} alt="Club Profile" className="w-24 h-24 rounded-full object-cover ring-4 ring-amber-400 mx-auto mb-3 shadow-lg" />
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">IEEE Student Branch</h2>
-                <p className="text-xs font-bold text-amber-500 mt-0.5">Government Engineering College, Thrissur</p>
-                <p className="text-xs text-slate-500 dark:text-slate-300 max-w-md mx-auto mt-2">
+          <div key="profile-tab" className={`w-full flex-1 flex flex-col ${pageAnimation} space-y-4 max-w-3xl w-full mx-auto pb-8`}>
+            {/* Header Pill */}
+            <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
+              <FadingTitle title="Club Profile" count="Admin" />
+            </div>
+
+            {/* Profile Hero Card */}
+            <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 dark:border-white/10 text-center relative overflow-hidden">
+              {/* Soft ambient yellow blur glow */}
+              <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-amber-400/15 dark:bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Profile Avatar with Edit Overlay Button */}
+              <div className="relative inline-block mx-auto mb-4 group">
+                <img
+                  src={adminProfilePic}
+                  alt="Club Profile"
+                  className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400 mx-auto shadow-xl transition-all duration-300 group-hover:brightness-95"
+                />
+                <label
+                  htmlFor="club-pic-upload"
+                  className="liquid-tap absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-lg transition-all active:scale-95 border-2 border-white dark:border-slate-900"
+                  title="Change Club Profile Picture"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </label>
+                <input
+                  id="club-pic-upload"
+                  ref={profilePicInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleProfilePicChange}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-center gap-2">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                    IEEE Student Branch
+                  </h2>
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                    Verified Club
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-amber-500">
+                  Government Engineering College, Thrissur
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-300 max-w-md mx-auto pt-1 leading-relaxed">
                   Fostering technological innovation and excellence for the benefit of humanity. Conducting hackathons, robotics bootcamps, and technical conferences.
                 </p>
-
-                {onLogout && (
-                  <button
-                    onClick={onLogout}
-                    className="mt-6 px-6 py-2.5 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs border border-red-500/30 transition-all cursor-pointer"
-                  >
-                    Sign Out of Club Admin
-                  </button>
-                )}
               </div>
+
+              {/* Event Count Only */}
+              <div className="flex justify-center mt-6 pt-5 border-t border-slate-200/60 dark:border-white/10">
+                <div className="px-8 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">{events.length}</p>
+                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Events</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Profile Options / Actions List */}
+            <div className="space-y-3 w-full">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2">
+                Account Settings
+              </h3>
+
+              {/* Option 2: Change Password */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setPasswordTriggerRect({
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    borderRadius: '24px'
+                  });
+                  setPasswordStatus({ type: '', message: '' });
+                  setShowChangePassword(true);
+                }}
+                className={`liquid-tap w-full bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] hover:border-amber-400/50 transition-all duration-300 cursor-pointer group ${
+                  showChangePassword ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'
+                }`}
+              >
+                <span className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </div>
+                  <div className="text-left">
+                    <p className="font-bold text-slate-900 dark:text-white leading-tight">Change Password</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Update credentials and security</p>
+                  </div>
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-amber-500 hidden sm:inline">Modify</span>
+                  <svg className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
+
+              {/* Option 3: Sign Out */}
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="liquid-tap w-full bg-red-500/10 backdrop-blur-[7px] backdrop-saturate-150 border border-red-500/25 text-red-600 dark:text-red-400 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(239,68,68,0.15)] transition-all cursor-pointer group"
+                >
+                  <span className="flex items-center gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                    </div>
+                    <div className="text-left">
+                      <p className="font-black leading-tight">Sign Out of Club Admin</p>
+                      <p className="text-[11px] opacity-75 font-normal">Exit admin panel and return to login</p>
+                    </div>
+                  </span>
+                  <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              )}
             </div>
           </div>
         ) : !selectedEventId || !activeEvent ? (
-          /* INITIAL VIEW FOR ALL 6 TABS: STABLE EVENTS LIST WITH FADING TITLE & WATERMARK */
-          <div key="shared-events-list-wrapper" className="flex-1 flex flex-col w-full max-w-5xl mx-auto space-y-4">
+          /* INITIAL VIEW: SMOOTH FLUID ANIMATION FOR EVERY OPTION SWITCH */
+          <div
+            key={`tab-content-${activeTab}`}
+            className={`flex-1 flex flex-col w-full max-w-5xl mx-auto space-y-4 ${
+              activeTab === 'history' ? 'animate-history-enter' : pageAnimation
+            }`}
+          >
             {renderEventsListView(TAB_TITLES[activeTab] || 'Announcement')}
           </div>
         ) : (
@@ -1793,10 +2164,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           <div key={`opened-event-view-${activeTab}-${activeEvent.id}`} className={`w-full flex-1 flex flex-col ${isChatOpen ? 'min-h-0' : ''}`}>
             {/* TAB 1: ANNOUNCEMENT SECTION (MULTI-EVENT CHANNELS + OPEN STREAM) */}
             {activeTab === 'announcements' && (
-              <div key={`announcements-chat-${activeEvent.id}`} className={`flex-1 flex flex-col w-full max-w-5xl mx-auto min-h-0 overflow-hidden ${slideDirection}`}>
+              <div key={`announcements-chat-${activeEvent.id}`} className={`flex-1 flex flex-col w-full max-w-5xl mx-auto min-h-0 overflow-hidden relative ${slideDirection}`}>
                 {/* Fixed Header Pill (LIQUID GLASS KEPT ON TITLE!) */}
                 <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
-                  <div className="inline-flex items-center gap-3 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] self-start max-w-full">
+                  <div className="inline-flex items-center gap-3 bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] self-start max-w-full transform-gpu">
                     <button
                       onClick={() => {
                         setSlideDirection('animate-slide-left');
@@ -1891,7 +2262,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2 flex-wrap min-w-0">
                               <img
-                                src={clubProfilePic}
+                                src={adminProfilePic}
                                 alt="Admin"
                                 className="w-6 h-6 rounded-full object-cover ring-1 ring-amber-400 shrink-0"
                               />
@@ -2043,8 +2414,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* FLOATING BOTTOM TYPE BAR (DYNAMIC AUTO-GROW UP & DOWN, FIXED CENTERED WIDTH) */}
-                <div className={`fixed bottom-2 sm:bottom-4 left-0 right-0 z-30 pointer-events-none flex justify-center px-3 sm:px-4 transition-all duration-300 ${isCollapsed ? 'md:left-20' : 'md:left-64'}`}>
+                {/* FLOATING BOTTOM TYPE BAR (CENTERED WITH CHAT COLUMN, SHIFTED SOME MORE CENTER-LEFT) */}
+                <div className="absolute bottom-2 sm:bottom-4 left-0 right-0 z-30 pointer-events-none flex justify-center px-3 sm:px-4 -translate-x-2 sm:-translate-x-8 md:-translate-x-14">
                   {/* Quick Broadcast Templates Dropdown Menu */}
                   {showTemplatesMenu && (
                     <div className="absolute bottom-full mb-2 p-3 rounded-2xl bg-white dark:bg-[#1a1d21] border border-slate-200 dark:border-slate-700 shadow-2xl z-30 pointer-events-auto max-w-md w-full animate-ios-menu">
@@ -2094,7 +2465,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       value={announcementText}
                       onChange={handleAnnouncementChange}
                       onKeyDown={handleKeyDown}
-                      placeholder={`Type an announcement for ${activeEvent.title}... (Enter to send, Shift+Enter for newline)`}
+                      placeholder="Type an announcement..."
                       className="flex-1 bg-transparent border-none text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none px-1 py-1.5 min-h-[36px] max-h-[160px] leading-relaxed custom-scrollbar overflow-y-auto"
                       style={{ height: '36px' }}
                     />
@@ -2497,6 +2868,206 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 </div>
               </div>
             )}
+
+            {/* TAB 7: EVENT HISTORY (CONDUCTED EVENT DETAILS ARCHIVE) */}
+            {activeTab === 'history' && (
+              <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderEventDetailHeader('Conducted Event Archive')}
+                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                          <svg className="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                          </svg>
+                          Conducted & Archived
+                        </span>
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                          {activeEvent.conductedDate || 'Conducted'}
+                        </span>
+                        {activeEvent.venue && (
+                          <span className="text-xs font-semibold text-amber-500">
+                            • {activeEvent.venue}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white pt-1">
+                        {activeEvent.title}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl pt-0.5">
+                        {activeEvent.summary || activeEvent.subtitle || 'Event successfully conducted with comprehensive student turnout, hands-on participation, and project awards.'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-start shrink-0">
+                      <button
+                        onClick={() => alert(`Exporting complete archive dossier for ${activeEvent.title}...`)}
+                        className="liquid-tap px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer flex items-center gap-2"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export Archive
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Key Metrics Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pt-2">
+                    <div className="p-4 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-center">
+                      <p className="text-2xl font-black text-amber-500">
+                        {activeEvent.attendeesCount || activeEvent.participantsCount}
+                      </p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Verified Attendees</p>
+                      <p className="text-[10px] text-emerald-500 font-semibold mt-0.5">
+                        {Math.round(((activeEvent.attendeesCount || activeEvent.participantsCount) / (activeEvent.participantsCount || 1)) * 100)}% Turnout Rate
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-center">
+                      <p className="text-2xl font-black text-emerald-500">
+                        {activeEvent.rating || 4.9} ★
+                      </p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Student Rating</p>
+                      <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Post-Event Survey</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-center">
+                      <p className="text-2xl font-black text-blue-500">
+                        {activeEvent.certificatesIssued || activeEvent.attendeesCount || activeEvent.participantsCount}
+                      </p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Certificates Issued</p>
+                      <p className="text-[10px] text-blue-500 font-semibold mt-0.5">Verified on Hive</p>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-center">
+                      <p className="text-2xl font-black text-purple-500">
+                        {activeEvent.announcements?.length || 0}
+                      </p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Broadcast Messages</p>
+                      <p className="text-[10px] text-purple-500 font-semibold mt-0.5">Chat History Stored</p>
+                    </div>
+                  </div>
+
+                  {/* Highlights & Key Outcomes */}
+                  {activeEvent.highlights && activeEvent.highlights.length > 0 && (
+                    <div className="border-t border-slate-200 dark:border-white/10 pt-4">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                        Conducted Highlights & Outcomes
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {activeEvent.highlights.map((highlight, idx) => (
+                          <div key={idx} className="p-3 rounded-xl bg-white/30 dark:bg-white/5 border border-slate-200/40 dark:border-white/5 flex items-start gap-2.5">
+                            <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+                              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                              </svg>
+                            </div>
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                              {highlight}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Winners & Recognitions */}
+                  {activeEvent.winners && activeEvent.winners.length > 0 && (
+                    <div className="border-t border-slate-200 dark:border-white/10 pt-4">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                        Winners & Podium Recognitions
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {activeEvent.winners.map((winner, idx) => {
+                          const medalGradient = idx === 0 
+                            ? 'from-amber-400 to-yellow-500 text-slate-950 border-amber-300' 
+                            : idx === 1 
+                            ? 'from-slate-300 to-slate-400 text-slate-950 border-slate-200' 
+                            : 'from-amber-600 to-orange-700 text-white border-amber-500';
+                          return (
+                            <div key={idx} className="p-4 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between gap-3 relative overflow-hidden group hover:border-amber-400/40 transition-colors">
+                              <div className="flex items-start justify-between gap-2">
+                                <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-gradient-to-r ${medalGradient} shadow-sm border`}>
+                                  {winner.rank}
+                                </span>
+                                {winner.prize && (
+                                  <span className="text-xs font-extrabold text-amber-500">
+                                    {winner.prize}
+                                  </span>
+                                )}
+                              </div>
+                              <div>
+                                <h5 className="font-black text-sm text-slate-900 dark:text-white">
+                                  {winner.team}
+                                </h5>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                                  {winner.project}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Broadcast History Log */}
+                  {activeEvent.announcements && activeEvent.announcements.length > 0 && (
+                    <div className="border-t border-slate-200 dark:border-white/10 pt-4">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                        Archived Broadcast Stream ({activeEvent.announcements.length} Messages)
+                      </h4>
+                      <div className="space-y-2 max-h-52 overflow-y-auto custom-scrollbar pr-1">
+                        {activeEvent.announcements.map((msg) => (
+                          <div key={msg.id} className="p-3 rounded-2xl bg-white/30 dark:bg-black/20 border border-slate-200/40 dark:border-white/5 space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="font-bold text-amber-500">{msg.sender} • {msg.tag || 'Announcement'}</span>
+                              <span className="text-slate-400">{msg.time}</span>
+                            </div>
+                            <p className="text-xs text-slate-800 dark:text-slate-200">{msg.message}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Action Bar */}
+                  <div className="border-t border-slate-200 dark:border-white/10 pt-4 flex flex-wrap gap-2.5">
+                    <button
+                      onClick={() => alert(`Downloading attendee registry sheet for ${activeEvent.title}...`)}
+                      className="liquid-tap px-3.5 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-amber-500 hover:border-amber-400/50 transition-colors cursor-pointer flex items-center gap-1.5"
+                    >
+                      <svg className="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Attendee Sheet (CSV)
+                    </button>
+
+                    <button
+                      onClick={() => alert(`Opening certificate verification records for ${activeEvent.title}...`)}
+                      className="liquid-tap px-3.5 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-amber-500 hover:border-amber-400/50 transition-colors cursor-pointer flex items-center gap-1.5"
+                    >
+                      <svg className="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                      </svg>
+                      Verify Certificates
+                    </button>
+
+                    <button
+                      onClick={() => alert(`Opening stream recording archives for ${activeEvent.title}...`)}
+                      className="liquid-tap px-3.5 py-2 rounded-xl bg-white/60 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-amber-500 hover:border-amber-400/50 transition-colors cursor-pointer flex items-center gap-1.5"
+                    >
+                      <svg className="w-4 h-4 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      Recordings & Slides
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>
@@ -2705,6 +3276,100 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             ))
           )}
         </div>
+      </MorphModal>
+
+      {/* CHANGE PASSWORD MODAL (FLUID MORPH FROM BUTTON) */}
+      <MorphModal
+        isOpen={showChangePassword}
+        onClose={() => {
+          setShowChangePassword(false);
+          setPasswordStatus({ type: '', message: '' });
+        }}
+        triggerRect={passwordTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="font-black text-base text-slate-900 dark:text-white leading-tight">Change Password</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Update your Club Admin password</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowChangePassword(false);
+              setPasswordStatus({ type: '', message: '' });
+            }}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        {passwordStatus.message && (
+          <div className={`p-2.5 rounded-xl text-xs font-bold ${
+            passwordStatus.type === 'success' 
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' 
+              : 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
+          }`}>
+            {passwordStatus.message}
+          </div>
+        )}
+
+        <form onSubmit={handlePasswordSubmit} className="space-y-3.5 mt-2">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
+            <input
+              type="password"
+              required
+              value={passwordForm.oldPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
+              placeholder="••••••••"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
+            <input
+              type="password"
+              required
+              value={passwordForm.newPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+              placeholder="••••••••"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Password</label>
+            <input
+              type="password"
+              required
+              value={passwordForm.confirmPassword}
+              onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+              placeholder="••••••••"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+            />
+          </div>
+
+          <div className="flex justify-between items-center pt-1">
+            <span className="text-[11px] text-slate-400">Must be at least 6 characters</span>
+            <a href="#" onClick={(e) => { e.preventDefault(); alert('Please contact Campus Administrator to reset your club admin password.'); }} className="text-xs font-semibold text-amber-500 hover:underline">Forgot?</a>
+          </div>
+
+          <button
+            type="submit"
+            className="liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black py-3 rounded-xl transition-all mt-2 cursor-pointer shadow-md"
+          >
+            Update Password
+          </button>
+        </form>
       </MorphModal>
     </div>
   );
