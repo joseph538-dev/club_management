@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import MorphModal from './MorphModal';
+import LiquidSelect from './LiquidSelect';
 
 // Tab Watermark Icons for Ambient Background System
 const studentTabWatermarkIcons = [
@@ -97,6 +98,49 @@ const FadingTitle = ({ title, count }) => {
     </h2>
   );
 };
+
+// Initial Campus Feed Posts Data (Synced with Club Admin)
+const DEFAULT_CAMPUS_POSTS = [
+  {
+    id: 'post-1',
+    clubName: 'IEEE Student Branch',
+    clubLogo: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=100',
+    timeAgo: '2 hours ago',
+    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800',
+    title: 'HackHive 2026 - 24hr Campus Hackathon',
+    caption: 'Gear up for the biggest annual hackathon on campus! Build solutions, compete with top teams, and win cash prizes worth ₹50,000. Mentorship and food provided throughout.',
+    description: 'Gear up for the biggest annual hackathon on campus! Build solutions, compete with top teams, and win cash prizes worth ₹50,000. Mentorship and food provided throughout.',
+    eventDate: 'Sept 15, 2026 • Main Auditorium',
+    attachedEventId: 'hackhive-2026',
+    publishedAt: 'Sept 8, 2026 • 02:30 PM'
+  },
+  {
+    id: 'post-2',
+    clubName: 'FOSS Cell',
+    clubLogo: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?auto=format&fit=crop&q=80&w=100',
+    timeAgo: '5 hours ago',
+    image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800',
+    title: 'Linux Kernel Development Workshop',
+    caption: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines. Microcontroller debugging and kernel patch submission included!',
+    description: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines. Microcontroller debugging and kernel patch submission included!',
+    eventDate: 'Sept 10, 2026 • CS Lab 2',
+    attachedEventId: 'linux-kernel-bootcamp',
+    publishedAt: 'Sept 8, 2026 • 11:15 AM'
+  },
+  {
+    id: 'post-3',
+    clubName: 'Robotics Club',
+    clubLogo: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=100',
+    timeAgo: '1 day ago',
+    image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800',
+    title: 'RoboWars 2026: Combat Bot Engineering',
+    caption: 'Learn pneumatic actuators, motor drivers, and weapon systems design for combat battle bots. Final builds compete in the college arena next month!',
+    description: 'Learn pneumatic actuators, motor drivers, and weapon systems design for combat battle bots. Final builds compete in the college arena next month!',
+    eventDate: 'Sept 22, 2026 • Mechanical Workshop',
+    attachedEventId: 'robowars-workshop',
+    publishedAt: 'Sept 7, 2026 • 04:45 PM'
+  }
+];
 
 const StudentHome = ({ student, onLogout }) => {
   // Navigation State: 'feed' | 'announcements' | 'notifications' | 'history' | 'certificates' | 'profile'
@@ -206,34 +250,39 @@ const StudentHome = ({ student, onLogout }) => {
     }
   }, [isDarkMode]);
 
-  // Mock Data: Feed Posts
-  const feedPosts = [
-    {
-      id: 1,
-      clubName: 'IEEE Student Branch',
-      clubLogo: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=100',
-      timeAgo: '2 hours ago',
-      image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800',
-      title: 'HackHive 2026 - 24hr Hackathon',
-      description: 'Gear up for the biggest annual hackathon on campus! Build solutions, compete with top teams, and win cash prizes worth ₹50,000.',
-      eventDate: 'Sept 15, 2026 • Main Auditorium',
-      regLink: '#'
-    },
-    {
-      id: 2,
-      clubName: 'FOSS Cell',
-      clubLogo: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?auto=format&fit=crop&q=80&w=100',
-      timeAgo: '5 hours ago',
-      image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800',
-      title: 'Linux Kernel Development Workshop',
-      description: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines. Seats are limited!',
-      eventDate: 'Sept 10, 2026 • CS Lab 2',
-      regLink: '#'
+  // Dynamic Feed Posts synced with Club Admin
+  const [feedPosts, setFeedPosts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('hive_campus_posts');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
     }
-  ];
+    return DEFAULT_CAMPUS_POSTS;
+  });
+
+  // Sync Feed Posts across storage and window events
+  useEffect(() => {
+    const syncPosts = () => {
+      try {
+        const saved = localStorage.getItem('hive_campus_posts');
+        if (saved) {
+          setFeedPosts(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    window.addEventListener('storage', syncPosts);
+    window.addEventListener('hive_posts_updated', syncPosts);
+    return () => {
+      window.removeEventListener('storage', syncPosts);
+      window.removeEventListener('hive_posts_updated', syncPosts);
+    };
+  }, []);
 
   // Mock Data: Registered Events & Admin Announcements
-  const registeredEvents = [
+  const [registeredEvents, setRegisteredEvents] = useState([
     {
       id: 'evt-1',
       eventName: 'HackHive 2026',
@@ -253,7 +302,191 @@ const StudentHome = ({ student, onLogout }) => {
         { id: 1, sender: 'Robotics Convener', time: 'Yesterday', message: 'Components list has been uploaded. Please bring your microcontrollers.' }
       ]
     }
+  ]);
+
+  // Student Registration Modal State
+  const [showRegModal, setShowRegModal] = useState(false);
+  const [selectedRegPost, setSelectedRegPost] = useState(null);
+  const [regFormAnswers, setRegFormAnswers] = useState({});
+  const [regFormErrors, setRegFormErrors] = useState({});
+  const [regConfirmedPass, setRegConfirmedPass] = useState(null);
+  const [studentAuthUser, setStudentAuthUser] = useState(student || null);
+  const [studentAuthInput, setStudentAuthInput] = useState({ studentId: 'TCR24CS024', password: 'password' });
+  const [studentAuthError, setStudentAuthError] = useState('');
+
+  const DEFAULT_REG_FIELDS = [
+    { id: 'f-1', name: 'Full Student Name', type: 'Short Text', required: true, options: [] },
+    { id: 'f-2', name: 'College Email ID (@gectcr.ac.in)', type: 'Email', required: true, options: [] },
+    { id: 'f-3', name: 'University Roll Number', type: 'Text / ID', required: true, options: [] },
+    { id: 'f-4', name: 'Department & Semester', type: 'Dropdown', required: true, options: ['CSE - S4', 'ECE - S4', 'EEE - S6', 'ME - S6', 'CE - S4', 'Other'] },
+    { id: 'f-5', name: 'GitHub Profile or Portfolio Link', type: 'URL', required: false, options: [] },
+    { id: 'f-6', name: 'Team Name & Member IDs', type: 'Multi-line', required: true, options: [] }
   ];
+  const [activeRegFields, setActiveRegFields] = useState(DEFAULT_REG_FIELDS);
+
+  const handleOpenStudentRegister = (post) => {
+    setSelectedRegPost(post);
+    setRegFormErrors({});
+    setRegConfirmedPass(null);
+
+    // Resolve attached event form fields if available from admin state
+    let fieldsToUse = DEFAULT_REG_FIELDS;
+    if (post.attachedEventId) {
+      try {
+        const savedEvents = localStorage.getItem('hive_admin_events');
+        if (savedEvents) {
+          const eventsList = JSON.parse(savedEvents);
+          const found = eventsList.find((e) => e.id === post.attachedEventId);
+          if (found && found.registrationForm?.fields && found.registrationForm.fields.length > 0) {
+            fieldsToUse = found.registrationForm.fields;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    setActiveRegFields(fieldsToUse);
+
+    const initial = {};
+    if (studentAuthUser) {
+      fieldsToUse.forEach((f) => {
+        const fName = (f.name || '').toLowerCase();
+        if (fName.includes('name')) {
+          initial[f.id] = studentAuthUser.name;
+        } else if (fName.includes('email')) {
+          initial[f.id] = `${studentAuthUser.studentId.toLowerCase()}@gectcr.ac.in`;
+        } else if (fName.includes('roll') || fName.includes('student id') || fName.includes('id')) {
+          initial[f.id] = studentAuthUser.studentId;
+        } else if (fName.includes('department') || fName.includes('semester')) {
+          initial[f.id] = 'CSE - S4';
+        }
+      });
+    }
+    setRegFormAnswers(initial);
+    setShowRegModal(true);
+  };
+
+  const handleStudentAuthLogin = (e) => {
+    if (e) e.preventDefault();
+    const id = (studentAuthInput.studentId || '').trim();
+    if (!id) {
+      setStudentAuthError('Please enter your Student ID.');
+      return;
+    }
+    const loggedIn = {
+      name: id === 'TCR24CS024' ? 'Devan M.' : 'Student ' + id,
+      studentId: id,
+      department: 'Computer Science Engineering',
+      semester: 'Semester 4'
+    };
+    setStudentAuthUser(loggedIn);
+    setStudentAuthError('');
+    setRegFormAnswers((prev) => {
+      const nextAnswers = { ...prev };
+      activeRegFields.forEach((f) => {
+        const fName = (f.name || '').toLowerCase();
+        if (fName.includes('name')) {
+          nextAnswers[f.id] = loggedIn.name;
+        } else if (fName.includes('email')) {
+          nextAnswers[f.id] = `${loggedIn.studentId.toLowerCase()}@gectcr.ac.in`;
+        } else if (fName.includes('roll') || fName.includes('student id') || fName.includes('id')) {
+          nextAnswers[f.id] = loggedIn.studentId;
+        } else if (fName.includes('department') || fName.includes('semester')) {
+          nextAnswers[f.id] = prev[f.id] || 'CSE - S4';
+        }
+      });
+      return nextAnswers;
+    });
+  };
+
+  const handleSubmitStudentRegistration = (e) => {
+    if (e) e.preventDefault();
+    const errors = {};
+    activeRegFields.forEach((f) => {
+      if (f.required && !(regFormAnswers[f.id] || '').trim()) {
+        errors[f.id] = `${f.name} is required.`;
+      }
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setRegFormErrors(errors);
+      return;
+    }
+
+    const newPassId = 'HIVE-REG-' + Math.floor(1000 + Math.random() * 9000);
+    const pass = {
+      id: newPassId,
+      studentName: studentAuthUser?.name || 'Devan M.',
+      studentId: studentAuthUser?.studentId || 'TCR24CS024',
+      eventName: selectedRegPost?.title || 'Campus Event',
+      submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' })
+    };
+
+    setRegConfirmedPass(pass);
+
+    // Save submission to hive_admin_events if attached
+    if (selectedRegPost && selectedRegPost.attachedEventId) {
+      try {
+        const savedEvents = localStorage.getItem('hive_admin_events');
+        if (savedEvents) {
+          const eventsList = JSON.parse(savedEvents);
+          const updated = eventsList.map((e) => {
+            if (e.id === selectedRegPost.attachedEventId) {
+              const newSub = {
+                id: newPassId,
+                studentId: pass.studentId,
+                studentName: pass.studentName,
+                email: `${pass.studentId.toLowerCase()}@gectcr.ac.in`,
+                submittedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+                answers: { ...regFormAnswers }
+              };
+              const prevSubs = e.registrationForm?.submissions || [];
+              return {
+                ...e,
+                participantsCount: (e.participantsCount || 0) + 1,
+                registrationForm: {
+                  ...e.registrationForm,
+                  submissions: [...prevSubs, newSub]
+                }
+              };
+            }
+            return e;
+          });
+          localStorage.setItem('hive_admin_events', JSON.stringify(updated));
+          window.dispatchEvent(new Event('hive_events_updated'));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Add to student's registered events if not already present
+    if (selectedRegPost) {
+      const cleanEventName = selectedRegPost.title.split('-')[0].trim();
+      setRegisteredEvents((prev) => {
+        if (prev.some((e) => (selectedRegPost.attachedEventId && e.id === selectedRegPost.attachedEventId) || e.eventName.toLowerCase().includes(cleanEventName.toLowerCase()))) {
+          return prev;
+        }
+        return [
+          {
+            id: selectedRegPost.attachedEventId || ('evt-' + Date.now()),
+            eventName: cleanEventName,
+            clubName: selectedRegPost.clubName,
+            unreadCount: 1,
+            announcements: [
+              {
+                id: Date.now(),
+                sender: 'Club Admin',
+                time: 'Just now',
+                message: `Welcome to ${cleanEventName}! Your registration pass #${newPassId} is verified.`
+              }
+            ]
+          },
+          ...prev
+        ];
+      });
+    }
+  };
 
   // Mock Data: Notifications
   const notifications = [
@@ -606,33 +839,61 @@ const StudentHome = ({ student, onLogout }) => {
                       </div>
                     </div>
 
-                    <div className="relative p-2 sm:p-3 overflow-hidden">
-                      <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl">
-                        <img 
-                          src={post.image} 
-                          alt="" 
-                          className="w-full h-full object-cover blur-2xl opacity-60 dark:opacity-50 scale-110 saturate-150" 
-                        />
+                    {post.image ? (
+                      <div className="relative p-2 sm:p-3 overflow-hidden">
+                        <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl">
+                          <img 
+                            src={post.image} 
+                            alt="" 
+                            className="w-full h-full object-cover blur-2xl opacity-60 dark:opacity-50 scale-110 saturate-150" 
+                          />
+                        </div>
+                        
+                        <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-lg border border-black/10 dark:border-white/10">
+                          <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
+                          {post.eventDate && (
+                            <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-amber-400 text-xs px-3 py-1 rounded-full font-semibold border border-amber-400/20">
+                              {post.eventDate}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      
-                      <div className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-lg border border-black/10 dark:border-white/10">
-                        <img src={post.image} alt={post.title} className="w-full h-full object-cover" />
-                        <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-amber-400 text-xs px-3 py-1 rounded-full font-semibold border border-amber-400/20">
-                          {post.eventDate}
-                        </span>
-                      </div>
-                    </div>
+                    ) : null}
 
                     <div className="p-5 pt-2 space-y-3">
                       <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-snug">{post.title}</h3>
-                      <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{post.description}</p>
+                      <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">{post.caption || post.description}</p>
                       
-                      <a
-                        href={post.regLink}
-                        className="liquid-tap block w-full text-center bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-full shadow-md transition-all mt-3"
-                      >
-                        Register Now
-                      </a>
+                      {post.attachedEventId ? (
+                        registeredEvents.some(
+                          (e) =>
+                            e.id === post.attachedEventId ||
+                            e.eventName.toLowerCase().includes(post.title.split('-')[0].trim().toLowerCase()) ||
+                            (post.title && post.title.toLowerCase().includes(e.eventName.toLowerCase()))
+                        ) ? (
+                          <div className="w-full text-center bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-extrabold py-3 rounded-full mt-3 flex items-center justify-center gap-2 text-sm shadow-sm">
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>✓ Registered</span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenStudentRegister(post)}
+                            className="liquid-tap flex items-center justify-center gap-2 w-full text-center bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-full shadow-md transition-all mt-3 cursor-pointer"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span>Register</span>
+                          </button>
+                        )
+                      ) : (
+                        <div className="w-full text-center bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-bold py-2.5 rounded-full mt-3 flex items-center justify-center gap-2 text-xs">
+                          <span>📢 Campus Announcement</span>
+                        </div>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -1059,6 +1320,287 @@ const StudentHome = ({ student, onLogout }) => {
         </nav>
       </div>
 
+      {/* STUDENT REGISTRATION FORM MODAL */}
+      {showRegModal && selectedRegPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-ios-menu select-none">
+          <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar rounded-3xl bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-2xl p-6 sm:p-7 space-y-5">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shadow-md shrink-0">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-black text-base text-slate-900 dark:text-white truncate leading-tight">
+                    {selectedRegPost.title}
+                  </h3>
+                  <p className="text-xs text-amber-500 font-bold truncate">{selectedRegPost.clubName} • Registration</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRegModal(false);
+                  setRegConfirmedPass(null);
+                }}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Login Gate */}
+            {!studentAuthUser ? (
+              <div className="space-y-4 py-2">
+                <div className="p-4 rounded-2xl bg-amber-400/10 border border-amber-400/25 flex items-start gap-3 text-xs text-amber-700 dark:text-amber-300">
+                  <svg className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  <div>
+                    <span className="font-black">Student Authentication Required</span>
+                    <p className="opacity-90 mt-0.5">Please sign in with your college credentials to complete registration.</p>
+                  </div>
+                </div>
+
+                {studentAuthError && (
+                  <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-bold">
+                    {studentAuthError}
+                  </div>
+                )}
+
+                <form onSubmit={handleStudentAuthLogin} className="space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      University Roll Number / Student ID
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={studentAuthInput.studentId}
+                      onChange={(e) => setStudentAuthInput({ ...studentAuthInput, studentId: e.target.value })}
+                      placeholder="e.g. TCR24CS024"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400 uppercase"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={studentAuthInput.password}
+                      onChange={(e) => setStudentAuthInput({ ...studentAuthInput, password: e.target.value })}
+                      placeholder="••••••••"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="liquid-tap w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+                  >
+                    Sign In & Open Form
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const demoUser = {
+                        name: 'Devan M.',
+                        studentId: 'TCR24CS024',
+                        department: 'Computer Science Engineering',
+                        semester: 'Semester 4'
+                      };
+                      setStudentAuthUser(demoUser);
+                      setRegFormAnswers((prev) => ({
+                        ...prev,
+                        'f-1': demoUser.name,
+                        'f-2': `${demoUser.studentId.toLowerCase()}@gectcr.ac.in`,
+                        'f-3': demoUser.studentId,
+                        'f-4': prev['f-4'] || 'CSE - S4'
+                      }));
+                    }}
+                    className="w-full py-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition-colors cursor-pointer border border-dashed border-slate-300 dark:border-white/10"
+                  >
+                    ⚡ Quick Sign In as Devan M. (TCR24CS024)
+                  </button>
+                </form>
+              </div>
+            ) : regConfirmedPass ? (
+              /* Confirmation Pass */
+              <div className="text-center py-6 space-y-4">
+                <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 flex items-center justify-center mx-auto shadow-[0_0_25px_rgba(16,185,129,0.3)]">
+                  <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="text-xl font-black text-slate-900 dark:text-white">Registration Confirmed! 🎉</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    You have successfully registered for <strong className="text-amber-500 font-bold">{regConfirmedPass.eventName}</strong>
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10 max-w-sm mx-auto text-left text-xs space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-bold">Pass ID:</span>
+                    <span className="font-mono font-black text-amber-500">#{regConfirmedPass.id}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-bold">Participant:</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{regConfirmedPass.studentName} ({regConfirmedPass.studentId})</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-bold">Registered At:</span>
+                    <span className="text-slate-600 dark:text-slate-300">{regConfirmedPass.submittedAt}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRegModal(false);
+                      setRegConfirmedPass(null);
+                      handleTabSwitch('announcements', 'desktop');
+                    }}
+                    className="liquid-tap px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+                  >
+                    View Announcements
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRegModal(false);
+                      setRegConfirmedPass(null);
+                    }}
+                    className="liquid-tap px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-800 dark:text-white font-bold text-xs cursor-pointer transition-all"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Registration Form */
+              <form onSubmit={handleSubmitStudentRegistration} className="space-y-4">
+                <div className="flex items-center justify-between p-2.5 px-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="text-slate-500 dark:text-slate-400">Student:</span>
+                    <span className="font-black text-slate-900 dark:text-white">{studentAuthUser.name} ({studentAuthUser.studentId})</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStudentAuthUser(null)}
+                    className="text-[11px] font-bold text-amber-500 hover:underline cursor-pointer"
+                  >
+                    Switch Account
+                  </button>
+                </div>
+
+                <div className="space-y-3.5 max-h-[50vh] overflow-y-auto pr-1">
+                  {activeRegFields.map((field) => {
+                    const hasErr = Boolean(regFormErrors[field.id]);
+                    const val = regFormAnswers[field.id] || '';
+
+                    return (
+                      <div key={field.id} className="space-y-1">
+                        <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                          {field.name}
+                          {field.required ? (
+                            <span className="text-amber-500 ml-1 font-black">*</span>
+                          ) : (
+                            <span className="text-slate-400 ml-1 text-[11px] font-normal">(Optional)</span>
+                          )}
+                        </label>
+
+                        {field.type === 'Dropdown' ? (
+                          <LiquidSelect
+                            value={val}
+                            onChange={(optVal) => {
+                              setRegFormAnswers({ ...regFormAnswers, [field.id]: optVal });
+                              if (regFormErrors[field.id]) {
+                                const errs = { ...regFormErrors };
+                                delete errs[field.id];
+                                setRegFormErrors(errs);
+                              }
+                            }}
+                            options={(field.options || []).map((opt) => ({ value: opt, label: opt }))}
+                            placeholder="-- Select an option --"
+                            className={hasErr ? 'ring-1 ring-red-500 rounded-xl' : ''}
+                          />
+                        ) : field.type === 'Multi-line' ? (
+                          <textarea
+                            rows={3}
+                            value={val}
+                            onChange={(e) => {
+                              setRegFormAnswers({ ...regFormAnswers, [field.id]: e.target.value });
+                              if (regFormErrors[field.id]) {
+                                const errs = { ...regFormErrors };
+                                delete errs[field.id];
+                                setRegFormErrors(errs);
+                              }
+                            }}
+                            placeholder={`Enter ${field.name.toLowerCase()}...`}
+                            className={`w-full px-3.5 py-2 rounded-xl bg-white/60 dark:bg-black/20 border ${
+                              hasErr ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-300 dark:border-white/10'
+                            } text-xs font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400`}
+                          />
+                        ) : (
+                          <input
+                            type={field.type === 'Email' ? 'email' : field.type === 'URL' ? 'url' : 'text'}
+                            value={val}
+                            onChange={(e) => {
+                              setRegFormAnswers({ ...regFormAnswers, [field.id]: e.target.value });
+                              if (regFormErrors[field.id]) {
+                                const errs = { ...regFormErrors };
+                                delete errs[field.id];
+                                setRegFormErrors(errs);
+                              }
+                            }}
+                            placeholder={`Enter ${field.name.toLowerCase()}...`}
+                            className={`w-full px-3.5 py-2 rounded-xl bg-white/60 dark:bg-black/20 border ${
+                              hasErr ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-300 dark:border-white/10'
+                            } text-xs font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400`}
+                          />
+                        )}
+
+                        {hasErr && (
+                          <p className="text-[11px] text-red-500 font-semibold">{regFormErrors[field.id]}</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setShowRegModal(false)}
+                    className="liquid-tap flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="liquid-tap flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+                  >
+                    Submit Registration
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

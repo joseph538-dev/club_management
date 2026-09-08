@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import MorphModal from './MorphModal';
+import LiquidSelect from './LiquidSelect';
 
 const appLogo = '/hive_logo.png';
 const clubProfilePic = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=200';
@@ -41,98 +42,6 @@ const renderEventIcon = (type, className = "w-5 h-5 text-white") => {
       return (
         <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-        </svg>
-      );
-  }
-};
-
-const renderTagIcon = (tag, className = "w-3.5 h-3.5 shrink-0") => {
-  switch (tag?.toLowerCase()) {
-    case 'alert':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-      );
-    case 'schedule':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      );
-    case 'resource':
-    case 'link':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-        </svg>
-      );
-    case 'important':
-    case 'star':
-      return (
-        <svg className={className} fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
-      );
-    case 'notice':
-    case 'info':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-    case 'venue':
-    case 'location':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      );
-    case 'results':
-    case 'awards':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138z" />
-        </svg>
-      );
-    case 'software':
-    case 'code':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-        </svg>
-      );
-    case 'prep':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-      );
-    case 'brief':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      );
-    case 'keynote':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z" />
-        </svg>
-      );
-    case 'general':
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 11l14-5v12L3 13v-2z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
-        </svg>
-      );
-    default:
-      return (
-        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
         </svg>
       );
   }
@@ -260,14 +169,6 @@ const tabWatermarkIcons = [
     )
   },
   {
-    id: 'winners',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 21h8m-4-4v4m-5-10a5 5 0 0010 0V3H7v8zm10-5h2a3 3 0 013 3v1a3 3 0 01-3 3h-2M7 6H5a3 3 0 00-3 3v1a3 3 0 003 3h2" />
-      </svg>
-    )
-  },
-  {
     id: 'register-form',
     renderIcon: (className = "w-full h-full") => (
       <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -292,14 +193,6 @@ const tabWatermarkIcons = [
     )
   },
   {
-    id: 'attendance',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 7V5a2 2 0 012-2h2m12 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2m-12 0H5a2 2 0 01-2-2v-2m4-5l3 3 6-6" />
-      </svg>
-    )
-  },
-  {
     id: 'history',
     renderIcon: (className = "w-full h-full") => (
       <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -317,13 +210,126 @@ const tabWatermarkIcons = [
   }
 ];
 
-const broadcastTemplates = [
-  { label: 'Problem Statements', tag: 'Alert', text: 'Hackathon problem statements are officially unlocked! All teams may now begin working on their repositories in Auditorium 1.' },
-  { label: '1 Hour Submission Warning', tag: 'Schedule', text: 'Final submission deadline is in 1 hour! Please commit your code, submit your repository link, and upload your demo deck.' },
-  { label: 'Food & Refreshments', tag: 'General', text: 'Lunch & refreshments are now being served in Dining Hall 2. Please show your participant ID badge at the counter.' },
-  { label: 'Wi-Fi & Tokens', tag: 'Resource', text: 'Campus Wi-Fi credentials: SSID "Hive-Campus-5G", Password available at the registration desk tokens.' },
-  { label: 'Venue Update', tag: 'Venue', text: 'Please note the upcoming keynote and evaluation session has relocated to Seminar Hall B (First Floor).' }
+// Campus Venues & Reservations Mock Data
+const initialVenuesData = [
+  {
+    id: 'auditorium-main',
+    name: 'Main Auditorium',
+    category: 'Auditorium',
+    building: 'Dr. APJ Abdul Kalam Block',
+    floor: 'Ground Floor',
+    capacity: 650,
+    facilities: ['Dual 4K Laser Projectors', 'Dolby Atmos Sound', 'Motorized Stage Lighting', 'Central AC', 'VIP Green Rooms'],
+    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&q=80&w=600',
+    bookings: [
+      { id: 101, date: '2026-09-08', timeSlot: '09:00 - 13:00', bookedBy: 'Robotics Club', eventTitle: 'RoboWars Opening Arena' },
+      { id: 102, date: '2026-09-09', timeSlot: '14:00 - 18:00', bookedBy: 'Cultural Committee', eventTitle: 'Annual Drama Rehearsals' },
+      { id: 103, date: '2026-09-10', timeSlot: '10:00 - 16:00', bookedBy: 'Training & Placement', eventTitle: 'Campus Placement Day 1' }
+    ]
+  },
+  {
+    id: 'seminar-hall-a',
+    name: 'Seminar Hall A',
+    category: 'Seminar Hall',
+    building: 'Sir MV Science Complex',
+    floor: '2nd Floor',
+    capacity: 180,
+    facilities: ['Laser Projector', 'Collar & Handheld Mics', 'Podium Smart Screen', 'Dual Split AC', 'Wi-Fi 6 High Density'],
+    image: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&q=80&w=600',
+    bookings: [
+      { id: 104, date: '2026-09-08', timeSlot: '14:00 - 17:00', bookedBy: 'ACM Student Chapter', eventTitle: 'Competitive Coding Sprint' }
+    ]
+  },
+  {
+    id: 'seminar-hall-b',
+    name: 'Seminar Hall B',
+    category: 'Seminar Hall',
+    building: 'Sir MV Science Complex',
+    floor: '1st Floor',
+    capacity: 120,
+    facilities: ['Full HD Projector', 'Wireless Microphone System', 'Acoustic Wall Panels', 'Split AC', 'HDMI & AirPlay'],
+    image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&q=80&w=600',
+    bookings: [
+      { id: 105, date: '2026-09-09', timeSlot: '09:00 - 12:00', bookedBy: 'Design Hive', eventTitle: 'Figma UI/UX Workshop' }
+    ]
+  },
+  {
+    id: 'cs-lab-1',
+    name: 'CS High Performance Lab 1',
+    category: 'Computer Lab',
+    building: 'Alan Turing Computing Center',
+    floor: '3rd Floor',
+    capacity: 90,
+    facilities: ['90 RTX 4080 Workstations', 'Gigabit Fiber LAN', 'Dual 27-inch Monitors', 'High-Speed Proxy', 'Central AC'],
+    image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=600',
+    bookings: [
+      { id: 106, date: '2026-09-08', timeSlot: '10:00 - 13:00', bookedBy: 'Linux Kernel Club', eventTitle: 'Kernel Compilation Lab' }
+    ]
+  },
+  {
+    id: 'cs-lab-3',
+    name: 'CS Cloud & AI Lab 3',
+    category: 'Computer Lab',
+    building: 'Alan Turing Computing Center',
+    floor: '2nd Floor',
+    capacity: 75,
+    facilities: ['75 Apple M2 Macs', 'Local LLM Inference Cluster', 'Smart Interactive Whiteboard', 'Gigabit Ethernet', 'AC'],
+    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600',
+    bookings: [
+      {
+        id: 108,
+        date: '2026-09-08',
+        timeSlot: '14:00 - 17:00',
+        bookedBy: 'IEEE Club Admin',
+        eventTitle: 'AI Prompt Engineering Conclave',
+        expectedCount: 75,
+        timestamp: 1788870000000
+      }
+    ]
+  },
+  {
+    id: 'open-amphitheatre',
+    name: 'Open Air Amphitheatre',
+    category: 'Outdoor',
+    building: 'Central Campus Quadrangle',
+    floor: 'Ground',
+    capacity: 900,
+    facilities: ['Acoustic Shell Stage', 'High-Lumen Floodlight Array', 'Tiered Amphitheatre Steps', 'PA Sound Tower'],
+    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600',
+    bookings: [
+      { id: 107, date: '2026-09-12', timeSlot: '17:00 - 21:00', bookedBy: 'Campus Music Society', eventTitle: 'Acoustic Sunset Jam' }
+    ]
+  },
+  {
+    id: 'innovation-hub',
+    name: 'Innovation & Incubation Hub',
+    category: 'Collaborative Space',
+    building: 'R&D Technology Park',
+    floor: '4th Floor',
+    capacity: 65,
+    facilities: ['Modular Discussion Pods', 'Rapid 3D Printers', 'Movable Glass Boards', 'Espresso Lounge', 'Campus Wi-Fi 6'],
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=600',
+    bookings: []
+  }
 ];
+
+// Helper to check whether two time slots overlap
+const checkTimeOverlap = (slotA, slotB) => {
+  if (!slotA || !slotB) return false;
+  if (slotA === slotB) return true;
+  const parseMin = (s) => {
+    const parts = s.trim().split(':');
+    return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  };
+  const [startAStr, endAStr] = slotA.split('-').map((s) => s.trim());
+  const [startBStr, endBStr] = slotB.split('-').map((s) => s.trim());
+  if (!startAStr || !endAStr || !startBStr || !endBStr) return slotA === slotB;
+  const startA = parseMin(startAStr);
+  const endA = parseMin(endAStr);
+  const startB = parseMin(startBStr);
+  const endB = parseMin(endBStr);
+  return Math.max(startA, startB) < Math.min(endA, endB);
+};
 
 const initialEventsData = [
   {
@@ -336,6 +342,96 @@ const initialEventsData = [
     participantsCount: 142,
     unreadCount: 0,
     gradient: 'from-amber-900 via-orange-950 to-neutral-950',
+    registrationForm: {
+      isCreated: true,
+      status: 'accepting',
+      capacity: 250,
+      fields: [
+        { id: 'f-1', name: 'Full Student Name', type: 'Short Text', required: true, options: [] },
+        { id: 'f-2', name: 'College Email ID (@gectcr.ac.in)', type: 'Email', required: true, options: [] },
+        { id: 'f-3', name: 'University Roll Number', type: 'Text / ID', required: true, options: [] },
+        { id: 'f-4', name: 'Department & Semester', type: 'Dropdown', required: true, options: ['CSE - S4', 'ECE - S4', 'EEE - S6', 'ME - S6', 'CE - S4', 'Other'] },
+        { id: 'f-5', name: 'GitHub Profile or Portfolio Link', type: 'URL', required: false, options: [] },
+        { id: 'f-6', name: 'Team Name & Member IDs', type: 'Multi-line', required: true, options: [] }
+      ],
+      submissions: [
+        {
+          id: 'REG-1001',
+          studentId: 'TCR24CS024',
+          studentName: 'Devan M.',
+          email: 'devan.m@gectcr.ac.in',
+          submittedAt: '2026-09-07 14:32',
+          answers: {
+            'f-1': 'Devan M.',
+            'f-2': 'devan.m@gectcr.ac.in',
+            'f-3': 'TCR24CS024',
+            'f-4': 'CSE - S4',
+            'f-5': 'https://github.com/devan-code',
+            'f-6': 'Team NeuralByte (Devan, Arjun, Sneha)'
+          }
+        },
+        {
+          id: 'REG-1002',
+          studentId: 'TCR24EC018',
+          studentName: 'Sneha Roy',
+          email: 'sneha.roy@gectcr.ac.in',
+          submittedAt: '2026-09-07 15:10',
+          answers: {
+            'f-1': 'Sneha Roy',
+            'f-2': 'sneha.roy@gectcr.ac.in',
+            'f-3': 'TCR24EC018',
+            'f-4': 'ECE - S4',
+            'f-5': 'https://github.com/sneha-ai',
+            'f-6': 'Team QuantumPulse (Sneha, Rahul, Meera)'
+          }
+        },
+        {
+          id: 'REG-1003',
+          studentId: 'TCR24EE042',
+          studentName: 'Karthik V.',
+          email: 'karthik.v@gectcr.ac.in',
+          submittedAt: '2026-09-07 16:45',
+          answers: {
+            'f-1': 'Karthik V.',
+            'f-2': 'karthik.v@gectcr.ac.in',
+            'f-3': 'TCR24EE042',
+            'f-4': 'EEE - S6',
+            'f-5': 'https://github.com/karthik-iot',
+            'f-6': 'Team CyberGuard (Karthik, Priya)'
+          }
+        },
+        {
+          id: 'REG-1004',
+          studentId: 'TCR24CS012',
+          studentName: 'Ananya Nair',
+          email: 'ananya.nair@gectcr.ac.in',
+          submittedAt: '2026-09-08 09:15',
+          answers: {
+            'f-1': 'Ananya Nair',
+            'f-2': 'ananya.nair@gectcr.ac.in',
+            'f-3': 'TCR24CS012',
+            'f-4': 'CSE - S4',
+            'f-5': 'https://github.com/ananya-web',
+            'f-6': 'Team CloudMatrix (Ananya, Rohan, Pooja)'
+          }
+        },
+        {
+          id: 'REG-1005',
+          studentId: 'TCR24ME035',
+          studentName: 'Arjun Das',
+          email: 'arjun.das@gectcr.ac.in',
+          submittedAt: '2026-09-08 11:20',
+          answers: {
+            'f-1': 'Arjun Das',
+            'f-2': 'arjun.das@gectcr.ac.in',
+            'f-3': 'TCR24ME035',
+            'f-4': 'ME - S6',
+            'f-5': 'https://github.com/arjun-robotics',
+            'f-6': 'Team MechMorph (Arjun, Vishnu)'
+          }
+        }
+      ]
+    },
     announcements: [
       {
         id: 1,
@@ -343,7 +439,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Yesterday, 10:30 AM',
         date: 'Yesterday',
-        tag: 'Important',
         pinned: true,
         message: 'Welcome all 142 registered teams to HackHive 2026! Please ensure all team members have joined the official Discord server using discord.gg/hackhive2026 and finished team verification.',
         reactions: { like: 58, rocket: 44, heart: 26 }
@@ -354,7 +449,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Today, 9:00 AM',
         date: 'Today',
-        tag: 'Alert',
         pinned: false,
         message: 'Hackathon problem statements will be officially unlocked at 11:00 AM in the Main Auditorium. Please assemble 15 minutes before the opening briefing!',
         reactions: { fire: 39, like: 18 }
@@ -365,7 +459,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Today, 11:30 AM',
         date: 'Today',
-        tag: 'Resource',
         pinned: false,
         message: 'API keys, dataset access links, and GitHub classroom template repositories are now live on the resources portal.',
         reactions: { check: 31, tool: 25 }
@@ -389,7 +482,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Aug 28, 2:00 PM',
         date: 'Aug 28',
-        tag: 'Notice',
         pinned: true,
         message: 'Hardware component kits (motors, chassis, ESP32 microcontrollers) will be distributed at CS Lab 1 at 1:30 PM. Please bring your college ID card.',
         reactions: { tool: 24, like: 36 }
@@ -400,7 +492,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Yesterday, 4:45 PM',
         date: 'Yesterday',
-        tag: 'Software',
         pinned: false,
         message: 'Please install Arduino IDE v2.2 and CP210x USB Drivers on your laptops prior to attending the hands-on session tomorrow.',
         reactions: { check: 41, like: 15 }
@@ -441,7 +532,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Aug 15, 11:00 AM',
         date: 'Aug 15',
-        tag: 'Keynote',
         pinned: true,
         message: 'Keynote Speaker Announcement: Dr. Sarah Jenkins from Polygon Labs will deliver an exclusive session on Autonomous AI Agents on Decentralized Networks.',
         reactions: { rocket: 67, heart: 52 }
@@ -452,7 +542,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'Aug 16, 4:30 PM',
         date: 'Aug 16',
-        tag: 'Results',
         pinned: false,
         message: 'Valedictory ceremony concluded! Verified blockchain participation certificates have been dispatched to all 204 attendees.',
         reactions: { like: 82, check: 64 }
@@ -492,7 +581,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'July 10, 10:00 AM',
         date: 'July 10',
-        tag: 'Welcome',
         pinned: true,
         message: 'Welcome to the IoT & Embedded Robotics Expo! Hardware toolkits are available for collection at Bench 4.',
         reactions: { check: 34 }
@@ -503,7 +591,6 @@ const initialEventsData = [
         role: 'Host',
         time: 'July 11, 5:00 PM',
         date: 'July 11',
-        tag: 'Results',
         pinned: false,
         message: 'Final track evaluations complete! Congratulations to RoboKnights and PulseSensors for winning top honors.',
         reactions: { rocket: 48, like: 29 }
@@ -527,7 +614,6 @@ const initialEventsData = [
         role: 'Host',
         time: '2 days ago',
         date: 'Sept 02',
-        tag: 'Prep',
         pinned: false,
         message: 'VirtualBox / UTM machine images with Linux 6.8 kernel source code are ready for download. Please ensure at least 20GB free storage.',
         reactions: { tool: 19, check: 28 }
@@ -551,7 +637,6 @@ const initialEventsData = [
         role: 'Host',
         time: '3 days ago',
         date: 'Sept 01',
-        tag: 'Brief',
         pinned: true,
         message: 'Figma workspace invitations have been dispatched to all registered participants. The design brief and industry criteria will be unlocked at kickoff!',
         reactions: { heart: 38, check: 22 }
@@ -604,6 +689,362 @@ const FadingTitle = ({ title, count }) => {
   );
 };
 
+/**
+ * LiquidDatePicker - Apple Liquid Glass Custom Date Picker Dropdown
+ * Replaces raw native HTML5 <input type="date"> with a frosted glass calendar.
+ */
+const LiquidDatePicker = ({ value, onChange, className = "" }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  // Parse current selected date or fallback to 2026-09-08
+  const selectedDateObj = value ? new Date(value + 'T00:00:00') : new Date();
+  const isValidDate = !isNaN(selectedDateObj.getTime());
+  
+  // Browsing month/year state
+  const [viewYear, setViewYear] = useState(isValidDate ? selectedDateObj.getFullYear() : 2026);
+  const [viewMonth, setViewMonth] = useState(isValidDate ? selectedDateObj.getMonth() : 8); // 0-indexed
+
+  useEffect(() => {
+    if (value) {
+      const d = new Date(value + 'T00:00:00');
+      if (!isNaN(d.getTime())) {
+        setViewYear(d.getFullYear());
+        setViewMonth(d.getMonth());
+      }
+    }
+  }, [value]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
+
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  const handlePrevMonth = (e) => {
+    e.stopPropagation();
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear((prev) => prev - 1);
+    } else {
+      setViewMonth((prev) => prev - 1);
+    }
+  };
+
+  const handleNextMonth = (e) => {
+    e.stopPropagation();
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear((prev) => prev + 1);
+    } else {
+      setViewMonth((prev) => prev + 1);
+    }
+  };
+
+  const handleSelectDay = (day, isCurrentMonth) => {
+    if (!isCurrentMonth) return;
+    const y = viewYear;
+    const m = String(viewMonth + 1).padStart(2, '0');
+    const d = String(day).padStart(2, '0');
+    const dateStr = `${y}-${m}-${d}`;
+    onChange(dateStr);
+    setIsOpen(false);
+  };
+
+  const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInCurrentMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
+
+  const calendarCells = [];
+
+  for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+    calendarCells.push({
+      day: daysInPrevMonth - i,
+      isCurrentMonth: false,
+      dateStr: null
+    });
+  }
+
+  for (let d = 1; d <= daysInCurrentMonth; d++) {
+    const m = String(viewMonth + 1).padStart(2, '0');
+    const dayPadded = String(d).padStart(2, '0');
+    const dateStr = `${viewYear}-${m}-${dayPadded}`;
+    calendarCells.push({
+      day: d,
+      isCurrentMonth: true,
+      dateStr
+    });
+  }
+
+  const totalCellsNeeded = calendarCells.length > 35 ? 42 : 35;
+  const remaining = totalCellsNeeded - calendarCells.length;
+  for (let d = 1; d <= remaining; d++) {
+    calendarCells.push({
+      day: d,
+      isCurrentMonth: false,
+      dateStr: null
+    });
+  }
+
+  const formattedDisplay = isValidDate
+    ? selectedDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+    : 'Select Date';
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full p-2.5 px-3 rounded-xl bg-white dark:bg-[#202328] backdrop-blur-[8px] border transition-all duration-200 flex items-center justify-between text-xs font-bold cursor-pointer text-left ${
+          isOpen
+            ? 'border-amber-400 ring-2 ring-amber-400/20 shadow-md text-slate-900 dark:text-white'
+            : 'border-slate-300 dark:border-white/10 hover:border-amber-400/60 text-slate-900 dark:text-white'
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span className="truncate">{formattedDisplay}</span>
+        </div>
+        <svg
+          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-amber-500' : ''}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-full mt-2 left-0 z-50 w-72 sm:w-80 p-4 rounded-2xl bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.5)] animate-ios-menu select-none">
+          <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-200 dark:border-white/10">
+            <button
+              type="button"
+              onClick={handlePrevMonth}
+              className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              title="Previous Month"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <span className="font-black text-xs sm:text-sm text-slate-900 dark:text-white">
+              {monthNames[viewMonth]} {viewYear}
+            </span>
+
+            <button
+              type="button"
+              onClick={handleNextMonth}
+              className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              title="Next Month"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-7 text-center mb-1">
+            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+              <span key={d} className="text-[10px] font-black uppercase text-slate-400 py-1">
+                {d}
+              </span>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center">
+            {calendarCells.map((cell, idx) => {
+              const isSelected = cell.dateStr && cell.dateStr === value;
+              const isToday = cell.dateStr === '2026-09-08';
+
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={!cell.isCurrentMonth}
+                  onClick={() => handleSelectDay(cell.day, cell.isCurrentMonth)}
+                  className={`h-8 w-8 mx-auto rounded-xl flex items-center justify-center text-xs font-bold transition-all ${
+                    !cell.isCurrentMonth
+                      ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
+                      : isSelected
+                      ? 'bg-amber-400 text-slate-950 font-black shadow-md shadow-amber-400/40 scale-105 cursor-pointer'
+                      : isToday
+                      ? 'bg-amber-400/15 text-amber-600 dark:text-amber-400 border border-amber-400/40 hover:bg-amber-400 hover:text-slate-950 cursor-pointer'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-amber-400/20 hover:text-amber-500 cursor-pointer'
+                  }`}
+                >
+                  {cell.day}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-[11px]">
+            <button
+              type="button"
+              onClick={() => {
+                onChange('2026-09-08');
+                setIsOpen(false);
+              }}
+              className="text-amber-500 hover:underline font-black cursor-pointer"
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onChange('2026-09-09');
+                setIsOpen(false);
+              }}
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-bold cursor-pointer"
+            >
+              Tomorrow
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Registration Form Field Type Options for LiquidSelect
+const FIELD_TYPE_OPTIONS = [
+  {
+    value: 'Short Text',
+    label: 'Short Text',
+    subLabel: 'Single line text response',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h10M4 18h14" />
+      </svg>
+    )
+  },
+  {
+    value: 'Email',
+    label: 'Email',
+    subLabel: 'Validated college email address',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+      </svg>
+    )
+  },
+  {
+    value: 'Text / ID',
+    label: 'Text / ID',
+    subLabel: 'University roll number or student ID',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+      </svg>
+    )
+  },
+  {
+    value: 'Dropdown',
+    label: 'Dropdown (Select Option)',
+    subLabel: 'Custom choices list for students',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+      </svg>
+    )
+  },
+  {
+    value: 'Multi-line',
+    label: 'Multi-line (Paragraph)',
+    subLabel: 'Longer answer or member list',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 10h16M4 14h16M4 18h10" />
+      </svg>
+    )
+  },
+  {
+    value: 'URL',
+    label: 'URL / Portfolio',
+    subLabel: 'GitHub, portfolio, or web link',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+      </svg>
+    )
+  },
+  {
+    value: 'Phone Number',
+    label: 'Phone Number',
+    subLabel: 'Mobile or WhatsApp number',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+      </svg>
+    )
+  }
+];
+
+// Initial Campus Feed Posts Data
+const DEFAULT_CAMPUS_POSTS = [
+  {
+    id: 'post-1',
+    clubName: 'IEEE Student Branch',
+    clubLogo: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=100',
+    timeAgo: '2 hours ago',
+    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800',
+    title: 'HackHive 2026 - 24hr Campus Hackathon',
+    caption: 'Gear up for the biggest annual hackathon on campus! Build solutions, compete with top teams, and win cash prizes worth ₹50,000. Mentorship and food provided throughout.',
+    description: 'Gear up for the biggest annual hackathon on campus! Build solutions, compete with top teams, and win cash prizes worth ₹50,000. Mentorship and food provided throughout.',
+    eventDate: 'Sept 15, 2026 • Main Auditorium',
+    attachedEventId: 'hackhive-2026',
+    publishedAt: 'Sept 8, 2026 • 02:30 PM'
+  },
+  {
+    id: 'post-2',
+    clubName: 'FOSS Cell',
+    clubLogo: 'https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?auto=format&fit=crop&q=80&w=100',
+    timeAgo: '5 hours ago',
+    image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800',
+    title: 'Linux Kernel Development Workshop',
+    caption: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines. Microcontroller debugging and kernel patch submission included!',
+    description: 'Hands-on session on Linux architecture, custom kernel building, and open-source contribution guidelines. Microcontroller debugging and kernel patch submission included!',
+    eventDate: 'Sept 10, 2026 • CS Lab 2',
+    attachedEventId: 'linux-kernel-bootcamp',
+    publishedAt: 'Sept 8, 2026 • 11:15 AM'
+  },
+  {
+    id: 'post-3',
+    clubName: 'Robotics Club',
+    clubLogo: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=100',
+    timeAgo: '1 day ago',
+    image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800',
+    title: 'RoboWars 2026: Combat Bot Engineering',
+    caption: 'Learn pneumatic actuators, motor drivers, and weapon systems design for combat battle bots. Final builds compete in the college arena next month!',
+    description: 'Learn pneumatic actuators, motor drivers, and weapon systems design for combat battle bots. Final builds compete in the college arena next month!',
+    eventDate: 'Sept 22, 2026 • Mechanical Workshop',
+    attachedEventId: 'robowars-workshop',
+    publishedAt: 'Sept 7, 2026 • 04:45 PM'
+  }
+];
+
 const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -611,15 +1052,13 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [slideDirection, setSlideDirection] = useState('animate-slide-right');
   const [pageAnimation, setPageAnimation] = useState('animate-page-from-right');
 
-  const TAB_ORDER = ['announcements', 'winners', 'register-form', 'post', 'report', 'attendance', 'history', 'profile'];
+  const TAB_ORDER = ['announcements', 'register-form', 'post', 'report', 'history', 'profile'];
 
   const TAB_TITLES = {
     'announcements': 'Announcement',
-    'winners': 'Winner Selection',
     'register-form': 'Registration Forms',
     'post': 'Campus Feed Posts',
     'report': 'Event Analytics & Reports',
-    'attendance': 'Attendance Check-In',
     'history': 'Event History',
     'profile': 'Club Profile'
   };
@@ -661,19 +1100,50 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   };
 
   // Multi-Event Announcements State
-  const [events, setEvents] = useState(initialEventsData);
+  const [events, setEvents] = useState(() => {
+    try {
+      const saved = localStorage.getItem('hive_admin_events');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
+    }
+    return initialEventsData;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('hive_admin_events', JSON.stringify(events));
+      window.dispatchEvent(new Event('hive_events_updated'));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [events]);
+
+  useEffect(() => {
+    const handleEventsSync = () => {
+      try {
+        const saved = localStorage.getItem('hive_admin_events');
+        if (saved) {
+          setEvents(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    window.addEventListener('storage', handleEventsSync);
+    window.addEventListener('hive_events_updated', handleEventsSync);
+    return () => {
+      window.removeEventListener('storage', handleEventsSync);
+      window.removeEventListener('hive_events_updated', handleEventsSync);
+    };
+  }, []);
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  // Tag & Feed Features State
-  const [activeTagFilter, setActiveTagFilter] = useState('All');
+  // Feed Features State
   const [chatSearchQuery, setChatSearchQuery] = useState('');
-  const [showTemplatesMenu, setShowTemplatesMenu] = useState(false);
-  const [showTagMenu, setShowTagMenu] = useState(false);
-  const [showCustomTagInput, setShowCustomTagInput] = useState(false);
-  const [customTagValue, setCustomTagValue] = useState('');
 
   // Inline Message Editing & Copy State
   const [editingMessageId, setEditingMessageId] = useState(null);
@@ -682,23 +1152,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
   // Type Bar State
   const [announcementText, setAnnouncementText] = useState('');
-  const [selectedTag, setSelectedTag] = useState('General');
   const [isPinned, setIsPinned] = useState(false);
   const messagesEndRef = useRef(null);
   const chatTextareaRef = useRef(null);
   const mobileDownbarRef = useRef(null);
   const mobileNavBtnRefs = useRef([]);
-
-  // Available Tags Palette
-  const [allTags, setAllTags] = useState([
-    { label: 'General', type: 'general', color: 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700' },
-    { label: 'Alert', type: 'alert', color: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-300 dark:border-red-800' },
-    { label: 'Schedule', type: 'schedule', color: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-800' },
-    { label: 'Resource', type: 'resource', color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800' },
-    { label: 'Important', type: 'important', color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-800' },
-    { label: 'Venue', type: 'venue', color: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-300 dark:border-cyan-800' },
-    { label: 'Results', type: 'results', color: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-300 dark:border-purple-800' }
-  ]);
 
   // Quick Create Event Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -708,9 +1166,104 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     subtitle: '',
     category: 'Hackathon',
     iconType: 'lightning',
+    venue: 'CS Cloud & AI Lab 3',
+    date: '2026-09-08',
+    timeSlot: '14:00 - 17:00',
     participantsCount: 50,
+    about: '',
     initialAnnouncement: ''
   });
+
+  // View Venue & Reservation Modal State
+  const [showVenueModal, setShowVenueModal] = useState(false);
+  const [venueModalTriggerRect, setVenueModalTriggerRect] = useState(null);
+  const [venuesList, setVenuesList] = useState(initialVenuesData);
+  const [venueDate, setVenueDate] = useState('2026-09-08');
+  const [venueTimeSlot, setVenueTimeSlot] = useState('14:00 - 17:00');
+  const [venueCategoryFilter, setVenueCategoryFilter] = useState('All');
+  const [venueSearchQuery, setVenueSearchQuery] = useState('');
+  const [venueActiveTab, setVenueActiveTab] = useState('explore'); // 'explore' | 'my-bookings'
+  const [reservingVenueId, setReservingVenueId] = useState(null);
+  const [reservationPurpose, setReservationPurpose] = useState('');
+  const [reservationExpectedCount, setReservationExpectedCount] = useState(50);
+  const [reservationNotice, setReservationNotice] = useState(null);
+
+  // Redirect from Create Event modal to View Venue modal
+  const handleRedirectToReserveVenue = () => {
+    if (newEventForm.date) setVenueDate(newEventForm.date);
+    if (newEventForm.timeSlot) setVenueTimeSlot(newEventForm.timeSlot);
+    if (newEventForm.title.trim()) setReservationPurpose(newEventForm.title.trim());
+    setVenueActiveTab('explore');
+    setShowCreateModal(false);
+    setShowVenueModal(true);
+  };
+
+  const handleReserveVenue = (venueId) => {
+    const targetVenue = venuesList.find((v) => v.id === venueId);
+    if (!targetVenue) return;
+    const newBooking = {
+      id: Date.now(),
+      date: venueDate,
+      timeSlot: venueTimeSlot,
+      bookedBy: 'IEEE Club Admin',
+      eventTitle: reservationPurpose.trim() || 'IEEE Club Activity',
+      expectedCount: Number(reservationExpectedCount) || 50,
+      timestamp: Date.now()
+    };
+    setVenuesList((prev) =>
+      prev.map((v) => (v.id === venueId ? { ...v, bookings: [...v.bookings, newBooking] } : v))
+    );
+    // Auto-select the newly reserved venue in Create Event form
+    setNewEventForm((prev) => ({
+      ...prev,
+      venue: targetVenue.name,
+      date: venueDate,
+      timeSlot: venueTimeSlot
+    }));
+    setReservationNotice(`Successfully reserved ${targetVenue.name} for ${venueDate} (${venueTimeSlot})!`);
+    setTimeout(() => setReservationNotice(null), 6000);
+    setReservingVenueId(null);
+    setReservationPurpose('');
+  };
+
+  const handleCancelReservation = (venueId, bookingId) => {
+    setVenuesList((prev) =>
+      prev.map((v) => {
+        if (v.id === venueId) {
+          return {
+            ...v,
+            bookings: v.bookings.filter((b) => b.id !== bookingId)
+          };
+        }
+        return v;
+      })
+    );
+    setReservationNotice('Venue reservation cancelled successfully.');
+  };
+
+  // Venue Filtered & Booking Computations
+  const allBookingsForClub = venuesList.flatMap((v) =>
+    v.bookings
+      .filter((b) => b.bookedBy === 'IEEE Club Admin')
+      .map((b) => ({ ...b, venueName: v.name, venueId: v.id, category: v.category, building: v.building }))
+  );
+  const myClubReservationsCount = allBookingsForClub.length;
+
+  const filteredVenues = venuesList.filter((v) => {
+    if (venueCategoryFilter !== 'All' && v.category !== venueCategoryFilter) return false;
+    if (venueSearchQuery.trim()) {
+      const q = venueSearchQuery.toLowerCase();
+      const matchName = v.name.toLowerCase().includes(q);
+      const matchBuilding = v.building.toLowerCase().includes(q);
+      const matchFacility = v.facilities.some((f) => f.toLowerCase().includes(q));
+      if (!matchName && !matchBuilding && !matchFacility) return false;
+    }
+    return true;
+  });
+
+  const availableVenuesCount = filteredVenues.filter(
+    (v) => !v.bookings.some((b) => b.date === venueDate && checkTimeOverlap(b.timeSlot, venueTimeSlot))
+  ).length;
 
   // Profile Settings & Change Password Modal State
   const [adminProfilePic, setAdminProfilePic] = useState(clubProfilePic);
@@ -820,7 +1373,505 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     setShowNotificationsModal(true);
   };
 
-  // ALL 6 NAVIGATION TABS
+  // Registration Form Builder & Student Registration Portal State
+  const [isEditingForm, setIsEditingForm] = useState(false);
+  const [formDraft, setFormDraft] = useState({
+    capacity: 250,
+    status: 'accepting',
+    fields: []
+  });
+  const [copyLinkToast, setCopyLinkToast] = useState(null);
+  const [showStudentFormModal, setShowStudentFormModal] = useState(false);
+  const [studentModalEventId, setStudentModalEventId] = useState(null);
+  const [activeStudentUser, setActiveStudentUser] = useState(student || null);
+  const [studentLoginForm, setStudentLoginForm] = useState({ studentId: 'TCR24CS024', password: 'password' });
+  const [studentLoginError, setStudentLoginError] = useState('');
+  const [studentFormAnswers, setStudentFormAnswers] = useState({});
+  const [studentFormErrors, setStudentFormErrors] = useState({});
+  const [registrationConfirmed, setRegistrationConfirmed] = useState(null);
+  const [newOptionInputMap, setNewOptionInputMap] = useState({});
+  const [openDropdownFieldId, setOpenDropdownFieldId] = useState(null);
+
+  // Campus Feed Posts State
+  const [campusPosts, setCampusPosts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('hive_campus_posts');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error(e);
+    }
+    return DEFAULT_CAMPUS_POSTS;
+  });
+  const [postSearchQuery, setPostSearchQuery] = useState('');
+  const [showPostModal, setShowPostModal] = useState(false);
+  const [editingPostId, setEditingPostId] = useState(null);
+  const [postFormDraft, setPostFormDraft] = useState({
+    title: '',
+    caption: '',
+    image: '',
+    attachedEventId: '',
+    eventDate: ''
+  });
+
+  // Sync Campus Posts to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('hive_campus_posts', JSON.stringify(campusPosts));
+      window.dispatchEvent(new Event('hive_posts_updated'));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [campusPosts]);
+
+  useEffect(() => {
+    const handlePostsSync = () => {
+      try {
+        const saved = localStorage.getItem('hive_campus_posts');
+        if (saved) {
+          setCampusPosts(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    window.addEventListener('storage', handlePostsSync);
+    window.addEventListener('hive_posts_updated', handlePostsSync);
+    return () => {
+      window.removeEventListener('storage', handlePostsSync);
+      window.removeEventListener('hive_posts_updated', handlePostsSync);
+    };
+  }, []);
+
+  // Feed Post Handlers
+  const handleOpenCreatePost = () => {
+    setEditingPostId(null);
+    setPostFormDraft({
+      title: '',
+      caption: '',
+      image: '',
+      attachedEventId: '',
+      eventDate: ''
+    });
+    setShowPostModal(true);
+  };
+
+  const handleOpenEditPost = (post) => {
+    setEditingPostId(post.id);
+    setPostFormDraft({
+      title: post.title,
+      caption: post.caption || post.description || '',
+      image: post.image || '',
+      attachedEventId: post.attachedEventId || '',
+      eventDate: post.eventDate || ''
+    });
+    setShowPostModal(true);
+  };
+
+  const handleDeletePost = (postId) => {
+    if (window.confirm('Are you sure you want to remove this post from the student campus feed?')) {
+      setCampusPosts((prev) => prev.filter((p) => p.id !== postId));
+      setCopyLinkToast('✓ Post removed from campus feed');
+      setTimeout(() => setCopyLinkToast(null), 3000);
+    }
+  };
+
+  const handleSavePost = (e) => {
+    if (e) e.preventDefault();
+    if (!postFormDraft.title.trim()) {
+      alert('Please enter a post title.');
+      return;
+    }
+    if (!postFormDraft.caption.trim()) {
+      alert('Please enter a caption or description for the post.');
+      return;
+    }
+
+    const matchedEvent = events.find((evt) => evt.id === postFormDraft.attachedEventId);
+    const dateStr = matchedEvent 
+      ? `${matchedEvent.date || 'Upcoming'} • ${matchedEvent.venue || 'Campus'}` 
+      : postFormDraft.eventDate || 'Campus Event';
+
+    if (editingPostId) {
+      setCampusPosts((prev) =>
+        prev.map((p) =>
+          p.id === editingPostId
+            ? {
+                ...p,
+                title: postFormDraft.title.trim(),
+                caption: postFormDraft.caption.trim(),
+                description: postFormDraft.caption.trim(),
+                image: postFormDraft.image || '',
+                attachedEventId: postFormDraft.attachedEventId || null,
+                eventDate: dateStr
+              }
+            : p
+        )
+      );
+      setCopyLinkToast('✓ Post updated successfully!');
+    } else {
+      const newPost = {
+        id: 'post-' + Date.now(),
+        clubName: 'IEEE Student Branch',
+        clubLogo: clubProfilePic,
+        timeAgo: 'Just now',
+        publishedAt: new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        title: postFormDraft.title.trim(),
+        caption: postFormDraft.caption.trim(),
+        description: postFormDraft.caption.trim(),
+        image: postFormDraft.image || '',
+        attachedEventId: postFormDraft.attachedEventId || null,
+        eventDate: dateStr
+      };
+      setCampusPosts((prev) => [newPost, ...prev]);
+      setCopyLinkToast('✓ Published new post to student campus feed!');
+    }
+
+    setShowPostModal(false);
+    setTimeout(() => setCopyLinkToast(null), 3000);
+  };
+
+  const handleImageFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPostFormDraft((prev) => ({ ...prev, image: reader.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // URL Query Parameter Listener (Opens Registration Modal directly if ?register=eventId is in URL)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const regId = params.get('register') || params.get('form');
+      if (regId) {
+        const targetEvt = events.find((e) => e.id === regId);
+        if (targetEvt && targetEvt.registrationForm?.isCreated) {
+          handleOpenStudentModal(targetEvt);
+        }
+      }
+    }
+  }, []);
+
+  // Form Builder Handlers
+  const handleOpenFormBuilder = (event) => {
+    if (event.registrationForm && event.registrationForm.isCreated) {
+      setFormDraft({
+        capacity: event.registrationForm.capacity || 250,
+        status: event.registrationForm.status || 'accepting',
+        fields: JSON.parse(JSON.stringify(event.registrationForm.fields || []))
+      });
+    } else {
+      // Clean starter template with standard college fields
+      setFormDraft({
+        capacity: 250,
+        status: 'accepting',
+        fields: [
+          { id: 'f-' + Date.now() + '-1', name: 'Full Student Name', type: 'Short Text', required: true, options: [] },
+          { id: 'f-' + Date.now() + '-2', name: 'College Email ID (@gectcr.ac.in)', type: 'Email', required: true, options: [] },
+          { id: 'f-' + Date.now() + '-3', name: 'University Roll Number', type: 'Text / ID', required: true, options: [] },
+          { id: 'f-' + Date.now() + '-4', name: 'Department & Semester', type: 'Dropdown', required: true, options: ['CSE - S4', 'ECE - S4', 'EEE - S6', 'ME - S6', 'CE - S4', 'Other'] }
+        ]
+      });
+    }
+    setIsEditingForm(true);
+  };
+
+  const handleAddField = () => {
+    const newField = {
+      id: 'f-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      name: '',
+      type: 'Short Text',
+      required: true,
+      options: []
+    };
+    setFormDraft((prev) => ({
+      ...prev,
+      fields: [...prev.fields, newField]
+    }));
+  };
+
+  const handleUpdateField = (fieldId, updates) => {
+    setFormDraft((prev) => ({
+      ...prev,
+      fields: prev.fields.map((f) => (f.id === fieldId ? { ...f, ...updates } : f))
+    }));
+  };
+
+  const handleRemoveField = (fieldId) => {
+    setFormDraft((prev) => ({
+      ...prev,
+      fields: prev.fields.filter((f) => f.id !== fieldId)
+    }));
+  };
+
+  const handleMoveField = (index, direction) => {
+    setFormDraft((prev) => {
+      const newFields = [...prev.fields];
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= newFields.length) return prev;
+      const temp = newFields[index];
+      newFields[index] = newFields[targetIndex];
+      newFields[targetIndex] = temp;
+      return { ...prev, fields: newFields };
+    });
+  };
+
+  const handleAddDropdownOption = (fieldId) => {
+    const optionText = (newOptionInputMap[fieldId] || '').trim();
+    if (!optionText) return;
+    setFormDraft((prev) => ({
+      ...prev,
+      fields: prev.fields.map((f) => {
+        if (f.id === fieldId) {
+          const currentOptions = f.options || [];
+          if (currentOptions.includes(optionText)) return f;
+          return { ...f, options: [...currentOptions, optionText] };
+        }
+        return f;
+      })
+    }));
+    setNewOptionInputMap((prev) => ({ ...prev, [fieldId]: '' }));
+  };
+
+  const handleRemoveDropdownOption = (fieldId, optionToRemove) => {
+    setFormDraft((prev) => ({
+      ...prev,
+      fields: prev.fields.map((f) => {
+        if (f.id === fieldId) {
+          return { ...f, options: (f.options || []).filter((opt) => opt !== optionToRemove) };
+        }
+        return f;
+      })
+    }));
+  };
+
+  const handleSaveForm = (eventId) => {
+    if (formDraft.fields.length === 0) {
+      alert('Please add at least 1 field to the registration form.');
+      return;
+    }
+    const emptyField = formDraft.fields.find((f) => !f.name.trim());
+    if (emptyField) {
+      alert('Please enter a question / field name for all fields.');
+      return;
+    }
+
+    setEvents((prev) =>
+      prev.map((evt) => {
+        if (evt.id === eventId) {
+          const existingSubmissions = evt.registrationForm?.submissions || [];
+          return {
+            ...evt,
+            registrationForm: {
+              isCreated: true,
+              status: formDraft.status || 'accepting',
+              capacity: Number(formDraft.capacity) || 250,
+              fields: formDraft.fields,
+              submissions: existingSubmissions
+            }
+          };
+        }
+        return evt;
+      })
+    );
+    setIsEditingForm(false);
+    setCopyLinkToast('Registration form configuration saved!');
+    setTimeout(() => setCopyLinkToast(null), 3000);
+  };
+
+  const handleToggleFormAccepting = (eventId) => {
+    setEvents((prev) =>
+      prev.map((evt) => {
+        if (evt.id === eventId && evt.registrationForm) {
+          const current = evt.registrationForm.status;
+          return {
+            ...evt,
+            registrationForm: {
+              ...evt.registrationForm,
+              status: current === 'accepting' ? 'closed' : 'accepting'
+            }
+          };
+        }
+        return evt;
+      })
+    );
+  };
+
+  // Copy Form Link
+  const handleCopyFormLink = (event) => {
+    const url = `${window.location.origin}${window.location.pathname}?register=${event.id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+    }
+    setCopyLinkToast('Registration link copied to clipboard!');
+    setTimeout(() => setCopyLinkToast(null), 3500);
+  };
+
+  // Export Responses as Excel (.csv)
+  const handleExportExcel = (event) => {
+    if (!event?.registrationForm) return;
+    const form = event.registrationForm;
+    const fields = form.fields || [];
+    const submissions = form.submissions || [];
+
+    const headers = [
+      'Submission ID',
+      'Submission Timestamp',
+      'Student Name',
+      'Student ID',
+      'College Email',
+      ...fields.map((f) => f.name)
+    ];
+
+    const escapeCsv = (val) => {
+      if (val === null || val === undefined) return '""';
+      const s = String(val).replace(/"/g, '""');
+      return `"${s}"`;
+    };
+
+    const rows = submissions.map((sub, idx) => {
+      const row = [
+        sub.id || `REG-${1000 + idx + 1}`,
+        sub.submittedAt || '2026-09-08 12:00',
+        sub.studentName || 'Student',
+        sub.studentId || 'N/A',
+        sub.email || `${(sub.studentId || 'student').toLowerCase()}@gectcr.ac.in`,
+        ...fields.map((f) => sub.answers?.[f.id] || sub.answers?.[f.name] || 'N/A')
+      ];
+      return row.map(escapeCsv).join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const cleanTitle = (event.title || 'Event').replace(/[^a-zA-Z0-9_-]/g, '_');
+    link.download = `${cleanTitle}_Registration_Responses.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setCopyLinkToast(`Exported ${submissions.length} responses to Excel (.csv)!`);
+    setTimeout(() => setCopyLinkToast(null), 3000);
+  };
+
+  // Open Student Registration Modal
+  const handleOpenStudentModal = (event) => {
+    setStudentModalEventId(event.id);
+    setStudentFormErrors({});
+    setRegistrationConfirmed(null);
+
+    // Initial prefill if student is logged in
+    const initialAnswers = {};
+    if (activeStudentUser && event.registrationForm?.fields) {
+      event.registrationForm.fields.forEach((f) => {
+        const lowerName = f.name.toLowerCase();
+        if (lowerName.includes('name') && !lowerName.includes('team')) {
+          initialAnswers[f.id] = activeStudentUser.name;
+        } else if (lowerName.includes('email')) {
+          initialAnswers[f.id] = `${activeStudentUser.studentId.toLowerCase()}@gectcr.ac.in`;
+        } else if (lowerName.includes('roll') || lowerName.includes('id') || lowerName.includes('student id')) {
+          initialAnswers[f.id] = activeStudentUser.studentId;
+        } else if (lowerName.includes('department') || lowerName.includes('branch')) {
+          initialAnswers[f.id] = f.options?.[0] || 'CSE - S4';
+        }
+      });
+    }
+    setStudentFormAnswers(initialAnswers);
+    setShowStudentFormModal(true);
+  };
+
+  // Student Login in Modal
+  const handleStudentModalLogin = (e) => {
+    if (e) e.preventDefault();
+    const id = (studentLoginForm.studentId || '').trim();
+    if (!id) {
+      setStudentLoginError('Please enter your Student Roll Number / ID.');
+      return;
+    }
+    const loggedInUser = {
+      name: id === 'TCR24CS024' ? 'Devan M.' : 'Student ' + id,
+      studentId: id,
+      department: 'Computer Science Engineering',
+      semester: 'Semester 4'
+    };
+    setActiveStudentUser(loggedInUser);
+    setStudentLoginError('');
+
+    // Pre-populate fields for newly logged-in student
+    const targetEvt = events.find((ev) => ev.id === studentModalEventId);
+    if (targetEvt?.registrationForm?.fields) {
+      const answers = { ...studentFormAnswers };
+      targetEvt.registrationForm.fields.forEach((f) => {
+        const lowerName = f.name.toLowerCase();
+        if (lowerName.includes('name') && !lowerName.includes('team') && !answers[f.id]) {
+          answers[f.id] = loggedInUser.name;
+        } else if (lowerName.includes('email') && !answers[f.id]) {
+          answers[f.id] = `${loggedInUser.studentId.toLowerCase()}@gectcr.ac.in`;
+        } else if ((lowerName.includes('roll') || lowerName.includes('id')) && !answers[f.id]) {
+          answers[f.id] = loggedInUser.studentId;
+        }
+      });
+      setStudentFormAnswers(answers);
+    }
+  };
+
+  // Submit Student Form
+  const handleSubmitStudentForm = (e, targetEvent) => {
+    if (e) e.preventDefault();
+    if (!targetEvent?.registrationForm) return;
+
+    // Validate compulsory fields
+    const errors = {};
+    (targetEvent.registrationForm.fields || []).forEach((f) => {
+      if (f.required) {
+        const val = (studentFormAnswers[f.id] || '').trim();
+        if (!val) {
+          errors[f.id] = `${f.name} is compulsory.`;
+        }
+      }
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setStudentFormErrors(errors);
+      return;
+    }
+
+    const newSubId = 'REG-' + Math.floor(1000 + Math.random() * 9000);
+    const newSubmission = {
+      id: newSubId,
+      studentId: activeStudentUser?.studentId || 'TCR24CS024',
+      studentName: activeStudentUser?.name || 'Devan M.',
+      email: `${(activeStudentUser?.studentId || 'TCR24CS024').toLowerCase()}@gectcr.ac.in`,
+      submittedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      answers: { ...studentFormAnswers }
+    };
+
+    setEvents((prev) =>
+      prev.map((evt) => {
+        if (evt.id === targetEvent.id) {
+          const prevSubs = evt.registrationForm?.submissions || [];
+          return {
+            ...evt,
+            participantsCount: (evt.participantsCount || 0) + 1,
+            registrationForm: {
+              ...evt.registrationForm,
+              submissions: [newSubmission, ...prevSubs]
+            }
+          };
+        }
+        return evt;
+      })
+    );
+
+    setRegistrationConfirmed(newSubmission);
+  };
+
+  // NAVIGATION TABS
   const navItemsLeft = [
     {
       id: 'announcements',
@@ -831,16 +1882,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 11l14-5v12L3 13v-2z" />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
-        </svg>
-      )
-    },
-    {
-      id: 'winners',
-      label: 'Winner Selection',
-      badge: null,
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 21h8m-4-4v4m-5-10a5 5 0 0010 0V3H7v8zm10-5h2a3 3 0 013 3v1a3 3 0 01-3 3h-2M7 6H5a3 3 0 00-3 3v1a3 3 0 003 3h2" />
         </svg>
       )
     },
@@ -878,16 +1919,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       )
     },
     {
-      id: 'attendance',
-      label: 'Attendance',
-      badge: null,
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 7V5a2 2 0 012-2h2m12 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2m-12 0H5a2 2 0 01-2-2v-2m4-5l3 3 6-6" />
-        </svg>
-      )
-    },
-    {
       id: 'history',
       label: 'Event History',
       badge: `${events.filter(e => e.status === 'Conducted' || e.status === 'Completed').length}`,
@@ -900,22 +1931,24 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   ];
 
   const allNavItems = [...navItemsLeft, ...navItemsRight];
+  const mobileNavItemsRight = navItemsRight.filter((i) => i.id !== 'history');
+  const mobileNavItems = [...navItemsLeft, ...mobileNavItemsRight];
 
   const desktopActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
-  const mobileActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
+  const mobileActiveIndex = mobileNavItems.findIndex((i) => i.id === activeTab);
 
-  // Default coordinate offsets for all 7 tabs across the split downbars
-  const MOBILE_TAB_OFFSETS = [6, 48, 90, 198, 238, 278, 318];
+  // Default coordinate offsets for all 4 mobile tabs across the symmetrical split downbars (2 on left, 2 on right)
+  const MOBILE_TAB_OFFSETS = [6, 48, 162, 204];
   const [mobileIndicatorLeft, setMobileIndicatorLeft] = useState(() => {
-    const idx = allNavItems.findIndex((i) => i.id === activeTab);
+    const idx = mobileNavItems.findIndex((i) => i.id === activeTab);
     return idx >= 0 && idx < MOBILE_TAB_OFFSETS.length ? MOBILE_TAB_OFFSETS[idx] : 6;
   });
   const [mobileIndicatorWidth, setMobileIndicatorWidth] = useState(36);
 
   useEffect(() => {
     const updatePosition = () => {
-      const idx = allNavItems.findIndex((i) => i.id === activeTab);
-      if (idx !== -1 && idx < allNavItems.length) {
+      const idx = mobileNavItems.findIndex((i) => i.id === activeTab);
+      if (idx !== -1 && idx < mobileNavItems.length) {
         const btn = mobileNavBtnRefs.current[idx];
         const bar = mobileDownbarRef.current;
         if (btn && bar) {
@@ -989,7 +2022,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       role: 'Host',
       time: `Today, ${timeString}`,
       date: 'Today',
-      tag: selectedTag,
       pinned: isPinned,
       message: trimmed,
       reactions: { like: 1 }
@@ -1113,49 +2145,42 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     setEditingMessageText('');
   };
 
-  // Add Custom Tag
-  const handleAddCustomTag = (e) => {
-    e.preventDefault();
-    const cleanTag = customTagValue.trim();
-    if (!cleanTag) return;
-
-    if (!allTags.some((t) => t.label.toLowerCase() === cleanTag.toLowerCase())) {
-      const newTagObj = {
-        label: cleanTag,
-        type: cleanTag.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-800'
-      };
-      setAllTags((prev) => [...prev, newTagObj]);
-    }
-    setSelectedTag(cleanTag);
-    setCustomTagValue('');
-    setShowCustomTagInput(false);
-  };
-
-  // Apply Quick Template
-  const handleApplyTemplate = (tpl) => {
-    setAnnouncementText(tpl.text);
-    setSelectedTag(tpl.tag);
-    setShowTemplatesMenu(false);
-  };
 
   // Create Event Channel
   const handleCreateNewEvent = (e) => {
     e.preventDefault();
     if (!newEventForm.title.trim()) return;
 
+    // Pick venue from newEventForm or first club reservation
+    const chosenVenue =
+      newEventForm.venue ||
+      (allBookingsForClub.length > 0 ? allBookingsForClub[0].venueName : 'Campus Facility');
+    const chosenDate =
+      newEventForm.date ||
+      (allBookingsForClub.length > 0 ? allBookingsForClub[0].date : '2026-09-08');
+    const chosenTimeSlot =
+      newEventForm.timeSlot ||
+      (allBookingsForClub.length > 0 ? allBookingsForClub[0].timeSlot : '14:00 - 17:00');
+
     const newId = newEventForm.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
+    const aboutContent = (newEventForm.about || newEventForm.initialAnnouncement || '').trim();
     const createdEvent = {
       id: newId,
       title: newEventForm.title.trim(),
       subtitle: newEventForm.subtitle.trim() || 'Club Event Channel',
-      category: newEventForm.category,
+      summary: aboutContent || newEventForm.subtitle.trim() || 'Club Event Channel',
+      about: aboutContent,
+      category: newEventForm.category || 'Hackathon',
       iconType: newEventForm.iconType || 'lightning',
       status: 'Live',
+      venue: chosenVenue,
+      eventDate: chosenDate,
+      timeSlot: chosenTimeSlot,
       participantsCount: Number(newEventForm.participantsCount) || 1,
       unreadCount: 0,
       gradient: 'from-amber-900 via-orange-950 to-neutral-950',
-      announcements: newEventForm.initialAnnouncement.trim()
+      registrationForm: null,
+      announcements: aboutContent
         ? [
             {
               id: Date.now(),
@@ -1163,9 +2188,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               role: 'Host',
               time: 'Today, Just now',
               date: 'Today',
-              tag: 'Important',
               pinned: true,
-              message: newEventForm.initialAnnouncement.trim(),
+              message: aboutContent,
               reactions: { rocket: 5 }
             }
           ]
@@ -1182,7 +2206,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       subtitle: '',
       category: 'Hackathon',
       iconType: 'lightning',
+      venue: allBookingsForClub[0]?.venueName || 'CS Cloud & AI Lab 3',
+      date: allBookingsForClub[0]?.date || '2026-09-08',
+      timeSlot: allBookingsForClub[0]?.timeSlot || '14:00 - 17:00',
       participantsCount: 50,
+      about: '',
       initialAnnouncement: ''
     });
   };
@@ -1241,6 +2269,254 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       document.body.style.overflow = '';
     };
   }, [isChatOpen]);
+
+  // Campus Feed Posts Management View (List, Search, Create Button, Edit, Delete, Preview)
+  const renderPostsManagementView = () => {
+    const filteredPosts = campusPosts.filter((post) => {
+      if (!postSearchQuery.trim()) return true;
+      const q = postSearchQuery.toLowerCase();
+      return (
+        post.title?.toLowerCase().includes(q) ||
+        post.caption?.toLowerCase().includes(q) ||
+        post.description?.toLowerCase().includes(q) ||
+        post.clubName?.toLowerCase().includes(q)
+      );
+    });
+
+    return (
+      <div key="clubadmin-posts-management-view" className="space-y-5 w-full">
+        {/* Floating Top Bar Pill with Search & Create Button */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
+            <FadingTitle title="Campus Feed Posts" count={campusPosts.length} />
+          </div>
+
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            {/* Search Posts */}
+            <div className="relative flex-1 sm:w-60">
+              <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search posts..."
+                value={postSearchQuery}
+                onChange={(e) => setPostSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-7 py-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] border border-white/55 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] dark:shadow-none"
+              />
+              {postSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setPostSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            {/* + Create New Post Button */}
+            <button
+              type="button"
+              onClick={handleOpenCreatePost}
+              className="liquid-tap px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer flex items-center gap-1.5 shrink-0 transition-all"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Create New Post</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Info Banner */}
+        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-amber-400/10 dark:bg-amber-400/5 border border-amber-400/25 text-xs text-amber-700 dark:text-amber-300">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <span className="truncate">
+              Published posts appear live on the student campus feed. Attached registration forms enable instant student signups.
+            </span>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-wider opacity-80 shrink-0 ml-2 hidden sm:inline">
+            Feed Synchronization Active
+          </span>
+        </div>
+
+        {/* Posts List */}
+        <div className="space-y-4">
+          {filteredPosts.length === 0 ? (
+            <div className="p-12 text-center text-slate-400 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] rounded-3xl border border-white/55 dark:border-white/10 shadow-sm space-y-3">
+              <div className="w-14 h-14 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto">
+                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+              </div>
+              <div>
+                <p className="font-bold text-base text-slate-800 dark:text-slate-100">No published posts found</p>
+                <p className="text-xs text-slate-500 mt-0.5">Publish your first promotional poster or campus update.</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenCreatePost}
+                className="liquid-tap px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all inline-flex items-center gap-1.5"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Create New Post</span>
+              </button>
+            </div>
+          ) : (
+            filteredPosts.map((post) => {
+              const attachedEvent = post.attachedEventId ? events.find((e) => e.id === post.attachedEventId) : null;
+
+              return (
+                <div
+                  key={post.id}
+                  className="p-5 sm:p-6 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] space-y-4 transition-all"
+                >
+                  {/* Post Card Header */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={post.clubLogo || clubProfilePic}
+                        alt={post.clubName}
+                        className="w-10 h-10 rounded-2xl object-cover ring-2 ring-amber-400/50 shadow-sm shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-black text-sm text-slate-900 dark:text-white truncate">
+                            {post.clubName || 'IEEE Student Branch'}
+                          </h4>
+                          <span className="text-[10px] font-bold text-amber-500 bg-amber-400/15 border border-amber-400/30 px-2 py-0.5 rounded-full shrink-0">
+                            Verified Club
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 font-medium">{post.publishedAt || post.timeAgo || 'Recently'}</p>
+                      </div>
+                    </div>
+
+                    {/* Attached Form Status Pill */}
+                    {attachedEvent ? (
+                      <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="truncate">Registration Open: {attachedEvent.title}</span>
+                      </div>
+                    ) : (
+                      <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-xs font-bold">
+                        <span>📢 Announcement Only</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Post Card Body (Grid: Image Left, Content Right) */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                    {/* Post Image Banner */}
+                    <div className="md:col-span-4 relative rounded-2xl overflow-hidden aspect-video md:aspect-[4/3] bg-slate-900 shadow-md border border-black/10 dark:border-white/10 group">
+                      {post.image ? (
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 p-4 text-center">
+                          <svg className="w-8 h-8 opacity-50 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          <span className="text-[10px]">No banner attached</span>
+                        </div>
+                      )}
+                      {post.eventDate && (
+                        <div className="absolute bottom-2 left-2 bg-black/80 backdrop-blur-md text-amber-400 text-[10px] px-2.5 py-0.5 rounded-full font-bold border border-amber-400/20">
+                          {post.eventDate}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Post Content */}
+                    <div className="md:col-span-8 space-y-2.5">
+                      <h3 className="font-black text-lg text-slate-900 dark:text-white leading-snug">
+                        {post.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {post.caption || post.description}
+                      </p>
+
+                      {/* Attached Form Card info */}
+                      {attachedEvent && (
+                        <div className="p-3 rounded-2xl bg-amber-400/10 dark:bg-white/5 border border-amber-400/25 flex items-center justify-between text-xs mt-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0">
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                              </svg>
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-black text-slate-900 dark:text-white truncate">
+                                Attached Form: {attachedEvent.title}
+                              </p>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {attachedEvent.registrationForm?.fields?.length || 0} Questions • {attachedEvent.participantsCount} Registered
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleOpenStudentModal(attachedEvent)}
+                            className="text-xs font-bold text-amber-500 hover:text-amber-600 underline shrink-0 cursor-pointer ml-2"
+                          >
+                            Preview Form
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Post Card Action Buttons */}
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-200/70 dark:border-white/10">
+                    <div className="text-xs text-slate-400 font-medium">
+                      Student view: <span className="font-bold text-amber-500">{attachedEvent ? 'Interactive "Register" Button' : 'Standard Announcement'}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {/* Delete Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePost(post.id)}
+                        className="liquid-tap px-3 py-1.5 rounded-xl border border-red-500/25 hover:bg-red-500/10 text-red-500 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
+                        title="Delete Post"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Delete</span>
+                      </button>
+
+                      {/* Edit Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditPost(post)}
+                        className="liquid-tap px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span>Edit Post</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  };
 
   // Reusable Events List View for all sidebar options (Stable cards, identical subtext, fading title)
   const renderEventsListView = (title) => {
@@ -1320,7 +2596,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     setSlideDirection('animate-slide-right');
                     setSelectedEventId(evt.id);
                     if (activeTab === 'announcements') {
-                      setActiveTagFilter('All');
                       setChatSearchQuery('');
                     }
                   }}
@@ -1375,6 +2650,26 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       <div className="font-black text-slate-900 dark:text-white text-base sm:text-lg truncate group-hover:text-amber-500 transition-colors">
                         {evt.title}
                       </div>
+
+                      {/* Event Venue and Scheduled Date/Time Badges */}
+                      {(evt.venue || evt.eventDate) && (
+                        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5 truncate">
+                          {evt.venue && (
+                            <span className="flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+                              <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                              <span className="truncate">{evt.venue}</span>
+                            </span>
+                          )}
+                          {evt.eventDate && (
+                            <span className="text-slate-400 dark:text-slate-500">
+                              • {evt.eventDate} {evt.timeSlot ? `(${evt.timeSlot})` : ''}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -1693,15 +2988,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               Hive
             </span>
           </div>
-
-          {/* CLUB ADMIN BADGE (hidden when collapsed on desktop) */}
-          <span
-            className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30 shrink-0 ${
-              isCollapsed ? 'inline-block md:hidden' : 'inline-block'
-            }`}
-          >
-            Club Admin
-          </span>
         </div>
 
         {/* MOBILE TOP RIGHT: THEME + NOTIFICATIONS (SINGLE PILL) & PROFILE (OTHER PILL) */}
@@ -1741,6 +3027,30 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
               )}
             </button>
+
+            {/* VERTICAL DIVIDER */}
+            <div className="w-[1px] h-3.5 bg-slate-300 dark:bg-white/20" />
+
+            {/* VIEW VENUE (MOBILE SHORTCUT) */}
+            <button
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setVenueModalTriggerRect({
+                  left: rect.left,
+                  top: rect.top,
+                  width: rect.width,
+                  height: rect.height,
+                  borderRadius: '9999px'
+                });
+                setShowVenueModal(true);
+              }}
+              className="p-1 rounded-full text-slate-700 dark:text-slate-200 hover:text-amber-500 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              title="View Venue"
+            >
+              <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </button>
           </div>
 
           {/* PROFILE PILL */}
@@ -1779,6 +3089,30 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
           </svg>
           {!isCollapsed && <span className="text-xs font-black tracking-wide truncate">Create Event</span>}
+        </button>
+
+        {/* DESKTOP VIEW VENUE BUTTON (DIRECTLY BELOW CREATE EVENT) */}
+        <button
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            setVenueModalTriggerRect({
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              height: rect.height,
+              borderRadius: '16px'
+            });
+            setShowVenueModal(true);
+          }}
+          className={`w-full bg-white/40 dark:bg-white/[0.12] hover:bg-amber-400/20 dark:hover:bg-amber-400/15 text-slate-800 dark:text-slate-100 font-bold rounded-2xl p-3 border border-white/60 dark:border-white/20 hover:border-amber-400/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.2)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer backdrop-blur-[8px] backdrop-saturate-150 ${
+            isCollapsed ? 'h-11 px-0' : 'h-11 px-4'
+          } ${showVenueModal ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'}`}
+          title="View Venue"
+        >
+          <svg className="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          {!isCollapsed && <span className="text-xs font-black tracking-wide truncate">View Venue</span>}
         </button>
 
         {/* DESKTOP MENU SIDEBAR (6 ITEMS) (IPHONE LIQUID GLASS) */}
@@ -1916,7 +3250,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 select-none"
         >
           {/* LEFT DOWNBAR GLASS PILL BACKGROUND */}
-          <div className="w-[130px] sm:w-[152px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+          <div className="w-[92px] sm:w-[104px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
 
           {/* CENTER FLOATING CREATE EVENT (+) BUTTON */}
           <button
@@ -1942,8 +3276,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </svg>
           </button>
 
-          {/* RIGHT DOWNBAR GLASS PILL BACKGROUND */}
-          <div className="w-[166px] sm:w-[188px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+          {/* RIGHT DOWNBAR GLASS PILL BACKGROUND (SYMMETRICAL 2-BUTTON PILL) */}
+          <div className="w-[92px] sm:w-[104px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
 
           {/* SINGLE UNIFIED AMBER SLIDING INDICATOR (GLIDES SEAMLESSLY ACROSS BOTH PILLS) */}
           {mobileActiveIndex !== -1 && (
@@ -1959,8 +3293,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
           {/* INTERACTIVE BUTTONS LAYER (Z-20, SITS DIRECTLY ON TOP OF THE SLIDING AMBER INDICATOR) */}
           <div className="absolute inset-0 z-20 flex items-center pointer-events-none">
-            {/* Left 3 Buttons */}
-            <div className="w-[130px] sm:w-[152px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
+            {/* Left 2 Buttons */}
+            <div className="w-[92px] sm:w-[104px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
               {navItemsLeft.map((item, idx) => {
                 const isActive = activeTab === item.id;
                 return (
@@ -1982,11 +3316,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </div>
 
             {/* Center Spacer for Create Event Button */}
-            <div className="w-[60px] sm:w-[68px] shrink-0 pointer-events-none" />
+            <div className="w-16 shrink-0 pointer-events-none" />
 
-            {/* Right 4 Buttons */}
-            <div className="w-[166px] sm:w-[188px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
-              {navItemsRight.map((item, idx) => {
+            {/* Right 2 Buttons (Event History moved into Profile) */}
+            <div className="w-[92px] sm:w-[104px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
+              {mobileNavItemsRight.map((item, idx) => {
                 const isActive = activeTab === item.id;
                 return (
                   <button
@@ -2082,6 +3416,36 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
             {/* Profile Options / Actions List */}
             <div className="space-y-3 w-full">
+              {/* Event History Option (Moved into Profile for mobile, accessible everywhere) */}
+              <button
+                type="button"
+                onClick={() => handleTabSwitch('history', 'mobile')}
+                className="liquid-tap w-full bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
+              >
+                <span className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div className="text-left">
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-slate-900 dark:text-white leading-tight">Event History</p>
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                        {events.filter((e) => e.status === 'Conducted' || e.status === 'Completed').length} Conducted
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Explore completed events, attendee turnout & records</p>
+                  </div>
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-amber-500">View Archive</span>
+                  <svg className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
+
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2">
                 Account Settings
               </h3>
@@ -2149,15 +3513,17 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               )}
             </div>
           </div>
-        ) : !selectedEventId || !activeEvent ? (
-          /* INITIAL VIEW: SMOOTH FLUID ANIMATION FOR EVERY OPTION SWITCH */
+        ) : !selectedEventId || !activeEvent || activeTab === 'post' ? (
+          /* INITIAL VIEW OR POSTS TAB: SMOOTH FLUID ANIMATION FOR EVERY OPTION SWITCH */
           <div
             key={`tab-content-${activeTab}`}
             className={`flex-1 flex flex-col w-full max-w-5xl mx-auto space-y-4 ${
               activeTab === 'history' ? 'animate-history-enter' : pageAnimation
             }`}
           >
-            {renderEventsListView(TAB_TITLES[activeTab] || 'Announcement')}
+            {activeTab === 'post'
+              ? renderPostsManagementView()
+              : renderEventsListView(TAB_TITLES[activeTab] || 'Announcement')}
           </div>
         ) : (
           /* OPENED EVENT VIEW: TAILORED FOR THE SELECTED OPTION WITH BACK NAVIGATION */
@@ -2195,8 +3561,13 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                           Broadcast
                         </span>
                       </div>
-                      <p className="text-[11px] text-amber-500 font-bold truncate leading-tight">
-                        IEEE Student Branch • {activeEvent.participantsCount} Registered Students
+                      <p className="text-[11px] text-amber-500 font-bold truncate leading-tight flex items-center gap-1.5 flex-wrap">
+                        <span>IEEE Student Branch • {activeEvent.participantsCount} Registered Students</span>
+                        {activeEvent.venue && (
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
+                            • 📍 {activeEvent.venue}
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -2246,11 +3617,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     </div>
                   ) : (
                     displayedAnnouncements.map((msg) => {
-                      const tagConfig = allTags.find((t) => t.label.toLowerCase() === msg.tag?.toLowerCase()) || {
-                        label: msg.tag || 'General',
-                        type: (msg.tag || 'general').toLowerCase(),
-                        color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-800'
-                      };
                       const isEditing = editingMessageId === msg.id;
 
                       return (
@@ -2258,7 +3624,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                           key={msg.id}
                           className="group relative p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#202328] border border-slate-200/80 dark:border-white/10 shadow-sm hover:border-amber-400/40 transition-all"
                         >
-                          {/* Top line: Profile, Admin Name, Badge, Time, Tag, Pinned, Actions */}
+                          {/* Top line: Profile, Admin Name, Badge, Time, Pinned, Actions */}
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2 flex-wrap min-w-0">
                               <img
@@ -2275,13 +3641,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                               <span className="text-[11px] text-slate-400 font-medium">
                                 • {msg.time}
                               </span>
-
-                              {msg.tag && (
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 ${tagConfig.color}`}>
-                                  {renderTagIcon(msg.tag)}
-                                  <span>{msg.tag}</span>
-                                </span>
-                              )}
 
                               {msg.pinned && (
                                 <span className="text-[10px] font-bold text-amber-500 dark:text-amber-400 flex items-center gap-1">
@@ -2416,43 +3775,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
                 {/* FLOATING BOTTOM TYPE BAR (CENTERED WITH CHAT COLUMN, SHIFTED SOME MORE CENTER-LEFT) */}
                 <div className="absolute bottom-2 sm:bottom-4 left-0 right-0 z-30 pointer-events-none flex justify-center px-3 sm:px-4 -translate-x-2 sm:-translate-x-8 md:-translate-x-14">
-                  {/* Quick Broadcast Templates Dropdown Menu */}
-                  {showTemplatesMenu && (
-                    <div className="absolute bottom-full mb-2 p-3 rounded-2xl bg-white dark:bg-[#1a1d21] border border-slate-200 dark:border-slate-700 shadow-2xl z-30 pointer-events-auto max-w-md w-full animate-ios-menu">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                          <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                          </svg>
-                          Quick Broadcast Templates
-                        </span>
-                        <button
-                          onClick={() => setShowTemplatesMenu(false)}
-                          className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs cursor-pointer"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
-                        {broadcastTemplates.map((tpl, i) => (
-                          <button
-                            key={i}
-                            onClick={() => handleApplyTemplate(tpl)}
-                            className="w-full text-left p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-amber-400/20 dark:hover:bg-amber-400/10 transition-colors flex items-center justify-between gap-2 cursor-pointer"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{tpl.label}</div>
-                              <div className="text-[11px] text-slate-500 truncate">{tpl.text}</div>
-                            </div>
-                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">
-                              {tpl.tag}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Single Sleek Rounded Type Bar (Expands Up and Down) */}
                   <form
                     onSubmit={handleSendAnnouncement}
@@ -2472,18 +3794,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
                     {/* Action Buttons Layer - Anchored neatly on the bottom baseline */}
                     <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 self-end mb-0.5 sm:mb-1">
-                      {/* Quick Templates Toggle Icon */}
-                      <button
-                        type="button"
-                        onClick={() => setShowTemplatesMenu(!showTemplatesMenu)}
-                        className="liquid-tap p-1.5 sm:p-2 rounded-full text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
-                        title="Quick Templates"
-                      >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                      </button>
-
                       {/* Pin Announcement Toggle Icon */}
                       <button
                         type="button"
@@ -2520,223 +3830,499 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               </div>
             )}
 
-            {/* TAB 2: WINNER SELECTION DASHBOARD */}
-            {activeTab === 'winners' && (
-              <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
-                {renderEventDetailHeader('Winner Selection')}
-                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                    <div>
-                      <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                        {activeEvent.title} — Winner Awards
-                      </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Finalize judges scoring and declare verified event winners for {activeEvent.participantsCount} participants
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => alert(`Winners published for ${activeEvent.title}!`)}
-                      className="liquid-tap px-4 py-2.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
-                    >
-                      Publish Winners to Feed
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    {[
-                      { place: '1st Place Winner', prize: '₹25,000 + Trophy', team: 'Team NeuralByte', project: 'Decentralized Autonomous Mesh', medalColor: 'text-amber-400' },
-                      { place: '2nd Place Winner', prize: '₹15,000 + Certificate', team: 'Team QuantumPulse', project: 'Edge AI Vision Assistant', medalColor: 'text-slate-400' },
-                      { place: '3rd Place Winner', prize: '₹10,000 + Certificate', team: 'Team CyberGuard', project: 'Zero-Knowledge Campus Identity', medalColor: 'text-amber-700' }
-                    ].map((w, idx) => (
-                      <div key={idx} className="p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center space-y-2">
-                        <div className="flex justify-center mb-1">
-                          <svg className={`w-10 h-10 ${w.medalColor}`} fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 16.1l-4.8 2.5.9-5.3-3.8-3.7 5.3-.8L12 2z" />
-                          </svg>
-                        </div>
-                        <span className="text-[10px] font-black uppercase text-amber-500">{w.place}</span>
-                        <h3 className="font-extrabold text-base text-slate-900 dark:text-white">{w.team}</h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{w.project}</p>
-                        <div className="pt-2 text-xs font-black text-emerald-600 dark:text-emerald-400">{w.prize}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Judges Scoreboard */}
-                  <div className="border-t border-slate-200 dark:border-white/10 pt-4">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-                      Judges Evaluation Tally ({activeEvent.title})
-                    </h4>
-                    <div className="space-y-2">
-                      {[
-                        { team: 'Team NeuralByte', leader: 'Arjun Das', score: '98.5 / 100', verdict: 'Gold Nominee' },
-                        { team: 'Team QuantumPulse', leader: 'Sneha Roy', score: '94.0 / 100', verdict: 'Silver Nominee' },
-                        { team: 'Team CyberGuard', leader: 'Karthik V', score: '91.2 / 100', verdict: 'Bronze Nominee' },
-                        { team: 'Team CloudMatrix', leader: 'Rohan Sharma', score: '87.5 / 100', verdict: 'Honorable Mention' }
-                      ].map((item, i) => (
-                        <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-white/30 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-slate-900 dark:text-white">{item.team}</span>
-                            <span className="text-slate-400">({item.leader})</span>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono font-black text-amber-500">{item.score}</span>
-                            <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 font-black text-[10px]">
-                              {item.verdict}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* TAB 3: REGISTER FORM */}
             {activeTab === 'register-form' && (
               <div className={`max-w-4xl w-full mx-auto space-y-6 ${slideDirection}`}>
                 {renderEventDetailHeader('Registration Forms')}
-                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                        {activeEvent.title} — Registration Form
+
+                {/* CASE 1: FORM NOT CREATED YET (EMPTY STATE) */}
+                {!activeEvent.registrationForm?.isCreated && !isEditingForm && (
+                  <div className="glass-card rounded-3xl p-8 sm:p-12 shadow-xl border border-white/60 dark:border-white/10 text-center space-y-6">
+                    <div className="w-20 h-20 rounded-3xl bg-amber-400/20 text-amber-500 border border-amber-400/40 flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(245,158,11,0.25)]">
+                      <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                      </svg>
+                    </div>
+
+                    <div className="max-w-md mx-auto space-y-2">
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                        No Registration Form Created Yet
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Customize registration questions, cap entries, and manage student responses
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        There is currently no registration form configured for <strong className="text-amber-500 font-bold">{activeEvent.title}</strong>. Create custom fields, dropdown choices, and compulsory questions to start accepting student applicants.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black border border-emerald-500/30">
-                        ● Accepting Submissions
-                      </span>
-                    </div>
-                  </div>
 
-                  {/* Form Metrics */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-                      <span className="text-lg sm:text-xl font-black text-amber-500">{activeEvent.participantsCount}</span>
-                      <p className="text-[10px] font-bold text-slate-500">Total Applicants</p>
-                    </div>
-                    <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-                      <span className="text-lg sm:text-xl font-black text-emerald-500">250 Max</span>
-                      <p className="text-[10px] font-bold text-slate-500">Capacity Cap</p>
-                    </div>
-                    <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
-                      <span className="text-lg sm:text-xl font-black text-blue-500">6 Fields</span>
-                      <p className="text-[10px] font-bold text-slate-500">Active Questions</p>
-                    </div>
-                  </div>
-
-                  {/* Form Fields Config */}
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Registration Questions
-                      </h4>
+                    <div className="pt-2">
                       <button
-                        onClick={() => alert(`Custom question editor opened for ${activeEvent.title}`)}
-                        className="text-xs font-bold text-amber-500 hover:text-amber-600 cursor-pointer"
+                        type="button"
+                        onClick={() => handleOpenFormBuilder(activeEvent)}
+                        className="liquid-tap px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-400/30 flex items-center gap-2 mx-auto cursor-pointer transition-all hover:scale-105"
                       >
-                        + Add Custom Question
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Create Registration Form</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* CASE 2: INTERACTIVE FORM BUILDER / EDITOR MODE */}
+                {isEditingForm && (
+                  <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xl border border-amber-400/40 dark:border-amber-400/30 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase">
+                            Form Builder
+                          </span>
+                          <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                            {activeEvent.title} — Build Form
+                          </h2>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                          Configure questions, field types, dropdown choices, and compulsory status
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        {/* Capacity Cap Input */}
+                        <div className="flex items-center gap-2 bg-white/50 dark:bg-white/5 px-3 py-1.5 rounded-2xl border border-slate-200 dark:border-white/10">
+                          <label className="text-[11px] font-bold text-slate-500">Max Capacity:</label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="1000"
+                            value={formDraft.capacity}
+                            onChange={(e) => setFormDraft({ ...formDraft, capacity: e.target.value })}
+                            className="w-16 text-xs font-black text-slate-900 dark:text-white bg-transparent outline-none text-right"
+                          />
+                        </div>
+
+                        {/* Status Toggle */}
+                        <button
+                          type="button"
+                          onClick={() => setFormDraft({ ...formDraft, status: formDraft.status === 'accepting' ? 'closed' : 'accepting' })}
+                          className={`px-3 py-1.5 rounded-2xl text-xs font-bold border transition-colors cursor-pointer ${
+                            formDraft.status === 'accepting'
+                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                              : 'bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/30'
+                          }`}
+                        >
+                          {formDraft.status === 'accepting' ? '● Accepting' : '○ Closed'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Questions List */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          Form Fields & Questions ({formDraft.fields.length})
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={handleAddField}
+                          className="px-3 py-1.5 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-400 hover:bg-amber-400 hover:text-slate-950 font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+                          </svg>
+                          <span>Add Field</span>
+                        </button>
+                      </div>
+
+                      {formDraft.fields.map((field, idx) => (
+                        <div
+                          key={field.id}
+                          className={`p-4 sm:p-5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3.5 transition-all shadow-sm relative ${
+                            openDropdownFieldId === field.id ? 'z-40' : 'z-10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                              <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-500 font-black text-xs flex items-center justify-center shrink-0">
+                                {idx + 1}
+                              </span>
+                              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Question #{idx + 1}</span>
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                              {/* Reorder Buttons */}
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => handleMoveField(idx, -1)}
+                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 cursor-pointer"
+                                title="Move Up"
+                              >
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" />
+                                </svg>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === formDraft.fields.length - 1}
+                                onClick={() => handleMoveField(idx, 1)}
+                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white disabled:opacity-30 cursor-pointer"
+                                title="Move Down"
+                              >
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                                </svg>
+                              </button>
+
+                              {/* Remove Field */}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveField(field.id)}
+                                className="p-1 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors ml-1 cursor-pointer"
+                                title="Delete Question"
+                              >
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                            {/* Field Name Input */}
+                            <div className="md:col-span-6 space-y-1">
+                              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                                Question Label / Field Name *
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                value={field.name}
+                                onChange={(e) => handleUpdateField(field.id, { name: e.target.value })}
+                                placeholder="e.g. Full Student Name, Roll No, T-Shirt Size..."
+                                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+                              />
+                            </div>
+
+                            {/* Field Type Select */}
+                            <div className="md:col-span-3 space-y-1">
+                              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                                Field Type
+                              </label>
+                              <LiquidSelect
+                                value={field.type}
+                                onChange={(val) => handleUpdateField(field.id, { type: val })}
+                                options={FIELD_TYPE_OPTIONS}
+                                placeholder="Select Field Type"
+                                onOpenChange={(isOpen) => setOpenDropdownFieldId(isOpen ? field.id : null)}
+                              />
+                            </div>
+
+                            {/* Required / Optional Toggle */}
+                            <div className="md:col-span-3 space-y-1">
+                              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                                Requirement
+                              </label>
+                              <div className="flex rounded-xl bg-slate-200/80 dark:bg-black/20 p-1 gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateField(field.id, { required: true })}
+                                  className={`flex-1 py-1 text-[11px] font-black rounded-lg transition-colors cursor-pointer ${
+                                    field.required
+                                      ? 'bg-amber-400 text-slate-950 shadow-sm'
+                                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  Compulsory
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateField(field.id, { required: false })}
+                                  className={`flex-1 py-1 text-[11px] font-black rounded-lg transition-colors cursor-pointer ${
+                                    !field.required
+                                      ? 'bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white shadow-sm'
+                                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  Optional
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Dropdown Options Manager (Only when type is Dropdown) */}
+                          {field.type === 'Dropdown' && (
+                            <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 space-y-2.5">
+                              <label className="block text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                Dropdown Options (Students select from these choices)
+                              </label>
+
+                              {/* Existing Options Chips */}
+                              <div className="flex flex-wrap gap-1.5 items-center">
+                                {(field.options || []).map((opt) => (
+                                  <span
+                                    key={opt}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-700 dark:text-amber-300 text-xs font-bold border border-amber-400/30"
+                                  >
+                                    <span>{opt}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveDropdownOption(field.id, opt)}
+                                      className="text-amber-600 hover:text-red-500 transition-colors cursor-pointer font-black"
+                                    >
+                                      ✕
+                                    </button>
+                                  </span>
+                                ))}
+
+                                {(field.options || []).length === 0 && (
+                                  <span className="text-xs text-slate-400 italic">No options added yet.</span>
+                                )}
+                              </div>
+
+                              {/* Add Option Input */}
+                              <div className="flex gap-2 max-w-md">
+                                <input
+                                  type="text"
+                                  placeholder="Type option name (e.g. CSE - S4, Team Lead)..."
+                                  value={newOptionInputMap[field.id] || ''}
+                                  onChange={(e) => setNewOptionInputMap({ ...newOptionInputMap, [field.id]: e.target.value })}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      handleAddDropdownOption(field.id);
+                                    }
+                                  }}
+                                  className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleAddDropdownOption(field.id)}
+                                  className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black transition-colors cursor-pointer shadow-sm"
+                                >
+                                  + Add Option
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {/* Add Question Button */}
+                      <button
+                        type="button"
+                        onClick={handleAddField}
+                        className="w-full py-3 rounded-2xl border-2 border-dashed border-amber-400/40 hover:border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-400/10 transition-colors font-black text-xs flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Add Question / Field</span>
                       </button>
                     </div>
 
-                    {[
-                      { name: 'Full Student Name', type: 'Short Text', required: true },
-                      { name: 'College Email ID (@gectcr.ac.in)', type: 'Email', required: true },
-                      { name: 'University Roll Number', type: 'Text / ID', required: true },
-                      { name: 'Department & Semester', type: 'Dropdown', required: true },
-                      { name: 'GitHub Profile or Portfolio Link', type: 'URL', required: false },
-                      { name: 'Team Name & Member IDs', type: 'Multi-line', required: true }
-                    ].map((field, idx) => (
-                      <div key={idx} className="p-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-500 flex items-center justify-center text-xs font-black">
-                            {idx + 1}
-                          </div>
-                          <div>
-                            <span className="text-xs font-bold text-slate-900 dark:text-white">{field.name}</span>
-                            <span className="text-[10px] text-slate-400 ml-2">({field.type})</span>
-                          </div>
-                        </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${field.required ? 'bg-amber-400/20 text-amber-600 dark:text-amber-400' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}`}>
-                          {field.required ? 'Required' : 'Optional'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                    {/* Builder Footer Buttons */}
+                    <div className="flex items-center justify-between border-t border-slate-200 dark:border-white/10 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingForm(false)}
+                        className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-300 transition-colors text-xs font-bold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
 
-                  {/* Submissions Action Bar */}
-                  <div className="flex items-center justify-between pt-2">
-                    <button
-                      onClick={() => alert(`Exporting CSV submissions for ${activeEvent.title}...`)}
-                      className="liquid-tap px-4 py-2 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-black/10 transition-colors cursor-pointer"
-                    >
-                      Export CSV ({activeEvent.participantsCount} Submissions)
-                    </button>
-                    <button
-                      onClick={() => alert(`Saved form configuration for ${activeEvent.title}!`)}
-                      className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow-md cursor-pointer"
-                    >
-                      Save Form Changes
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveForm(activeEvent.id)}
+                        className="liquid-tap px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer flex items-center gap-2"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Save Form Changes</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {/* CASE 3: SAVED FORM VIEW (MATCHING USER'S SCREENSHOT) */}
+                {activeEvent.registrationForm?.isCreated && !isEditingForm && (
+                  <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                          {activeEvent.title} — Registration Form
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          Customize registration questions, cap entries, and manage student responses
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFormAccepting(activeEvent.id)}
+                          className={`px-3 py-1 rounded-full text-xs font-black border transition-colors cursor-pointer ${
+                            activeEvent.registrationForm.status === 'accepting'
+                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                              : 'bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/30'
+                          }`}
+                          title="Click to toggle submission status"
+                        >
+                          {activeEvent.registrationForm.status === 'accepting' ? '● Accepting Submissions' : '○ Submissions Closed'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Form Metrics */}
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+                        <span className="text-lg sm:text-xl font-black text-amber-500">
+                          {activeEvent.registrationForm.submissions?.length || activeEvent.participantsCount}
+                        </span>
+                        <p className="text-[10px] font-bold text-slate-500">Total Applicants</p>
+                      </div>
+                      <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+                        <span className="text-lg sm:text-xl font-black text-emerald-500">
+                          {activeEvent.registrationForm.capacity || 250} Max
+                        </span>
+                        <p className="text-[10px] font-bold text-slate-500">Capacity Cap</p>
+                      </div>
+                      <div className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-center">
+                        <span className="text-lg sm:text-xl font-black text-blue-500">
+                          {activeEvent.registrationForm.fields?.length || 0} Fields
+                        </span>
+                        <p className="text-[10px] font-bold text-slate-500">Active Questions</p>
+                      </div>
+                    </div>
+
+                    {/* Form Fields Config Display */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          Registration Questions
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenFormBuilder(activeEvent)}
+                          className="text-xs font-bold text-amber-500 hover:text-amber-600 transition-colors flex items-center gap-1 cursor-pointer"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          <span>+ Add Custom Question</span>
+                        </button>
+                      </div>
+
+                      {(activeEvent.registrationForm.fields || []).map((field, idx) => (
+                        <div
+                          key={field.id || idx}
+                          className="p-3.5 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-500 flex items-center justify-center text-xs font-black shrink-0">
+                                {idx + 1}
+                              </div>
+                              <div className="truncate">
+                                <span className="text-xs font-bold text-slate-900 dark:text-white">{field.name}</span>
+                                <span className="text-[10px] text-slate-400 ml-2">({field.type})</span>
+                              </div>
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                                field.required
+                                  ? 'bg-amber-400/20 text-amber-600 dark:text-amber-400'
+                                  : 'bg-slate-200 dark:bg-white/10 text-slate-500'
+                              }`}
+                            >
+                              {field.required ? 'Required' : 'Optional'}
+                            </span>
+                          </div>
+
+                          {/* Dropdown Options Preview */}
+                          {field.type === 'Dropdown' && field.options && field.options.length > 0 && (
+                            <div className="pl-9 flex flex-wrap gap-1 items-center">
+                              <span className="text-[10px] text-slate-400 font-semibold">Options:</span>
+                              {field.options.map((opt) => (
+                                <span
+                                  key={opt}
+                                  className="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-400/10 text-amber-700 dark:text-amber-300 font-medium"
+                                >
+                                  {opt}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Submissions Action Bar */}
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-200/80 dark:border-white/10">
+                      {/* Left: Export as Excel Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleExportExcel(activeEvent)}
+                        className="liquid-tap w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all"
+                        title="Download responses spreadsheet"
+                      >
+                        <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Export CSV ({activeEvent.registrationForm.submissions?.length || activeEvent.participantsCount} Submissions)</span>
+                      </button>
+
+                      {/* Right: Actions */}
+                      <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        {/* Copy Link Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleCopyFormLink(activeEvent)}
+                          className="liquid-tap px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-400/20 hover:text-amber-600 transition-colors flex items-center gap-1.5 cursor-pointer"
+                          title="Copy registration link for students"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                          <span>Copy Link</span>
+                        </button>
+
+                        {/* Fill as Student / Preview Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenStudentModal(activeEvent)}
+                          className="liquid-tap px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-black/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+                          title="Test filling the form as a student"
+                        >
+                          <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          <span>Fill as Student</span>
+                        </button>
+
+                        {/* Edit Form Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenFormBuilder(activeEvent)}
+                          className="liquid-tap px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow-md cursor-pointer flex items-center gap-1.5 transition-all"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          <span>Edit Form</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* TAB 4: POST CREATOR */}
+            {/* TAB 4: POST CREATOR / MANAGEMENT */}
             {activeTab === 'post' && (
-              <div className={`max-w-3xl w-full mx-auto space-y-6 ${slideDirection}`}>
-                {renderEventDetailHeader('Campus Feed Composer')}
-                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-4">
-                  <div>
-                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                      Publish Feed Post: {activeEvent.title}
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Share posters, milestones, and announcements on the public student campus feed.
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Post Title</label>
-                    <input
-                      type="text"
-                      defaultValue={`${activeEvent.title} — Registrations Now Open!`}
-                      className="w-full p-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-300">Description</label>
-                    <textarea
-                      rows={4}
-                      defaultValue={`Calling all students! IEEE Student Branch invites you to participate in ${activeEvent.title}. Prizes worth ₹50,000, hands-on mentorship, and networking opportunities. Register before spots fill up!`}
-                      className="w-full p-3 rounded-2xl bg-white/60 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 resize-none"
-                    />
-                  </div>
-
-                  <div className="border-2 border-dashed border-amber-400/40 rounded-2xl p-6 text-center text-slate-500 dark:text-slate-400 hover:border-amber-400 transition-colors cursor-pointer bg-white/20 dark:bg-white/5">
-                    <div className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-2">
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Drag & drop promotional banner or poster</p>
-                    <p className="text-[10px] text-slate-400 mt-1">PNG, JPG, or WEBP up to 10MB</p>
-                  </div>
-
-                  <button
-                    onClick={() => alert(`Published post for ${activeEvent.title} to student campus feed!`)}
-                    className="liquid-tap w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm shadow-md cursor-pointer transition-colors"
-                  >
-                    Publish to Student Campus Feed
-                  </button>
-                </div>
+              <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                {renderPostsManagementView()}
               </div>
             )}
 
@@ -2809,65 +4395,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               </div>
             )}
 
-            {/* TAB 6: ATTENDANCE SCANNER */}
-            {activeTab === 'attendance' && (
-              <div className={`max-w-4xl w-full mx-auto space-y-6 ${slideDirection}`}>
-                {renderEventDetailHeader('Attendance Check-In')}
-                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
-                  <div>
-                    <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                      {activeEvent.title} — Check-In Desk
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Scan participant QR passes or verify registration IDs at entry gates
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                    <div className="w-36 h-36 rounded-2xl bg-slate-900 flex items-center justify-center text-white font-mono shadow-inner border border-amber-400/40 relative overflow-hidden shrink-0">
-                      <div className="w-28 h-28 border-2 border-amber-400 border-dashed rounded-xl flex flex-col items-center justify-center text-xs font-bold text-amber-400 text-center p-2">
-                        <svg className="w-8 h-8 mb-1 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                        </svg>
-                        <span>QR Live</span>
-                      </div>
-                      <div className="absolute left-0 right-0 top-1/2 h-0.5 bg-amber-400 shadow-[0_0_8px_#f59e0b] animate-bounce" />
-                    </div>
-
-                    <div className="space-y-3 flex-1 w-full">
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">Manual Check-In</h3>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          placeholder="Enter Student Registration ID (e.g. TCR24CS024)"
-                          className="flex-1 p-2.5 rounded-xl bg-white dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-                        />
-                        <button
-                          onClick={() => alert(`Verified student for ${activeEvent.title}!`)}
-                          className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs cursor-pointer shadow-md"
-                        >
-                          Verify & Check In
-                        </button>
-                      </div>
-
-                      {/* Check-in Progress */}
-                      <div className="space-y-1 pt-1">
-                        <div className="flex justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-                          <span>Check-in Progress</span>
-                          <span className="text-amber-500">142 of {activeEvent.participantsCount} Students</span>
-                        </div>
-                        <div className="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 rounded-full transition-all duration-500"
-                            style={{ width: `${Math.min(100, Math.round((142 / Math.max(activeEvent.participantsCount, 1)) * 100))}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* TAB 7: EVENT HISTORY (CONDUCTED EVENT DETAILS ARCHIVE) */}
             {activeTab === 'history' && (
@@ -3023,7 +4550,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                         {activeEvent.announcements.map((msg) => (
                           <div key={msg.id} className="p-3 rounded-2xl bg-white/30 dark:bg-black/20 border border-slate-200/40 dark:border-white/5 space-y-1">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-bold text-amber-500">{msg.sender} • {msg.tag || 'Announcement'}</span>
+                              <span className="font-bold text-amber-500">{msg.sender}</span>
                               <span className="text-slate-400">{msg.time}</span>
                             </div>
                             <p className="text-xs text-slate-800 dark:text-slate-200">{msg.message}</p>
@@ -3077,7 +4604,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
         triggerRect={createModalTriggerRect}
-        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20"
+        maxWidth="max-w-xl"
+        className="glass-card rounded-3xl p-5 sm:p-6 border border-white/60 dark:border-white/20 max-h-[92vh] overflow-y-auto custom-scrollbar"
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -3107,36 +4635,161 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Channel Icon</label>
+            <LiquidSelect
+              value={newEventForm.iconType}
+              onChange={(val) => {
+                const iconCategoryMap = {
+                  lightning: 'Hackathon',
+                  robot: 'Workshop',
+                  globe: 'Conference',
+                  terminal: 'Bootcamp',
+                  palette: 'Design'
+                };
+                setNewEventForm({
+                  ...newEventForm,
+                  iconType: val,
+                  category: iconCategoryMap[val] || 'Hackathon'
+                });
+              }}
+              options={[
+                { value: 'lightning', label: 'Lightning (Hackathon)', icon: renderEventIcon('lightning', 'w-4 h-4 text-amber-500') },
+                { value: 'robot', label: 'Robot (Robotics / HW)', icon: renderEventIcon('robot', 'w-4 h-4 text-cyan-500') },
+                { value: 'globe', label: 'Globe (Web3 / AI)', icon: renderEventIcon('globe', 'w-4 h-4 text-purple-500') },
+                { value: 'terminal', label: 'Terminal (Bootcamp / OS)', icon: renderEventIcon('terminal', 'w-4 h-4 text-emerald-500') },
+                { value: 'palette', label: 'Palette (Design / UI)', icon: renderEventIcon('palette', 'w-4 h-4 text-rose-500') }
+              ]}
+            />
+          </div>
+
+          {/* Event Date & Time Slot Row */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
-              <select
-                value={newEventForm.category}
-                onChange={(e) => setNewEventForm({ ...newEventForm, category: e.target.value })}
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
-              >
-                <option value="Hackathon">Hackathon</option>
-                <option value="Workshop">Workshop</option>
-                <option value="Conference">Conference</option>
-                <option value="Bootcamp">Bootcamp</option>
-                <option value="Design">Design</option>
-              </select>
+            <div className="relative z-30">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Event Date *</label>
+              <LiquidDatePicker
+                value={newEventForm.date}
+                onChange={(newDate) => setNewEventForm({ ...newEventForm, date: newDate })}
+              />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Channel Icon</label>
-              <select
-                value={newEventForm.iconType}
-                onChange={(e) => setNewEventForm({ ...newEventForm, iconType: e.target.value })}
-                className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white"
-              >
-                <option value="lightning">Lightning (Hackathon)</option>
-                <option value="robot">Robot (Robotics / Hardware)</option>
-                <option value="globe">Globe (Web3 / AI)</option>
-                <option value="terminal">Terminal (Bootcamp / OS)</option>
-                <option value="palette">Palette (Design / UI)</option>
-              </select>
+            <div className="relative z-30">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Time Slot *</label>
+              <LiquidSelect
+                value={newEventForm.timeSlot}
+                onChange={(newSlot) => setNewEventForm({ ...newEventForm, timeSlot: newSlot })}
+                options={[
+                  { value: '09:00 - 12:00', label: '09:00 - 12:00 (Morning Slot)' },
+                  { value: '10:00 - 13:00', label: '10:00 - 13:00 (Mid-Day Slot)' },
+                  { value: '14:00 - 17:00', label: '14:00 - 17:00 (Afternoon Slot)' },
+                  { value: '17:00 - 20:00', label: '17:00 - 20:00 (Evening Slot)' },
+                  { value: '09:00 - 18:00', label: '09:00 - 18:00 (Full Day Event)' }
+                ]}
+              />
             </div>
+          </div>
+
+          {/* Reserved Venue Selection */}
+          <div className="relative z-20 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Assigned Venue <span className="text-amber-500">* (Reserved Only)</span>
+              </label>
+              <button
+                type="button"
+                onClick={handleRedirectToReserveVenue}
+                className="text-[11px] font-bold text-amber-500 hover:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <span>+ Reserve in View Venue</span>
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </div>
+
+            {allBookingsForClub.length === 0 ? (
+              <div className="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-amber-800 dark:text-amber-300">
+                  <p className="font-bold flex items-center gap-1.5">
+                    <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <span>No Reserved Venues Available</span>
+                  </p>
+                  <p className="text-[11px] opacity-85 mt-0.5">
+                    Venues must be reserved in View Venue before they can be assigned to an event channel.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRedirectToReserveVenue}
+                  className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shrink-0 transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>Reserve Venue Now</span>
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <div>
+                <LiquidSelect
+                  value={
+                    allBookingsForClub.some(
+                      (b) => b.venueName === newEventForm.venue && b.date === newEventForm.date && b.timeSlot === newEventForm.timeSlot
+                    )
+                      ? `${newEventForm.venue}|||${newEventForm.date}|||${newEventForm.timeSlot}`
+                      : allBookingsForClub.some((b) => b.venueName === newEventForm.venue)
+                      ? `${newEventForm.venue}|||${allBookingsForClub.find((b) => b.venueName === newEventForm.venue).date}|||${allBookingsForClub.find((b) => b.venueName === newEventForm.venue).timeSlot}`
+                      : `${allBookingsForClub[0].venueName}|||${allBookingsForClub[0].date}|||${allBookingsForClub[0].timeSlot}`
+                  }
+                  onChange={(compositeVal) => {
+                    const [vName, vDate, vSlot] = compositeVal.split('|||');
+                    setNewEventForm((prev) => ({
+                      ...prev,
+                      venue: vName,
+                      date: vDate || prev.date,
+                      timeSlot: vSlot || prev.timeSlot
+                    }));
+                  }}
+                  options={allBookingsForClub.map((b) => ({
+                    value: `${b.venueName}|||${b.date}|||${b.timeSlot}`,
+                    label: b.venueName,
+                    subLabel: `${b.date} • ${b.timeSlot} (${b.building})`,
+                    icon: (
+                      <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                    )
+                  }))}
+                  placeholder="Select a reserved venue..."
+                />
+
+                <div className="mt-1.5 flex items-center justify-between text-[11px] px-1">
+                  {allBookingsForClub.some(
+                    (b) => b.venueName === newEventForm.venue && b.date === newEventForm.date && b.timeSlot === newEventForm.timeSlot
+                  ) ? (
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Reserved slot confirmed for {newEventForm.venue}</span>
+                    </span>
+                  ) : (
+                    <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                      <span>Selected date/slot differs from reservation</span>
+                    </span>
+                  )}
+                  <span className="text-slate-400 font-medium">
+                    {allBookingsForClub.length} active {allBookingsForClub.length === 1 ? 'reservation' : 'reservations'}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           <div>
@@ -3151,12 +4804,12 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">First Announcement (Optional)</label>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">About</label>
             <textarea
-              rows={2}
-              placeholder="Welcome message broadcasted immediately to registered participants..."
-              value={newEventForm.initialAnnouncement}
-              onChange={(e) => setNewEventForm({ ...newEventForm, initialAnnouncement: e.target.value })}
+              rows={3}
+              placeholder="Event overview, agenda, objectives, or participation rules..."
+              value={newEventForm.about !== undefined && newEventForm.about !== '' ? newEventForm.about : newEventForm.initialAnnouncement}
+              onChange={(e) => setNewEventForm({ ...newEventForm, about: e.target.value, initialAnnouncement: e.target.value })}
               className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white resize-none"
             />
           </div>
@@ -3171,12 +4824,517 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
+              disabled={allBookingsForClub.length === 0}
+              className={`px-5 py-2 rounded-xl text-xs font-black shadow-md cursor-pointer transition-all ${
+                allBookingsForClub.length === 0
+                  ? 'bg-slate-300 dark:bg-white/10 text-slate-500 cursor-not-allowed'
+                  : 'bg-amber-400 hover:bg-amber-500 text-slate-950'
+              }`}
             >
               Create Channel
             </button>
           </div>
         </form>
+      </MorphModal>
+
+      {/* VIEW VENUE & RESERVATION MODAL (FLUID MORPH FROM VIEW VENUE BUTTON) */}
+      <MorphModal
+        isOpen={showVenueModal}
+        onClose={() => {
+          setShowVenueModal(false);
+          setReservingVenueId(null);
+        }}
+        triggerRect={venueModalTriggerRect}
+        maxWidth="max-w-4xl"
+        className="glass-card rounded-3xl p-4 sm:p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl max-h-[90vh] flex flex-col"
+      >
+        {/* MODAL HEADER */}
+        <div className="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-white/10 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
+                  Campus Venues & Availability
+                </h3>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                  {venuesList.length} Venues
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Check real-time slot availability and reserve campus venues for your club events
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* View Mode Switcher */}
+            <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setVenueActiveTab('explore')}
+                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                  venueActiveTab === 'explore'
+                    ? 'bg-amber-400 text-slate-950 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                Explorer
+              </button>
+              <button
+                type="button"
+                onClick={() => setVenueActiveTab('my-bookings')}
+                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  venueActiveTab === 'my-bookings'
+                    ? 'bg-amber-400 text-slate-950 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>My Bookings</span>
+                {myClubReservationsCount > 0 && (
+                  <span className="w-4 h-4 rounded-full bg-slate-950 text-amber-400 text-[10px] flex items-center justify-center font-black">
+                    {myClubReservationsCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setShowVenueModal(false);
+                setReservingVenueId(null);
+              }}
+              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* NOTIFICATION TOAST BANNER */}
+        {reservationNotice && (
+          <div className="mt-3 p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-between gap-2 animate-ios-menu shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="truncate">{reservationNotice}</span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowVenueModal(false);
+                  setShowCreateModal(true);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition-colors cursor-pointer shadow-sm flex items-center gap-1"
+              >
+                <span>Return to Create Event</span>
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setReservationNotice(null)}
+                className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
+
+        {venueActiveTab === 'explore' ? (
+          <>
+            {/* INTERACTIVE DATE & TIME FILTER BAR */}
+            <div className="mt-3.5 p-3.5 sm:p-4 rounded-2xl bg-slate-100/70 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 shrink-0">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                {/* DATE SELECTOR (CUSTOM LIQUID GLASS DATE PICKER) */}
+                <div className="md:col-span-4 space-y-1 relative z-30">
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Event Date
+                  </label>
+                  <LiquidDatePicker
+                    value={venueDate}
+                    onChange={(newDate) => setVenueDate(newDate)}
+                  />
+                </div>
+
+                {/* TIME SLOT SELECTOR (CUSTOM LIQUID GLASS SELECT) */}
+                <div className="md:col-span-5 space-y-1 relative z-30">
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Time Slot
+                  </label>
+                  <LiquidSelect
+                    value={venueTimeSlot}
+                    onChange={(newSlot) => setVenueTimeSlot(newSlot)}
+                    options={[
+                      { value: '09:00 - 12:00', label: '09:00 - 12:00 (Morning Slot)' },
+                      { value: '10:00 - 13:00', label: '10:00 - 13:00 (Mid-Day Slot)' },
+                      { value: '14:00 - 17:00', label: '14:00 - 17:00 (Afternoon Slot)' },
+                      { value: '17:00 - 20:00', label: '17:00 - 20:00 (Evening Slot)' },
+                      { value: '09:00 - 18:00', label: '09:00 - 18:00 (Full Day Event)' }
+                    ]}
+                  />
+                </div>
+
+                {/* SEARCH INPUT */}
+                <div className="md:col-span-3 space-y-1">
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Search Venues
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={venueSearchQuery}
+                      onChange={(e) => setVenueSearchQuery(e.target.value)}
+                      placeholder="Name, facility..."
+                      className="w-full p-2 pl-8 rounded-xl bg-white dark:bg-[#202328] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                    />
+                    <svg className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* QUICK DATE SHORTCUTS & CATEGORY TABS */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/60 dark:border-white/5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">Quick Date:</span>
+                  {[
+                    { label: 'Today', date: '2026-09-08' },
+                    { label: 'Tomorrow', date: '2026-09-09' },
+                    { label: 'Sept 10', date: '2026-09-10' },
+                    { label: 'Sept 11', date: '2026-09-11' },
+                    { label: 'Sept 12', date: '2026-09-12' }
+                  ].map((chip) => (
+                    <button
+                      key={chip.date}
+                      type="button"
+                      onClick={() => setVenueDate(chip.date)}
+                      className={`px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                        venueDate === chip.date
+                          ? 'bg-amber-400 text-slate-950 shadow-sm'
+                          : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-amber-400/20'
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 flex-wrap">
+                  {['All', 'Auditorium', 'Seminar Hall', 'Computer Lab', 'Outdoor'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setVenueCategoryFilter(cat)}
+                      className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                        venueCategoryFilter === cat
+                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-sm'
+                          : 'bg-white/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* RESULTS HEADER */}
+            <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1 shrink-0">
+              <span>
+                Showing {filteredVenues.length} Venues for <span className="text-amber-500 font-black">{venueDate}</span> ({venueTimeSlot})
+              </span>
+              <span className="text-emerald-500 flex items-center gap-1 font-black">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                {availableVenuesCount} Available
+              </span>
+            </div>
+
+            {/* VENUES CARDS GRID */}
+            <div className="mt-2.5 flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-3 min-h-[220px]">
+              {filteredVenues.length === 0 ? (
+                <div className="text-center py-10">
+                  <p className="text-sm font-bold text-slate-600 dark:text-slate-400">No venues match your search criteria.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVenueCategoryFilter('All');
+                      setVenueSearchQuery('');
+                    }}
+                    className="mt-2 text-xs font-bold text-amber-500 hover:underline cursor-pointer"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pb-2">
+                  {filteredVenues.map((venue) => {
+                    const bookingConflict = venue.bookings.find(
+                      (b) => b.date === venueDate && checkTimeOverlap(b.timeSlot, venueTimeSlot)
+                    );
+                    const isAvailable = !bookingConflict;
+                    const isReservedByMe = bookingConflict && bookingConflict.bookedBy === 'IEEE Club Admin';
+                    const isReserving = reservingVenueId === venue.id;
+
+                    return (
+                      <div
+                        key={venue.id}
+                        className={`p-4 rounded-2xl transition-all border flex flex-col justify-between gap-3 ${
+                          isReservedByMe
+                            ? 'bg-amber-400/10 dark:bg-amber-400/10 border-amber-400/50 shadow-md'
+                            : isAvailable
+                            ? 'bg-white dark:bg-[#202328] border-slate-200/90 dark:border-white/10 hover:border-amber-400/60 shadow-sm'
+                            : 'bg-slate-50 dark:bg-black/30 border-slate-200/50 dark:border-white/5 opacity-80'
+                        }`}
+                      >
+                        {/* VENUE DETAILS */}
+                        <div>
+                          <div className="flex items-start justify-between gap-2 mb-1.5">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                                  {venue.category}
+                                </span>
+                                <span className="text-xs font-black text-slate-500 dark:text-slate-400">
+                                  👥 {venue.capacity} Capacity
+                                </span>
+                              </div>
+                              <h4 className="text-sm font-black text-slate-900 dark:text-white mt-1">
+                                {venue.name}
+                              </h4>
+                            </div>
+
+                            {/* AVAILABILITY PILL */}
+                            {isReservedByMe ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shrink-0 shadow-sm">
+                                ★ Reserved by You
+                              </span>
+                            ) : isAvailable ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Available
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 shrink-0">
+                                Occupied
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            </svg>
+                            <span>{venue.building} • {venue.floor}</span>
+                          </p>
+
+                          {/* FACILITIES TAGS */}
+                          <div className="flex flex-wrap gap-1 mt-2.5">
+                            {venue.facilities.map((fac, fIdx) => (
+                              <span
+                                key={fIdx}
+                                className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300"
+                              >
+                                {fac}
+                              </span>
+                            ))}
+                          </div>
+
+                          {/* OCCUPIED DETAILS IF BOOKED */}
+                          {bookingConflict && !isReservedByMe && (
+                            <div className="mt-2.5 p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-700 dark:text-rose-300">
+                              <span className="font-bold">Booked: </span>
+                              {bookingConflict.bookedBy} — "{bookingConflict.eventTitle}" ({bookingConflict.timeSlot})
+                            </div>
+                          )}
+                        </div>
+
+                        {/* INLINE RESERVATION DRAWER FORM */}
+                        {isReserving ? (
+                          <div className="p-3 rounded-xl bg-amber-400/15 border border-amber-400/30 space-y-2.5 animate-ios-menu">
+                            <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center justify-between">
+                              <span>Reserve {venue.name}</span>
+                              <span className="text-[11px] text-amber-500 font-bold">{venueDate} ({venueTimeSlot})</span>
+                            </div>
+                            <div>
+                              <label className="block text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 mb-1">
+                                Event Title / Purpose *
+                              </label>
+                              <input
+                                type="text"
+                                value={reservationPurpose}
+                                onChange={(e) => setReservationPurpose(e.target.value)}
+                                placeholder="e.g. HackHive 2026 Opening & Orientation"
+                                className="w-full p-2 rounded-lg bg-white dark:bg-[#1a1d21] border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-amber-400"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setReservingVenueId(null)}
+                                className="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleReserveVenue(venue.id)}
+                                className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer flex items-center gap-1.5"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Confirm Reservation</span>
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          /* ACTION BUTTONS */
+                          <div className="pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between gap-2">
+                            {isReservedByMe ? (
+                              <button
+                                type="button"
+                                onClick={() => handleCancelReservation(venue.id, bookingConflict.id)}
+                                className="liquid-tap w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                <span>Cancel Reservation</span>
+                              </button>
+                            ) : isAvailable ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReservingVenueId(venue.id);
+                                  setReservationPurpose('IEEE Club Activity');
+                                }}
+                                className="liquid-tap w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>Reserve This Venue</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled
+                                className="w-full py-2 px-3 rounded-xl bg-slate-200/80 dark:bg-white/5 text-slate-400 dark:text-slate-500 font-bold text-xs cursor-not-allowed text-center"
+                              >
+                                Slot Occupied ({bookingConflict.bookedBy})
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          /* MY CLUB RESERVATIONS TAB VIEW */
+          <div className="mt-4 flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-3 min-h-[260px]">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
+              <span>Active Club Venue Bookings ({allBookingsForClub.length})</span>
+              <button
+                type="button"
+                onClick={() => setVenueActiveTab('explore')}
+                className="text-amber-500 hover:underline cursor-pointer"
+              >
+                + Book New Venue
+              </button>
+            </div>
+
+            {allBookingsForClub.length === 0 ? (
+              <div className="text-center py-16 p-6 rounded-2xl bg-white/40 dark:bg-white/5 border border-dashed border-slate-300 dark:border-white/10">
+                <svg className="w-10 h-10 text-amber-500/60 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <h4 className="font-bold text-sm text-slate-800 dark:text-white">No active reservations yet</h4>
+                <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
+                  Check date and time availability in the explorer tab to reserve campus auditoriums, labs, or seminar halls.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setVenueActiveTab('explore')}
+                  className="mt-4 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
+                >
+                  Explore Available Venues
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {allBookingsForClub.map((booking) => (
+                  <div
+                    key={booking.id}
+                    className="p-4 rounded-2xl bg-white dark:bg-[#202328] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                          {booking.category}
+                        </span>
+                        <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                          {booking.venueName}
+                        </h4>
+                      </div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300 font-bold mt-1">
+                        Purpose: <span className="text-amber-500">{booking.eventTitle}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
+                        <span>📅 {booking.date}</span>
+                        <span>•</span>
+                        <span>⏰ {booking.timeSlot}</span>
+                        <span>•</span>
+                        <span>📍 {booking.building}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => alert(`Downloading Venue Pass Slip for ${booking.venueName} (${booking.date})...`)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-amber-400/20 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+                      >
+                        <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Pass Slip</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCancelReservation(booking.venueId, booking.id)}
+                        className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Cancel</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </MorphModal>
 
       {/* NOTIFICATIONS MODAL (FLUID MORPH FROM NOTIFICATION BELL) */}
@@ -3371,6 +5529,459 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </button>
         </form>
       </MorphModal>
+
+      {/* CREATE / EDIT FEED POST MODAL */}
+      {showPostModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-ios-menu select-none">
+          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto custom-scrollbar rounded-3xl bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-2xl p-6 sm:p-7 space-y-5">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shadow-md shrink-0">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-black text-base text-slate-900 dark:text-white truncate leading-tight">
+                    {editingPostId ? 'Edit Published Post' : 'Create New Feed Post'}
+                  </h3>
+                  <p className="text-xs text-amber-500 font-bold truncate">Campus Student Feed Composer</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowPostModal(false)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePost} className="space-y-4">
+              {/* Post Title */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Post Headline / Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={postFormDraft.title}
+                  onChange={(e) => setPostFormDraft({ ...postFormDraft, title: e.target.value })}
+                  placeholder="e.g. HackHive 2026 — 24hr Campus Hackathon Open!"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+                />
+              </div>
+
+              {/* Caption / Description */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Caption / Description *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={postFormDraft.caption}
+                  onChange={(e) => setPostFormDraft({ ...postFormDraft, caption: e.target.value })}
+                  placeholder="Write promotional copy, eligibility criteria, prize details, or general club update..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400 resize-none leading-relaxed"
+                />
+              </div>
+
+              {/* Image Upload Option */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Promotional Poster / Image Banner
+                </label>
+
+                {/* Upload or Drop Area */}
+                <div className="relative border-2 border-dashed border-amber-400/50 hover:border-amber-400 rounded-2xl p-4 text-center bg-white/30 dark:bg-white/5 transition-colors">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageFileUpload}
+                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+                  />
+                  <div className="flex flex-col items-center justify-center space-y-1">
+                    <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      Click to upload image or drag & drop
+                    </p>
+                    <p className="text-[10px] text-slate-400">PNG, JPG, JPEG, WEBP or GIF</p>
+                  </div>
+                </div>
+
+                {/* Image Preview (Only visible if an image is uploaded) */}
+
+                {/* Image Preview */}
+                {postFormDraft.image && (
+                  <div className="relative rounded-2xl overflow-hidden aspect-video max-h-48 border border-amber-400/40 bg-black/40 shadow-sm mt-2">
+                    <img src={postFormDraft.image} alt="Preview" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setPostFormDraft({ ...postFormDraft, image: '' })}
+                      className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-black/75 text-white text-[10px] font-bold hover:bg-red-500 transition-colors cursor-pointer"
+                    >
+                      ✕ Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Option to Add Register Form */}
+              <div className="space-y-1.5 pt-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Attach Registration Form
+                </label>
+                <LiquidSelect
+                  value={postFormDraft.attachedEventId}
+                  onChange={(val) => {
+                    const matchedEvent = events.find(e => e.id === val);
+                    setPostFormDraft({
+                      ...postFormDraft,
+                      attachedEventId: val,
+                      eventDate: matchedEvent ? `${matchedEvent.date || 'Upcoming'} • ${matchedEvent.venue || 'Campus'}` : ''
+                    });
+                  }}
+                  options={[
+                    { value: '', label: 'No Registration Form (Announcement Only)', subLabel: 'Regular post with no registration action' },
+                    ...events.map(e => ({
+                      value: e.id,
+                      label: `${e.title} (Registration Form)`,
+                      subLabel: `${e.category} • ${e.registrationForm?.fields?.length || 0} Questions • ${e.status}`,
+                      icon: renderEventIcon(e.iconType || e.category, "w-4 h-4 text-amber-500")
+                    }))
+                  ]}
+                  placeholder="Select Registration Form to Attach..."
+                />
+
+                {postFormDraft.attachedEventId ? (
+                  <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium flex items-center gap-2">
+                    <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>
+                      Students will see a <strong>"Register"</strong> button on this post on their campus feed, which directly opens the registration form!
+                    </span>
+                  </div>
+                ) : (
+                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 text-[11px]">
+                    This post will appear as a club announcement without a registration button.
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setShowPostModal(false)}
+                  className="liquid-tap flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="liquid-tap flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+                >
+                  {editingPostId ? 'Save Post Changes' : 'Publish to Student Feed'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING NOTICE & COPY LINK TOAST */}
+      {copyLinkToast && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[99999] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-950 text-xs font-black shadow-2xl border border-white/20 dark:border-slate-800 flex items-center gap-2.5 animate-ios-menu select-none">
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+          <svg className="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+          </svg>
+          <span>{copyLinkToast}</span>
+        </div>
+      )}
+
+      {/* STUDENT REGISTRATION PORTAL MODAL (GATED BY STUDENT LOGIN) */}
+      {showStudentFormModal && (() => {
+        const modalEvent = events.find((e) => e.id === studentModalEventId);
+        if (!modalEvent) return null;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-ios-menu select-none">
+            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar rounded-3xl bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-2xl p-6 sm:p-7 space-y-5">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${modalEvent.gradient} flex items-center justify-center text-white shadow-md shrink-0 border border-white/20`}>
+                    {renderEventIcon(modalEvent.iconType || modalEvent.category, "w-5 h-5 text-white")}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-black text-base text-slate-900 dark:text-white truncate leading-tight">
+                      {modalEvent.title}
+                    </h3>
+                    <p className="text-xs text-amber-500 font-bold truncate">Student Registration Portal</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowStudentFormModal(false);
+                    setRegistrationConfirmed(null);
+                  }}
+                  className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                >
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* STEP 1: STUDENT LOGIN GATE (IF NOT AUTHENTICATED) */}
+              {!activeStudentUser ? (
+                <div className="space-y-4 py-2">
+                  <div className="p-4 rounded-2xl bg-amber-400/10 border border-amber-400/25 flex items-start gap-3 text-xs text-amber-700 dark:text-amber-300">
+                    <svg className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <div>
+                      <span className="font-black">Student Authentication Required</span>
+                      <p className="opacity-90 mt-0.5">Please sign in with your college student credentials to fill out and submit your registration.</p>
+                    </div>
+                  </div>
+
+                  {studentLoginError && (
+                    <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-bold">
+                      {studentLoginError}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleStudentModalLogin} className="space-y-3.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        University Roll Number / Student ID
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={studentLoginForm.studentId}
+                        onChange={(e) => setStudentLoginForm({ ...studentLoginForm, studentId: e.target.value })}
+                        placeholder="e.g. TCR24CS024"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400 uppercase"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        Student Password
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        value={studentLoginForm.password}
+                        onChange={(e) => setStudentLoginForm({ ...studentLoginForm, password: e.target.value })}
+                        placeholder="••••••••"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="liquid-tap w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+                    >
+                      Sign In & Access Form
+                    </button>
+
+                    {/* Quick 1-click Test Account Helper */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudentLoginForm({ studentId: 'TCR24CS024', password: 'password' });
+                        setActiveStudentUser({
+                          name: 'Devan M.',
+                          studentId: 'TCR24CS024',
+                          department: 'Computer Science Engineering',
+                          semester: 'Semester 4'
+                        });
+                      }}
+                      className="w-full py-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition-colors cursor-pointer border border-dashed border-slate-300 dark:border-white/10"
+                    >
+                      ⚡ Quick Sign In as Devan M. (TCR24CS024)
+                    </button>
+                  </form>
+                </div>
+              ) : registrationConfirmed ? (
+                /* STEP 2: REGISTRATION SUCCESS CELEBRATION */
+                <div className="text-center py-6 space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 flex items-center justify-center mx-auto shadow-[0_0_25px_rgba(16,185,129,0.3)]">
+                    <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-black text-slate-900 dark:text-white">Registration Confirmed! 🎉</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Your entry has been recorded for <strong className="text-amber-500 font-bold">{modalEvent.title}</strong>
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/10 max-w-sm mx-auto text-left text-xs space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-slate-400 font-bold">Registration Pass ID:</span>
+                      <span className="font-mono font-black text-amber-500">#{registrationConfirmed.id}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400 font-bold">Participant:</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{registrationConfirmed.studentName} ({registrationConfirmed.studentId})</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400 font-bold">Event Venue:</span>
+                      <span className="font-bold text-slate-900 dark:text-white">{modalEvent.venue || 'Campus Facility'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400 font-bold">Submission Time:</span>
+                      <span className="text-slate-600 dark:text-slate-300">{registrationConfirmed.submittedAt}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowStudentFormModal(false);
+                      setRegistrationConfirmed(null);
+                    }}
+                    className="liquid-tap px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+                  >
+                    Done
+                  </button>
+                </div>
+              ) : (
+                /* STEP 3: DYNAMIC STUDENT REGISTRATION FORM */
+                <div className="space-y-4">
+                  {/* Logged in student badge */}
+                  <div className="flex items-center justify-between p-2.5 px-3.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span className="text-slate-500 dark:text-slate-400">Logged in as:</span>
+                      <span className="font-black text-slate-900 dark:text-white">{activeStudentUser.name} ({activeStudentUser.studentId})</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveStudentUser(null)}
+                      className="text-[11px] font-bold text-amber-500 hover:underline cursor-pointer"
+                    >
+                      Switch
+                    </button>
+                  </div>
+
+                  {modalEvent.registrationForm?.status === 'closed' ? (
+                    <div className="p-6 text-center text-red-500 space-y-2">
+                      <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mx-auto text-red-500 font-bold">✕</div>
+                      <h4 className="font-black text-sm">Registrations Closed</h4>
+                      <p className="text-xs text-slate-400">The club administration has closed submissions for this event.</p>
+                    </div>
+                  ) : (
+                    <form onSubmit={(e) => handleSubmitStudentForm(e, modalEvent)} className="space-y-4">
+                      {(modalEvent.registrationForm?.fields || []).map((field, idx) => {
+                        const hasError = Boolean(studentFormErrors[field.id]);
+                        const currentValue = studentFormAnswers[field.id] || '';
+
+                        return (
+                          <div key={field.id || idx} className="space-y-1">
+                            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">
+                              {field.name}
+                              {field.required ? (
+                                <span className="text-amber-500 ml-1 font-black">*</span>
+                              ) : (
+                                <span className="text-slate-400 ml-1 text-[11px] font-normal">(Optional)</span>
+                              )}
+                            </label>
+
+                            {/* Dropdown Field */}
+                            {field.type === 'Dropdown' ? (
+                              <LiquidSelect
+                                value={currentValue}
+                                onChange={(val) => {
+                                  setStudentFormAnswers({ ...studentFormAnswers, [field.id]: val });
+                                  if (studentFormErrors[field.id]) {
+                                    setStudentFormErrors({ ...studentFormErrors, [field.id]: null });
+                                  }
+                                }}
+                                options={(field.options || []).map((opt) => ({ value: opt, label: opt }))}
+                                placeholder="-- Select an option --"
+                                className={hasError ? 'ring-1 ring-red-500 rounded-xl' : ''}
+                              />
+                            ) : field.type === 'Multi-line' ? (
+                              /* Multi-line / Paragraph Field */
+                              <textarea
+                                rows={3}
+                                value={currentValue}
+                                onChange={(e) => {
+                                  setStudentFormAnswers({ ...studentFormAnswers, [field.id]: e.target.value });
+                                  if (studentFormErrors[field.id]) {
+                                    setStudentFormErrors({ ...studentFormErrors, [field.id]: null });
+                                  }
+                                }}
+                                placeholder={`Enter your ${field.name.toLowerCase()}...`}
+                                className={`w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/20 border text-xs font-bold text-slate-900 dark:text-white outline-none resize-none ${
+                                  hasError ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-300 dark:border-white/10 focus:ring-2 focus:ring-amber-400'
+                                }`}
+                              />
+                            ) : (
+                              /* Short Text, Email, Text / ID, URL, Phone */
+                              <input
+                                type={field.type === 'Email' ? 'email' : field.type === 'URL' ? 'url' : field.type === 'Phone Number' ? 'tel' : 'text'}
+                                value={currentValue}
+                                onChange={(e) => {
+                                  setStudentFormAnswers({ ...studentFormAnswers, [field.id]: e.target.value });
+                                  if (studentFormErrors[field.id]) {
+                                    setStudentFormErrors({ ...studentFormErrors, [field.id]: null });
+                                  }
+                                }}
+                                placeholder={`Enter ${field.name.toLowerCase()}...`}
+                                className={`w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/20 border text-xs font-bold text-slate-900 dark:text-white outline-none ${
+                                  hasError ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-300 dark:border-white/10 focus:ring-2 focus:ring-amber-400'
+                                }`}
+                              />
+                            )}
+
+                            {hasError && (
+                              <p className="text-[11px] text-red-500 font-bold">{studentFormErrors[field.id]}</p>
+                            )}
+                          </div>
+                        );
+                      })}
+
+                      <div className="pt-2">
+                        <button
+                          type="submit"
+                          className="liquid-tap w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                          </svg>
+                          <span>Submit Registration</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
