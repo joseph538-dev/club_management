@@ -157,59 +157,6 @@ const renderReactionIcon = (key, className = "w-3 h-3 shrink-0") => {
   }
 };
 
-const tabWatermarkIcons = [
-  {
-    id: 'announcements',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 11l14-5v12L3 13v-2z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M7 13.5v4a2 2 0 002 2h0a2 2 0 002-2v-4.5" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20 9a4 4 0 010 6m2-8a9 9 0 010 10" />
-      </svg>
-    )
-  },
-  {
-    id: 'register-form',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4m-6-4h6m-6 8h6" />
-      </svg>
-    )
-  },
-  {
-    id: 'post',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-      </svg>
-    )
-  },
-  {
-    id: 'report',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    )
-  },
-  {
-    id: 'history',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    )
-  },
-  {
-    id: 'profile',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-      </svg>
-    )
-  }
-];
-
 // Campus Venues & Reservations Mock Data
 const initialVenuesData = [
   {
@@ -981,6 +928,16 @@ const FIELD_TYPE_OPTIONS = [
     )
   },
   {
+    value: 'Image Upload',
+    label: 'Image Upload',
+    subLabel: 'Photo, ID proof, or screenshot',
+    icon: (
+      <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    )
+  },
+  {
     value: 'URL',
     label: 'URL / Portfolio',
     subLabel: 'GitHub, portfolio, or web link',
@@ -1058,7 +1015,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     'announcements': 'Announcement',
     'register-form': 'Registration Forms',
     'post': 'Campus Feed Posts',
-    'report': 'Event Analytics & Reports',
+    'report': 'Event Report',
     'history': 'Event History',
     'profile': 'Club Profile'
   };
@@ -1268,6 +1225,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   // Profile Settings & Change Password Modal State
   const [adminProfilePic, setAdminProfilePic] = useState(clubProfilePic);
   const profilePicInputRef = useRef(null);
+  const venueListScrollRef = useRef(null);
+  const myBookingsScrollRef = useRef(null);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [passwordTriggerRect, setPasswordTriggerRect] = useState(null);
   const [passwordForm, setPasswordForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
@@ -1404,6 +1363,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   });
   const [postSearchQuery, setPostSearchQuery] = useState('');
   const [showPostModal, setShowPostModal] = useState(false);
+  const [postModalTriggerRect, setPostModalTriggerRect] = useState(null);
   const [editingPostId, setEditingPostId] = useState(null);
   const [postFormDraft, setPostFormDraft] = useState({
     title: '',
@@ -1443,7 +1403,17 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   }, []);
 
   // Feed Post Handlers
-  const handleOpenCreatePost = () => {
+  const handleOpenCreatePost = (e) => {
+    if (e?.currentTarget) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setPostModalTriggerRect({
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        borderRadius: '9999px'
+      });
+    }
     setEditingPostId(null);
     setPostFormDraft({
       title: '',
@@ -1455,7 +1425,17 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     setShowPostModal(true);
   };
 
-  const handleOpenEditPost = (post) => {
+  const handleOpenEditPost = (e, post) => {
+    if (e?.currentTarget) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setPostModalTriggerRect({
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        borderRadius: '12px'
+      });
+    }
     setEditingPostId(post.id);
     setPostFormDraft({
       title: post.title,
@@ -1728,6 +1708,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
     const escapeCsv = (val) => {
       if (val === null || val === undefined) return '""';
+      if (typeof val === 'string' && val.startsWith('data:image')) {
+        return '"[Uploaded Image]"';
+      }
       const s = String(val).replace(/"/g, '""');
       return `"${s}"`;
     };
@@ -1869,6 +1852,137 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     );
 
     setRegistrationConfirmed(newSubmission);
+  };
+
+  // EVENT REPORT TO AUTHORITIES HANDLERS
+  const getEventReport = (evt) => {
+    if (!evt) return { isUploaded: false, fileName: '', fileSize: '', uploadedAt: '', status: 'Not Uploaded' };
+    if (evt.eventReport) return evt.eventReport;
+    if (evt.status === 'Conducted' || evt.status === 'Completed') {
+      return {
+        isUploaded: true,
+        fileName: `${evt.title.replace(/[^a-zA-Z0-9]/g, '_')}_Official_Report.pdf`,
+        fileSize: '3.4 MB',
+        uploadedAt: evt.conductedDate || 'Aug 18, 2026',
+        status: 'Submitted to Authorities',
+        submittedTo: 'College Activity Council & IQAC'
+      };
+    }
+    return {
+      isUploaded: false,
+      fileName: '',
+      fileSize: '',
+      uploadedAt: '',
+      status: 'Not Uploaded'
+    };
+  };
+
+  const handleUploadReport = (eventId, file) => {
+    if (!file) return;
+
+    // Validate PDF format
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setCopyLinkToast('⚠️ Invalid file format: Please select an official PDF (.pdf) report!');
+      setTimeout(() => setCopyLinkToast(null), 3500);
+      return;
+    }
+
+    if (file.size > 30 * 1024 * 1024) {
+      setCopyLinkToast('⚠️ PDF file size exceeds 30MB limit.');
+      setTimeout(() => setCopyLinkToast(null), 3500);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (uploadEvt) => {
+      const base64Data = uploadEvt.target?.result;
+      const formattedSize = file.size < 1024 * 1024
+        ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+        : `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+
+      const now = new Date();
+      const formattedDate =
+        now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+        ' • ' +
+        now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      setEvents((prev) =>
+        prev.map((ev) => {
+          if (ev.id === eventId) {
+            return {
+              ...ev,
+              eventReport: {
+                isUploaded: true,
+                fileName: file.name,
+                fileSize: formattedSize,
+                uploadedAt: formattedDate,
+                status: 'Submitted to Authorities',
+                submittedTo: 'College Activity Council & IQAC',
+                fileData: base64Data
+              }
+            };
+          }
+          return ev;
+        })
+      );
+
+      const targetEvent = events.find((e) => e.id === eventId);
+      setCopyLinkToast(`✓ Event report for "${targetEvent?.title || 'Event'}" submitted to authorities!`);
+      setTimeout(() => setCopyLinkToast(null), 3500);
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleDownloadReport = (report, eventTitle) => {
+    if (report?.fileData) {
+      const link = document.createElement('a');
+      link.href = report.fileData;
+      link.download = report.fileName || `${(eventTitle || 'Event').replace(/[^a-zA-Z0-9]/g, '_')}_Official_Report.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      // Create valid downloadable sample PDF for mock reports
+      const safeTitle = eventTitle || 'Event';
+      const dummyPdf = `%PDF-1.4\n%âãÏÓ\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>/Contents 4 0 R>>endobj\n4 0 obj<</Length 68>>stream\nBT /F1 20 Tf 50 720 Td (OFFICIAL EVENT REPORT - ${safeTitle}) Tj ET\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000015 00000 n \n0000000068 00000 n \n0000000125 00000 n \n0000000222 00000 n \ntrailer<</Size 5/Root 1 0 R>>\nstartxref\n341\n%%EOF`;
+      const blob = new Blob([dummyPdf], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = report?.fileName || `${safeTitle.replace(/[^a-zA-Z0-9]/g, '_')}_Official_Report.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    setCopyLinkToast(`✓ Downloading "${report?.fileName || 'Event_Report.pdf'}"...`);
+    setTimeout(() => setCopyLinkToast(null), 2500);
+  };
+
+  const handleDeleteReport = (eventId, eventTitle) => {
+    if (window.confirm(`Are you sure you want to remove the uploaded report for "${eventTitle}"?`)) {
+      setEvents((prev) =>
+        prev.map((ev) => {
+          if (ev.id === eventId) {
+            return {
+              ...ev,
+              eventReport: {
+                isUploaded: false,
+                fileName: '',
+                fileSize: '',
+                uploadedAt: '',
+                status: 'Not Uploaded'
+              }
+            };
+          }
+          return ev;
+        })
+      );
+      setCopyLinkToast(`Report for "${eventTitle}" removed.`);
+      setTimeout(() => setCopyLinkToast(null), 3000);
+    }
   };
 
   // NAVIGATION TABS
@@ -2287,7 +2401,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       <div key="clubadmin-posts-management-view" className="space-y-5 w-full">
         {/* Floating Top Bar Pill with Search & Create Button */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
+          <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start transition-all duration-300">
             <FadingTitle title="Campus Feed Posts" count={campusPosts.length} />
           </div>
 
@@ -2302,7 +2416,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 placeholder="Search posts..."
                 value={postSearchQuery}
                 onChange={(e) => setPostSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-7 py-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] border border-white/55 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] dark:shadow-none"
+                className="w-full pl-9 pr-7 py-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-sm"
               />
               {postSearchQuery && (
                 <button
@@ -2347,7 +2461,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         {/* Posts List */}
         <div className="space-y-4">
           {filteredPosts.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] rounded-3xl border border-white/55 dark:border-white/10 shadow-sm space-y-3">
+            <div className="p-12 text-center text-slate-400 bg-white dark:bg-[#1e2024] rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm space-y-3">
               <div className="w-14 h-14 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto">
                 <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
@@ -2375,7 +2489,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               return (
                 <div
                   key={post.id}
-                  className="p-5 sm:p-6 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] space-y-4 transition-all"
+                  className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 shadow-sm hover:shadow-md space-y-4 transition-all"
                 >
                   {/* Post Card Header */}
                   <div className="flex items-center justify-between gap-3">
@@ -2499,7 +2613,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       {/* Edit Button */}
                       <button
                         type="button"
-                        onClick={() => handleOpenEditPost(post)}
+                        onClick={(e) => handleOpenEditPost(e, post)}
                         className="liquid-tap px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -2525,7 +2639,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       <div key="clubadmin-shared-events-list" className="space-y-4 w-full">
         {/* Floating Header Pill */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
+          <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start transition-all duration-300">
             <FadingTitle title={title} count={activeTab === 'history' ? conductedCount : events.length} />
           </div>
 
@@ -2539,7 +2653,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               placeholder={activeTab === 'history' ? "Search conducted events..." : "Search events..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-7 py-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] border border-white/55 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] dark:shadow-none"
+              className="w-full pl-9 pr-7 py-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 rounded-full text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all shadow-sm"
             />
             {searchQuery && (
               <button
@@ -2569,10 +2683,25 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </div>
         )}
 
+        {/* Event Report Authority Submissions Banner */}
+        {activeTab === 'report' && (
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-400/10 dark:bg-amber-400/5 border border-amber-400/25 text-xs text-amber-700 dark:text-amber-300 animate-title-fade">
+            <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold leading-tight text-slate-900 dark:text-white">Authority Event Report Submissions</p>
+              <p className="text-[11px] opacity-80 mt-0.5">Upload and monitor official PDF event reports submitted to College Authorities, IQAC, and the Activity Council.</p>
+            </div>
+          </div>
+        )}
+
         {/* Event Cards List */}
         <div className="space-y-3 w-full">
           {filteredEvents.length === 0 ? (
-            <div className="p-12 text-center text-slate-400 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] rounded-3xl border border-white/55 dark:border-white/10 shadow-sm">
+            <div className="p-12 text-center text-slate-400 bg-white dark:bg-[#1e2024] rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm">
               <div className="w-12 h-12 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-3">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -2587,27 +2716,42 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             filteredEvents.map((evt, idx) => {
               const isLive = evt.status === 'Live';
               const isConducted = evt.status === 'Conducted' || evt.status === 'Completed';
+              const report = getEventReport(evt);
 
               return (
-                <button
+                <div
                   key={evt.id}
+                  role="button"
+                  tabIndex={0}
                   style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
                   onClick={() => {
+                    if (activeTab === 'report') return;
                     setSlideDirection('animate-slide-right');
                     setSelectedEventId(evt.id);
                     if (activeTab === 'announcements') {
                       setChatSearchQuery('');
                     }
                   }}
-                  className={`group w-full text-left p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[6px] backdrop-saturate-150 border transition-all duration-150 box-border cursor-pointer relative flex items-center justify-between shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] active:scale-[0.99] animate-card-cascade ${
+                  onKeyDown={(e) => {
+                    if (activeTab === 'report') return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      setSlideDirection('animate-slide-right');
+                      setSelectedEventId(evt.id);
+                    }
+                  }}
+                  className={`group w-full text-left p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1e2024] border transition-all duration-150 box-border ${
+                    activeTab === 'report' ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
+                  } relative flex ${
+                    activeTab === 'report' ? 'flex-col sm:flex-row sm:items-center' : 'items-center'
+                  } justify-between gap-3 sm:gap-4 shadow-sm hover:shadow-md animate-card-cascade ${
                     isLive
                       ? 'border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.18)] hover:border-amber-400'
                       : isConducted
-                      ? 'border-slate-300/60 dark:border-white/10 hover:border-emerald-400/70 hover:shadow-[0_4px_20px_rgba(16,185,129,0.15)]'
-                      : 'border-white/55 dark:border-white/10 hover:border-amber-400/70 hover:shadow-[0_4px_20px_rgba(245,158,11,0.15)]'
+                      ? 'border-slate-200 dark:border-white/10 hover:border-emerald-400/70 hover:shadow-md'
+                      : 'border-slate-200 dark:border-white/10 hover:border-amber-400/70 hover:shadow-md'
                   }`}
                 >
-                  <div className="flex items-center gap-4 min-w-0 flex-1 pr-4">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 pr-2 sm:pr-4">
                     {/* Darker Profile Pic Badge with Border */}
                     <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${evt.gradient} flex items-center justify-center shadow-lg shrink-0 group-hover:scale-105 transition-transform border border-white/20 dark:border-white/10 ring-2 ring-black/10 dark:ring-black/40`}>
                       {renderEventIcon(evt.iconType || evt.category, "w-6 h-6 text-white")}
@@ -2615,36 +2759,41 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
                     <div className="space-y-1 overflow-hidden min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
-                          {evt.category}
-                        </span>
+                        {/* Category & Status Tags parallel to each other */}
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                            {evt.category}
+                          </span>
+
+                          {isLive && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Live
+                            </span>
+                          )}
+
+                          {isConducted && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-white/10 px-2 py-0.5 rounded-full border border-slate-300/60 dark:border-white/10">
+                              <svg className="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                              </svg>
+                              <span>Conducted</span>
+                              {evt.conductedDate && <span className="hidden sm:inline">• {evt.conductedDate}</span>}
+                            </span>
+                          )}
+
+                          {!isLive && !isConducted && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-400/25">
+                              Upcoming
+                            </span>
+                          )}
+                        </div>
 
                         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                          • {isConducted && evt.attendeesCount ? `${evt.attendeesCount} Attended` : `${evt.participantsCount} Registered`}
+                          <span className="hidden sm:inline">• </span>
+                          {isConducted && evt.attendeesCount ? `${evt.attendeesCount} Attended` : `${evt.participantsCount} Registered`}
                           {isConducted && evt.winners?.[0]?.team ? ` • 🏆 ${evt.winners[0].team}` : ''}
                         </span>
-
-                        {isLive && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Live
-                          </span>
-                        )}
-
-                        {isConducted && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-white/10 px-2 py-0.5 rounded-full border border-slate-300/60 dark:border-white/10">
-                            <svg className="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                            </svg>
-                            {evt.conductedDate ? `Conducted • ${evt.conductedDate}` : 'Conducted'}
-                          </span>
-                        )}
-
-                        {!isLive && !isConducted && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-400/25">
-                            Upcoming
-                          </span>
-                        )}
                       </div>
 
                       <div className="font-black text-slate-900 dark:text-white text-base sm:text-lg truncate group-hover:text-amber-500 transition-colors">
@@ -2652,20 +2801,20 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       </div>
 
                       {/* Event Venue and Scheduled Date/Time Badges */}
-                      {(evt.venue || evt.eventDate) && (
+                      {(evt.venue || evt.eventDate || evt.conductedDate) && (
                         <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5 truncate">
                           {evt.venue && (
-                            <span className="flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+                            <span className="flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400 shrink-0">
                               <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                               </svg>
-                              <span className="truncate">{evt.venue}</span>
+                              <span className="truncate max-w-[160px] sm:max-w-none">{evt.venue}</span>
                             </span>
                           )}
-                          {evt.eventDate && (
-                            <span className="text-slate-400 dark:text-slate-500">
-                              • {evt.eventDate} {evt.timeSlot ? `(${evt.timeSlot})` : ''}
+                          {(evt.eventDate || evt.conductedDate) && (
+                            <span className="text-slate-400 dark:text-slate-500 truncate">
+                              • {evt.eventDate ? `${evt.eventDate} ${evt.timeSlot ? `(${evt.timeSlot})` : ''}` : evt.conductedDate}
                             </span>
                           )}
                         </div>
@@ -2673,26 +2822,143 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     </div>
                   </div>
 
-                  {/* Right side Open action & stats */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className={`text-xs sm:text-sm font-bold transition-colors ${
-                      isConducted ? 'text-emerald-500 group-hover:text-emerald-400' : 'text-amber-500 group-hover:text-amber-400'
-                    }`}>
-                      {activeTab === 'history' ? 'Details' : 'Open'}
-                    </span>
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                      isLive
-                        ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/30'
-                        : isConducted
-                        ? 'bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-emerald-500/30'
-                        : 'bg-black/5 dark:bg-white/10 text-slate-400 group-hover:bg-amber-400 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-amber-400/20'
-                    }`}>
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                      </svg>
+                  {/* Right side: Report Upload & Status for 'report' tab, or Open button for other tabs */}
+                  {activeTab === 'report' ? (
+                    <div
+                      className="flex flex-col sm:items-end gap-2 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/10 w-full sm:w-auto"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {/* Hidden PDF file input accepting only .pdf */}
+                      <input
+                        type="file"
+                        id={`report-file-input-${evt.id}`}
+                        accept=".pdf,application/pdf"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            handleUploadReport(evt.id, file);
+                            e.target.value = '';
+                          }
+                        }}
+                      />
+
+                      {report.isUploaded ? (
+                        /* UPLOADED TO AUTHORITIES STATE */
+                        <div className="flex flex-col sm:items-end gap-1.5 w-full sm:w-auto">
+                          <div className="flex items-center gap-2 flex-wrap sm:justify-end">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full shadow-xs">
+                              <svg className="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                              </svg>
+                              <span>Uploaded to Authorities</span>
+                            </span>
+                          </div>
+
+                          {/* File Details */}
+                          <div className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200 sm:justify-end">
+                            <span className="px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-black border border-red-500/20 uppercase shrink-0">
+                              PDF
+                            </span>
+                            <span className="font-bold truncate max-w-[170px] sm:max-w-[220px]" title={report.fileName}>
+                              {report.fileName || 'Event_Report.pdf'}
+                            </span>
+                            {report.fileSize && (
+                              <span className="text-[11px] text-slate-400 shrink-0">({report.fileSize})</span>
+                            )}
+                          </div>
+
+                          {report.uploadedAt && (
+                            <span className="text-[10px] text-slate-400 sm:text-right">
+                              Submitted: {report.uploadedAt}
+                            </span>
+                          )}
+
+                          {/* Actions: Download, Replace, Delete */}
+                          <div className="flex items-center gap-2 pt-0.5 sm:justify-end">
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadReport(report, evt.title)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95"
+                              title="Download / View PDF"
+                            >
+                              <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                              </svg>
+                              <span>Download</span>
+                            </button>
+
+                            <label
+                              htmlFor={`report-file-input-${evt.id}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:text-amber-300 text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95"
+                              title="Upload replacement PDF report"
+                            >
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                              </svg>
+                              <span>Replace</span>
+                            </label>
+
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReport(evt.id, evt.title)}
+                              className="p-1 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+                              title="Remove report"
+                            >
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        /* NOT UPLOADED STATE */
+                        <div className="flex flex-col sm:items-end gap-1.5 w-full sm:w-auto">
+                          <div className="flex items-center gap-2 sm:justify-end">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2.5 py-0.5 rounded-full">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              <span>Not Uploaded</span>
+                            </span>
+                          </div>
+
+                          <label
+                            htmlFor={`report-file-input-${evt.id}`}
+                            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow-sm hover:shadow transition-all cursor-pointer active:scale-95 w-full sm:w-auto"
+                          >
+                            <svg className="w-4 h-4 text-slate-950 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>Upload PDF Report</span>
+                          </label>
+
+                          <span className="text-[10px] text-slate-400 font-medium sm:text-right">
+                            Accepts PDF format (.pdf)
+                          </span>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                </button>
+                  ) : (
+                    /* Right side Open action & stats for OTHER tabs */
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className={`text-xs sm:text-sm font-bold transition-colors ${
+                        isConducted ? 'text-emerald-500 group-hover:text-emerald-400' : 'text-amber-500 group-hover:text-amber-400'
+                      }`}>
+                        {activeTab === 'history' ? 'Details' : 'Open'}
+                      </span>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                        isLive
+                          ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/30'
+                          : isConducted
+                          ? 'bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-emerald-500/30'
+                          : 'bg-black/5 dark:bg-white/10 text-slate-400 group-hover:bg-amber-400 group-hover:text-slate-950 group-hover:shadow-md group-hover:shadow-amber-400/20'
+                      }`}>
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  )}
+                </div>
               );
             })
           )}
@@ -2703,7 +2969,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
   // Reusable Event Detail Header with Back Button for all tabs
   const renderEventDetailHeader = (badgeLabel) => (
-    <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-3xl bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] mb-6 transform-gpu">
+    <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 shadow-sm mb-6">
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={() => {
@@ -2870,19 +3136,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         }
 
         .glass-card {
-          background: rgba(255, 255, 255, 0.40);
-          backdrop-filter: blur(8px) saturate(160%);
-          -webkit-backdrop-filter: blur(8px) saturate(160%);
-          border: 1px solid rgba(255, 255, 255, 0.60);
-          box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.70), 0 8px 28px -4px rgba(0, 0, 0, 0.12);
+          background: #ffffff;
+          border: 1px solid rgba(0, 0, 0, 0.08);
+          box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
         }
 
         .dark .glass-card {
-          background: rgba(24, 27, 33, 0.55);
-          backdrop-filter: blur(8px) saturate(160%);
-          -webkit-backdrop-filter: blur(8px) saturate(160%);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 8px 28px -4px rgba(0, 0, 0, 0.35);
+          background: #1e2024;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.25);
         }
 
         .custom-scrollbar {
@@ -2921,32 +3183,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           background-clip: content-box;
         }
       `}</style>
-
-      {/* AMBIENT YELLOW WATERMARK BACKGROUND ICON WITH CROSS-FADE */}
-      <div className={`fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden select-none transition-all duration-300 ${
-        isCollapsed ? 'md:left-20' : 'md:left-64'
-      }`}>
-        {/* Soft ambient yellow blur glow */}
-        <div className="absolute w-[500px] sm:w-[650px] h-[500px] sm:h-[650px] bg-amber-400/[0.12] dark:bg-amber-400/[0.08] rounded-full blur-3xl pointer-events-none transition-opacity duration-700" />
-        
-        {tabWatermarkIcons.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <div
-              key={tab.id}
-              className={`absolute flex items-center justify-center transition-all duration-700 ease-in-out text-amber-500/50 dark:text-amber-400/40 ${
-                isActive
-                  ? 'opacity-100 scale-100 rotate-0'
-                  : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
-              }`}
-            >
-              <div className="w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] md:w-[540px] md:h-[540px] flex items-center justify-center">
-                {tab.renderIcon("w-full h-full drop-shadow-[0_0_35px_rgba(245,158,11,0.35)]")}
-              </div>
-            </div>
-          );
-        })}
-      </div>
 
       {/* TOP HEADER BAR */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
@@ -3353,7 +3589,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         {activeTab === 'profile' ? (
           <div key="profile-tab" className={`w-full flex-1 flex flex-col ${pageAnimation} space-y-4 max-w-3xl w-full mx-auto pb-8`}>
             {/* Header Pill */}
-            <div className="inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] self-start transition-all duration-300">
+            <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start transition-all duration-300">
               <FadingTitle title="Club Profile" count="Admin" />
             </div>
 
@@ -3420,7 +3656,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               <button
                 type="button"
                 onClick={() => handleTabSwitch('history', 'mobile')}
-                className="liquid-tap w-full bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
+                className="liquid-tap w-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
               >
                 <span className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -3465,7 +3701,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   setPasswordStatus({ type: '', message: '' });
                   setShowChangePassword(true);
                 }}
-                className={`liquid-tap w-full bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] hover:border-amber-400/50 transition-all duration-300 cursor-pointer group ${
+                className={`liquid-tap w-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 cursor-pointer group ${
                   showChangePassword ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'
                 }`}
               >
@@ -3493,7 +3729,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="liquid-tap w-full bg-red-500/10 backdrop-blur-[7px] backdrop-saturate-150 border border-red-500/25 text-red-600 dark:text-red-400 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_24px_rgba(239,68,68,0.15)] transition-all cursor-pointer group"
+                  className="liquid-tap w-full bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 shadow-sm transition-all cursor-pointer group"
                 >
                   <span className="flex items-center gap-3.5">
                     <div className="w-9 h-9 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -4105,6 +4341,16 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                               </div>
                             </div>
                           )}
+
+                          {/* Image Upload Field Preview & Configuration Hint */}
+                          {field.type === 'Image Upload' && (
+                            <div className="pt-2 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-400/10 p-2.5 rounded-xl border border-amber-400/20 font-bold">
+                              <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              <span>Students will be provided with an image upload button (accepts JPG, PNG, WebP) with instant preview.</span>
+                            </div>
+                          )}
                         </div>
                       ))}
 
@@ -4253,6 +4499,16 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                               ))}
                             </div>
                           )}
+
+                          {/* Image Upload Preview Note */}
+                          {field.type === 'Image Upload' && (
+                            <div className="pl-9 flex items-center gap-1.5 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              <span>Image File Upload (Photo / ID Card / Screenshot)</span>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -4327,73 +4583,132 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             )}
 
             {/* TAB 5: EVENT REPORT */}
-            {activeTab === 'report' && (
-              <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
-                {renderEventDetailHeader('Event Analytics & Reports')}
-                <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                        {activeEvent.title} — Analytics & Report
-                      </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Real-time student turnout, engagement index, and registration velocity
-                      </p>
+            {activeTab === 'report' && (() => {
+              const activeReport = getEventReport(activeEvent);
+              return (
+                <div className={`max-w-5xl w-full mx-auto space-y-6 ${slideDirection}`}>
+                  {renderEventDetailHeader('Event Report')}
+                  <div className="glass-card rounded-3xl p-6 shadow-xl border border-white/60 dark:border-white/10 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                          {activeEvent.title} — Event Report
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          Official post-event documentation and report submitted to authorities
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          onClick={() => handleDownloadReport(activeReport, activeEvent.title)}
+                          className="liquid-tap px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer flex items-center gap-1.5"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                          </svg>
+                          <span>Export PDF Report</span>
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      onClick={() => alert(`Downloading summary report for ${activeEvent.title}...`)}
-                      className="liquid-tap px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer"
-                    >
-                      Export PDF Report
-                    </button>
-                  </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
-                      <span className="text-2xl font-black text-amber-500">{activeEvent.participantsCount}</span>
-                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Registered Students</p>
-                    </div>
-                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
-                      <span className="text-2xl font-black text-blue-500">92%</span>
-                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Attendance Rate</p>
-                    </div>
-                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
-                      <span className="text-2xl font-black text-emerald-500">4.9/5</span>
-                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Participant Rating</p>
-                    </div>
-                    <div className="p-4 rounded-2xl bg-white/50 dark:bg-white/5 text-center border border-slate-200/60 dark:border-white/5">
-                      <span className="text-2xl font-black text-purple-500">{activeEvent.announcements.length}</span>
-                      <p className="text-[11px] font-bold text-slate-500 mt-0.5">Announcements Sent</p>
-                    </div>
-                  </div>
-
-                  {/* Department Distribution */}
-                  <div className="border-t border-slate-200 dark:border-white/10 pt-4">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-                      Department Turnout Distribution
-                    </h4>
-                    <div className="space-y-2.5">
-                      {[
-                        { dept: 'Computer Science & Engineering', pct: '48%', count: Math.round(activeEvent.participantsCount * 0.48), color: 'bg-amber-400' },
-                        { dept: 'Electronics & Communication', pct: '28%', count: Math.round(activeEvent.participantsCount * 0.28), color: 'bg-blue-400' },
-                        { dept: 'Electrical & Electronics', pct: '14%', count: Math.round(activeEvent.participantsCount * 0.14), color: 'bg-emerald-400' },
-                        { dept: 'Mechanical & Civil', pct: '10%', count: Math.round(activeEvent.participantsCount * 0.10), color: 'bg-purple-400' }
-                      ].map((d, i) => (
-                        <div key={i} className="space-y-1">
-                          <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
-                            <span>{d.dept}</span>
-                            <span className="text-slate-400">{d.count} ({d.pct})</span>
-                          </div>
-                          <div className="h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                            <div className={`h-full ${d.color} rounded-full`} style={{ width: d.pct }} />
-                          </div>
+                    {/* Official Authority Report Submission Card */}
+                    <div className="p-5 rounded-2xl bg-amber-400/5 dark:bg-white/5 border border-amber-400/25 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0">
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
                         </div>
-                      ))}
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-black text-sm text-slate-900 dark:text-white">
+                              Official Report to Authorities
+                            </h3>
+                            {activeReport.isUploaded ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                                <svg className="w-3 h-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Uploaded to Authorities</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 px-2.5 py-0.5 rounded-full">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                <span>Not Uploaded</span>
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {activeReport.isUploaded
+                              ? `File: ${activeReport.fileName} (${activeReport.fileSize || 'PDF'}) • Submitted: ${activeReport.uploadedAt || 'Recently'}`
+                              : 'Official post-event documentation must be submitted in PDF format (.pdf) to the College Activity Council & IQAC.'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+                        <input
+                          type="file"
+                          id={`detail-report-file-${activeEvent.id}`}
+                          accept=".pdf,application/pdf"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              handleUploadReport(activeEvent.id, file);
+                              e.target.value = '';
+                            }
+                          }}
+                        />
+                        {activeReport.isUploaded ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadReport(activeReport, activeEvent.title)}
+                              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                            >
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                              </svg>
+                              <span>Download PDF</span>
+                            </button>
+                            <label
+                              htmlFor={`detail-report-file-${activeEvent.id}`}
+                              className="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:text-amber-300 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                            >
+                              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                              </svg>
+                              <span>Replace</span>
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReport(activeEvent.id, activeEvent.title)}
+                              className="p-1.5 rounded-xl hover:bg-red-500/15 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+                              title="Remove report"
+                            >
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </>
+                        ) : (
+                          <label
+                            htmlFor={`detail-report-file-${activeEvent.id}`}
+                            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black transition-all cursor-pointer flex items-center gap-2 shadow-md active:scale-95"
+                          >
+                            <svg className="w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            <span>Upload PDF Report</span>
+                          </label>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
 
             {/* TAB 7: EVENT HISTORY (CONDUCTED EVENT DETAILS ARCHIVE) */}
@@ -4846,10 +5161,18 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         }}
         triggerRect={venueModalTriggerRect}
         maxWidth="max-w-4xl"
-        className="glass-card rounded-3xl p-4 sm:p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl max-h-[90vh] flex flex-col"
+        className="glass-card rounded-3xl p-4 sm:p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl h-[88vh] max-h-[88vh] flex flex-col min-h-0 overflow-hidden overscroll-contain"
       >
         {/* MODAL HEADER */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-white/10 shrink-0">
+        <div
+          onWheel={(e) => {
+            const targetRef = venueActiveTab === 'explore' ? venueListScrollRef : myBookingsScrollRef;
+            if (targetRef?.current) {
+              targetRef.current.scrollTop += e.deltaY;
+            }
+          }}
+          className="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-white/10 shrink-0"
+        >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -4956,7 +5279,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         {venueActiveTab === 'explore' ? (
           <>
             {/* INTERACTIVE DATE & TIME FILTER BAR */}
-            <div className="mt-3.5 p-3.5 sm:p-4 rounded-2xl bg-slate-100/70 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 shrink-0">
+            <div
+              onWheel={(e) => {
+                const isInsideDropdown = e.target.closest('.overflow-y-auto');
+                if (!isInsideDropdown && venueListScrollRef.current) {
+                  venueListScrollRef.current.scrollTop += e.deltaY;
+                }
+              }}
+              className="mt-3.5 p-3.5 sm:p-4 rounded-2xl bg-slate-100/70 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 shrink-0"
+            >
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                 {/* DATE SELECTOR (CUSTOM LIQUID GLASS DATE PICKER) */}
                 <div className="md:col-span-4 space-y-1 relative z-30">
@@ -5053,7 +5384,14 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </div>
 
             {/* RESULTS HEADER */}
-            <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1 shrink-0">
+            <div
+              onWheel={(e) => {
+                if (venueListScrollRef.current) {
+                  venueListScrollRef.current.scrollTop += e.deltaY;
+                }
+              }}
+              className="mt-3 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1 shrink-0"
+            >
               <span>
                 Showing {filteredVenues.length} Venues for <span className="text-amber-500 font-black">{venueDate}</span> ({venueTimeSlot})
               </span>
@@ -5064,7 +5402,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </div>
 
             {/* VENUES CARDS GRID */}
-            <div className="mt-2.5 flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-3 min-h-[220px]">
+            <div
+              ref={venueListScrollRef}
+              className="mt-2.5 flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar pr-1.5 space-y-3"
+            >
               {filteredVenues.length === 0 ? (
                 <div className="text-center py-10">
                   <p className="text-sm font-bold text-slate-600 dark:text-slate-400">No venues match your search criteria.</p>
@@ -5249,7 +5590,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           </>
         ) : (
           /* MY CLUB RESERVATIONS TAB VIEW */
-          <div className="mt-4 flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-3 min-h-[260px]">
+          <div
+            ref={myBookingsScrollRef}
+            className="mt-4 flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar pr-1.5 space-y-3 min-h-[260px]"
+          >
             <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
               <span>Active Club Venue Bookings ({allBookingsForClub.length})</span>
               <button
@@ -5385,7 +5729,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </div>
 
         {/* Notifications List */}
-        <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1">
+        <div className="space-y-2 max-h-[60vh] overflow-y-auto overscroll-contain custom-scrollbar pr-1">
           {notifications.length === 0 ? (
             <div className="text-center py-8 text-slate-400">
               <svg className="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -5530,175 +5874,175 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </form>
       </MorphModal>
 
-      {/* CREATE / EDIT FEED POST MODAL */}
-      {showPostModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-ios-menu select-none">
-          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto custom-scrollbar rounded-3xl bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-2xl p-6 sm:p-7 space-y-5">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shadow-md shrink-0">
+      {/* CREATE / EDIT FEED POST MODAL (FLUID MORPH FROM BUTTON) */}
+      <MorphModal
+        isOpen={showPostModal}
+        onClose={() => setShowPostModal(false)}
+        triggerRect={postModalTriggerRect}
+        maxWidth="max-w-xl"
+        className="glass-card rounded-3xl p-6 sm:p-7 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
+      >
+        {/* Modal Header */}
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3.5 mb-4 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shadow-md shrink-0">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-black text-base text-slate-900 dark:text-white truncate leading-tight">
+                {editingPostId ? 'Edit Published Post' : 'Create New Feed Post'}
+              </h3>
+              <p className="text-xs text-amber-500 font-bold truncate">Campus Student Feed Composer</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowPostModal(false)}
+            className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form onSubmit={handleSavePost} className="space-y-4">
+          {/* Post Title */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              Post Headline / Title *
+            </label>
+            <input
+              type="text"
+              required
+              value={postFormDraft.title}
+              onChange={(e) => setPostFormDraft({ ...postFormDraft, title: e.target.value })}
+              placeholder="e.g. HackHive 2026 — 24hr Campus Hackathon Open!"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+
+          {/* Caption / Description */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              Caption / Description *
+            </label>
+            <textarea
+              rows={4}
+              required
+              value={postFormDraft.caption}
+              onChange={(e) => setPostFormDraft({ ...postFormDraft, caption: e.target.value })}
+              placeholder="Write promotional copy, eligibility criteria, prize details, or general club update..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400 resize-none leading-relaxed"
+            />
+          </div>
+
+          {/* Image Upload Option */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+              Promotional Poster / Image Banner
+            </label>
+
+            {/* Upload or Drop Area */}
+            <div className="relative border-2 border-dashed border-amber-400/50 hover:border-amber-400 rounded-2xl p-4 text-center bg-white/30 dark:bg-white/5 transition-colors">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageFileUpload}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+              />
+              <div className="flex flex-col items-center justify-center space-y-1">
+                <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <div className="min-w-0">
-                  <h3 className="font-black text-base text-slate-900 dark:text-white truncate leading-tight">
-                    {editingPostId ? 'Edit Published Post' : 'Create New Feed Post'}
-                  </h3>
-                  <p className="text-xs text-amber-500 font-bold truncate">Campus Student Feed Composer</p>
-                </div>
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  Click to upload image or drag & drop
+                </p>
+                <p className="text-[10px] text-slate-400">PNG, JPG, JPEG, WEBP or GIF</p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setShowPostModal(false)}
-                className="p-1.5 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
             </div>
 
-            <form onSubmit={handleSavePost} className="space-y-4">
-              {/* Post Title */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Post Headline / Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={postFormDraft.title}
-                  onChange={(e) => setPostFormDraft({ ...postFormDraft, title: e.target.value })}
-                  placeholder="e.g. HackHive 2026 — 24hr Campus Hackathon Open!"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-
-              {/* Caption / Description */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Caption / Description *
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={postFormDraft.caption}
-                  onChange={(e) => setPostFormDraft({ ...postFormDraft, caption: e.target.value })}
-                  placeholder="Write promotional copy, eligibility criteria, prize details, or general club update..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/60 dark:bg-black/20 border border-slate-300 dark:border-white/10 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-amber-400 resize-none leading-relaxed"
-                />
-              </div>
-
-              {/* Image Upload Option */}
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Promotional Poster / Image Banner
-                </label>
-
-                {/* Upload or Drop Area */}
-                <div className="relative border-2 border-dashed border-amber-400/50 hover:border-amber-400 rounded-2xl p-4 text-center bg-white/30 dark:bg-white/5 transition-colors">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageFileUpload}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
-                  />
-                  <div className="flex flex-col items-center justify-center space-y-1">
-                    <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center">
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                      Click to upload image or drag & drop
-                    </p>
-                    <p className="text-[10px] text-slate-400">PNG, JPG, JPEG, WEBP or GIF</p>
-                  </div>
-                </div>
-
-                {/* Image Preview (Only visible if an image is uploaded) */}
-
-                {/* Image Preview */}
-                {postFormDraft.image && (
-                  <div className="relative rounded-2xl overflow-hidden aspect-video max-h-48 border border-amber-400/40 bg-black/40 shadow-sm mt-2">
-                    <img src={postFormDraft.image} alt="Preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => setPostFormDraft({ ...postFormDraft, image: '' })}
-                      className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-black/75 text-white text-[10px] font-bold hover:bg-red-500 transition-colors cursor-pointer"
-                    >
-                      ✕ Remove
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Option to Add Register Form */}
-              <div className="space-y-1.5 pt-1">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Attach Registration Form
-                </label>
-                <LiquidSelect
-                  value={postFormDraft.attachedEventId}
-                  onChange={(val) => {
-                    const matchedEvent = events.find(e => e.id === val);
-                    setPostFormDraft({
-                      ...postFormDraft,
-                      attachedEventId: val,
-                      eventDate: matchedEvent ? `${matchedEvent.date || 'Upcoming'} • ${matchedEvent.venue || 'Campus'}` : ''
-                    });
-                  }}
-                  options={[
-                    { value: '', label: 'No Registration Form (Announcement Only)', subLabel: 'Regular post with no registration action' },
-                    ...events.map(e => ({
-                      value: e.id,
-                      label: `${e.title} (Registration Form)`,
-                      subLabel: `${e.category} • ${e.registrationForm?.fields?.length || 0} Questions • ${e.status}`,
-                      icon: renderEventIcon(e.iconType || e.category, "w-4 h-4 text-amber-500")
-                    }))
-                  ]}
-                  placeholder="Select Registration Form to Attach..."
-                />
-
-                {postFormDraft.attachedEventId ? (
-                  <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium flex items-center gap-2">
-                    <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>
-                      Students will see a <strong>"Register"</strong> button on this post on their campus feed, which directly opens the registration form!
-                    </span>
-                  </div>
-                ) : (
-                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 text-[11px]">
-                    This post will appear as a club announcement without a registration button.
-                  </div>
-                )}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-white/10">
+            {/* Image Preview */}
+            {postFormDraft.image && (
+              <div className="relative rounded-2xl overflow-hidden aspect-video max-h-48 border border-amber-400/40 bg-black/40 shadow-sm mt-2">
+                <img src={postFormDraft.image} alt="Preview" className="w-full h-full object-cover" />
                 <button
                   type="button"
-                  onClick={() => setShowPostModal(false)}
-                  className="liquid-tap flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                  onClick={() => setPostFormDraft({ ...postFormDraft, image: '' })}
+                  className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-black/75 text-white text-[10px] font-bold hover:bg-red-500 transition-colors cursor-pointer"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="liquid-tap flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
-                >
-                  {editingPostId ? 'Save Post Changes' : 'Publish to Student Feed'}
+                  ✕ Remove
                 </button>
               </div>
-            </form>
+            )}
           </div>
-        </div>
-      )}
+
+          {/* Option to Add Register Form */}
+          <div className="space-y-1.5 pt-1">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+              Attach Registration Form
+            </label>
+            <LiquidSelect
+              value={postFormDraft.attachedEventId}
+              onChange={(val) => {
+                const matchedEvent = events.find(e => e.id === val);
+                setPostFormDraft({
+                  ...postFormDraft,
+                  attachedEventId: val,
+                  eventDate: matchedEvent ? `${matchedEvent.date || 'Upcoming'} • ${matchedEvent.venue || 'Campus'}` : ''
+                });
+              }}
+              options={[
+                { value: '', label: 'No Registration Form (Announcement Only)', subLabel: 'Regular post with no registration action' },
+                ...events.map(e => ({
+                  value: e.id,
+                  label: `${e.title} (Registration Form)`,
+                  subLabel: `${e.category} • ${e.registrationForm?.fields?.length || 0} Questions • ${e.status}`,
+                  icon: renderEventIcon(e.iconType || e.category, "w-4 h-4 text-amber-500")
+                }))
+              ]}
+              placeholder="Select Registration Form to Attach..."
+            />
+
+            {postFormDraft.attachedEventId ? (
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium flex items-center gap-2">
+                <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+                <span>
+                  Students will see a <strong>"Register"</strong> button on this post on their campus feed, which directly opens the registration form!
+                </span>
+              </div>
+            ) : (
+              <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 text-[11px]">
+                This post will appear as a club announcement without a registration button.
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setShowPostModal(false)}
+              className="liquid-tap flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md cursor-pointer transition-all"
+            >
+              {editingPostId ? 'Save Post Changes' : 'Publish to Student Feed'}
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* FLOATING NOTICE & COPY LINK TOAST */}
       {copyLinkToast && (
@@ -5938,6 +6282,77 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                                   hasError ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-300 dark:border-white/10 focus:ring-2 focus:ring-amber-400'
                                 }`}
                               />
+                            ) : field.type === 'Image Upload' ? (
+                              /* Image Upload Field */
+                              <div className="space-y-2">
+                                {currentValue ? (
+                                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/20 p-2.5 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <img
+                                        src={currentValue}
+                                        alt="Uploaded preview"
+                                        className="w-14 h-14 object-cover rounded-xl border border-amber-400/40 shadow-sm shrink-0"
+                                      />
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                          Image attached
+                                        </p>
+                                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 mt-0.5">
+                                          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                          </svg>
+                                          Ready to submit
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setStudentFormAnswers({ ...studentFormAnswers, [field.id]: '' });
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition-colors cursor-pointer shrink-0"
+                                    >
+                                      Remove
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <label
+                                    className={`flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed cursor-pointer transition-all ${
+                                      hasError
+                                        ? 'border-red-500 bg-red-500/5'
+                                        : 'border-slate-300 dark:border-white/15 hover:border-amber-400 bg-slate-50/50 dark:bg-white/5'
+                                    }`}
+                                  >
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) {
+                                          const reader = new FileReader();
+                                          reader.onloadend = () => {
+                                            setStudentFormAnswers({ ...studentFormAnswers, [field.id]: reader.result });
+                                            if (studentFormErrors[field.id]) {
+                                              setStudentFormErrors({ ...studentFormErrors, [field.id]: null });
+                                            }
+                                          };
+                                          reader.readAsDataURL(file);
+                                        }
+                                      }}
+                                    />
+                                    <div className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mb-2">
+                                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                      </svg>
+                                    </div>
+                                    <p className="text-xs font-bold text-slate-700 dark:text-slate-200 text-center">
+                                      <span className="text-amber-500 underline">Click to upload image</span> or drag & drop
+                                    </p>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">JPG, PNG, WebP, GIF (Max 10MB)</p>
+                                  </label>
+                                )}
+                              </div>
                             ) : (
                               /* Short Text, Email, Text / ID, URL, Phone */
                               <input
