@@ -3,6 +3,7 @@ import StudentLogin from './student_login';
 import StudentHome from './student_home';
 import ClubAdminHome from './clubadminhome';
 import FacultyHome from './faculty_home';
+import PrincipalHome from './principal_home';
 
 const MOCK_STUDENT = {
   name: 'Devan M.',
@@ -18,6 +19,16 @@ const MOCK_FACULTY = {
   department: 'Computer Science & Engineering',
   designation: 'Associate Professor & Club Advisor',
   email: 'sarah.jenkins@college.edu'
+};
+
+const MOCK_PRINCIPAL = {
+  name: 'Dr. Alexander Wright',
+  principalId: 'PRIN-ADM-001',
+  department: 'Administration & Executive Council',
+  designation: 'Principal & Head of Institution',
+  office: 'Office of the Principal, Apex Institute of Technology',
+  email: 'principal@apextech.edu',
+  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300'
 };
 
 const PAGES = [
@@ -38,6 +49,16 @@ const PAGES = [
     icon: (
       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+      </svg>
+    )
+  },
+  {
+    id: 'principal',
+    label: 'Principal Portal',
+    shortLabel: 'Principal',
+    icon: (
+      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
       </svg>
     )
   },
@@ -156,6 +177,15 @@ function App() {
         <FacultyHome
           faculty={MOCK_FACULTY}
           onLogout={handleLogout}
+          onSwitchToStudent={() => setCurrentPage('student_home')}
+        />
+      )}
+
+      {currentPage === 'principal' && (
+        <PrincipalHome
+          principal={MOCK_PRINCIPAL}
+          onLogout={handleLogout}
+          onSwitchToFaculty={() => setCurrentPage('faculty')}
           onSwitchToStudent={() => setCurrentPage('student_home')}
         />
       )}
