@@ -1,57 +1,7 @@
 import { useState, useEffect } from 'react';
 import MorphModal from './MorphModal';
 
-// Tab Watermark Icons for Ambient Background System
-const facultyTabWatermarkIcons = [
-  {
-    id: 'notifications',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-      </svg>
-    )
-  },
-  {
-    id: 'history',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    )
-  },
-  {
-    id: 'venue_coordinator',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-      </svg>
-    )
-  },
-  {
-    id: 'club_advisor',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-      </svg>
-    )
-  },
-  {
-    id: 'event_in_charge',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-      </svg>
-    )
-  },
-  {
-    id: 'profile',
-    renderIcon: (className = "w-full h-full") => (
-      <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-      </svg>
-    )
-  }
-];
+
 
 // Silk-smooth Fading Title Component (Two-Phase Fade In/Out Animation on Option Switch)
 const FadingTitle = ({ title, count }) => {
@@ -741,31 +691,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
         </div>
       </aside>
 
-      {/* AMBIENT YELLOW WATERMARK BACKGROUND ICON WITH CROSS-FADE */}
-      <div className={`fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden select-none transition-all duration-300 ${
-        isSidebarExpanded ? 'lg:left-64' : 'lg:left-24'
-      } lg:pr-80`}>
-        {/* Soft ambient yellow blur glow */}
-        <div className="absolute w-[450px] sm:w-[580px] h-[450px] sm:h-[580px] bg-amber-400/[0.12] dark:bg-amber-400/[0.08] rounded-full blur-3xl pointer-events-none transition-opacity duration-700" />
-        
-        {facultyTabWatermarkIcons.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <div
-              key={tab.id}
-              className={`absolute flex items-center justify-center transition-all duration-700 ease-in-out text-amber-500/50 dark:text-amber-400/40 ${
-                isActive
-                  ? 'opacity-100 scale-100 rotate-0'
-                  : 'opacity-0 scale-75 -rotate-12 pointer-events-none'
-              }`}
-            >
-              <div className="w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] md:w-[480px] md:h-[480px] flex items-center justify-center">
-                {tab.renderIcon("w-full h-full drop-shadow-[0_0_35px_rgba(245,158,11,0.35)]")}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+
 
       {/* ========================================================================= */}
       {/* CENTER MAIN WRAPPER */}
@@ -774,7 +700,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
         
         {/* APPLE LIQUID GLASS FLOATING MOBILE TOP BAR */}
         <header className="lg:hidden fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
-          <div className="liquid-tap pointer-events-auto bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-3.5 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.35)] flex items-center gap-2 max-w-[80%] min-w-0">
+          <div className="liquid-tap pointer-events-auto bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-3.5 py-2 rounded-full shadow-sm flex items-center gap-2 max-w-[80%] min-w-0">
             <img src="/hive_logo.png" alt="Hive logo" className="h-5 w-auto object-contain shrink-0" />
             <span className="text-sm font-black tracking-tight truncate">
               {activeTab === 'venue_coordinator'
@@ -791,7 +717,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             </span>
           </div>
 
-          <div className="liquid-tap pointer-events-auto bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+          <div className="liquid-tap pointer-events-auto bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-2.5 py-1.5 rounded-full shadow-sm flex items-center gap-1">
             <button
               onClick={() => setIsDarkMode(!isDarkMode)}
               className="p-1.5 rounded-full text-slate-700 dark:text-amber-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all"
@@ -892,7 +818,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             {activeTab === 'notifications' && (
               <div className="space-y-4 w-full">
                 <div className="flex items-center justify-between">
-                  <div className="liquid-tap inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)]">
+                  <div className="liquid-tap inline-flex items-center gap-2 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm">
                     <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
@@ -908,7 +834,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {notifications.map((n) => (
                     <div
                       key={n.id}
-                      className="liquid-tap p-5 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] transition-all w-full flex items-start justify-between gap-3"
+                      className="liquid-tap p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -931,7 +857,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             {/* =============================================================== */}
             {activeTab === 'history' && (
               <div className="space-y-4 w-full">
-                <div className="liquid-tap inline-flex items-center gap-2 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] mb-2">
+                <div className="liquid-tap inline-flex items-center gap-2 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm mb-2">
                   <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -942,7 +868,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {eventHistory.map((h) => (
                     <div
                       key={h.id}
-                      className="liquid-tap p-5 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
+                      className="liquid-tap p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
                     >
                       <div className="space-y-1">
                         <h4 className="font-bold text-lg text-slate-900 dark:text-white">{h.title}</h4>
@@ -967,7 +893,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               <div className="space-y-6 w-full">
                 {/* Header Pill */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)]">
+                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm">
                     <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
@@ -988,7 +914,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {venueRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="liquid-tap p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] space-y-4 transition-all"
+                      className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4 transition-all"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
                         <div>
@@ -1054,7 +980,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                     {venuesList.map((venue, idx) => (
                       <div
                         key={idx}
-                        className="liquid-tap p-4 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] flex items-center justify-between"
+                        className="liquid-tap p-4 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm flex items-center justify-between"
                       >
                         <div className="space-y-0.5">
                           <h5 className="font-bold text-sm text-slate-900 dark:text-white">{venue.name}</h5>
@@ -1077,7 +1003,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               <div className="space-y-6 w-full">
                 {/* Header Pill */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)]">
+                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm">
                     <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
@@ -1099,7 +1025,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {clubProposals.map((prop) => (
                     <div
                       key={prop.id}
-                      className="liquid-tap p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] space-y-4"
+                      className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
                     >
                       {/* Format Header: Club Name -- Event Name */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -1195,7 +1121,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
               <div className="space-y-6 w-full">
                 {/* Header Pill */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)]">
+                  <div className="liquid-tap inline-flex items-center gap-2.5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm">
                     <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                     </svg>
@@ -1217,7 +1143,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {eventInChargeProposals.map((prop) => (
                     <div
                       key={prop.id}
-                      className="liquid-tap p-5 rounded-3xl bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] space-y-4"
+                      className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
                     >
                       {/* Format Header: Club Name -- Event Name */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -1309,7 +1235,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
             {/* =============================================================== */}
             {activeTab === 'profile' && (
               <div className="space-y-6 w-full">
-                <div className="liquid-tap inline-flex items-center gap-2.5 bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-4 py-2 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] mb-2">
+                <div className="liquid-tap inline-flex items-center gap-2.5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm mb-2">
                   <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
@@ -1317,7 +1243,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                 </div>
 
                 {/* Profile Card */}
-                <div className="liquid-tap flex flex-col items-center bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 p-8 rounded-3xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] text-center relative w-full">
+                <div className="liquid-tap flex flex-col items-center bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 p-8 rounded-3xl shadow-sm text-center relative w-full">
                   <div className="relative mb-4">
                     <img src={facultyInfo.avatar} alt="Faculty" className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400" />
                   </div>
@@ -1340,7 +1266,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                       setRoleConfigTriggerRect(e.currentTarget.getBoundingClientRect());
                       setShowRoleConfigModal(true);
                     }}
-                    className={`liquid-tap w-full bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] hover:border-amber-400/50 transition-all duration-300 box-border ${
+                    className={`liquid-tap w-full bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 box-border ${
                       showRoleConfigModal ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
                     }`}
                   >
@@ -1356,7 +1282,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                       setPasswordTriggerRect(e.currentTarget.getBoundingClientRect());
                       setShowEditPassword(true);
                     }}
-                    className={`liquid-tap w-full bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.3)] hover:border-amber-400/50 transition-all duration-300 box-border ${
+                    className={`liquid-tap w-full bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 box-border ${
                       showEditPassword ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
                     }`}
                   >
@@ -1370,7 +1296,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
                   {onLogout && (
                     <button
                       onClick={onLogout}
-                      className="liquid-tap w-full bg-rose-500/10 backdrop-blur-[7px] backdrop-saturate-150 border border-rose-500/20 text-rose-600 dark:text-rose-400 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:bg-rose-500/20 shadow-md transition-all box-border"
+                      className="liquid-tap w-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 px-6 py-4.5 rounded-full flex items-center justify-between font-semibold text-sm hover:bg-rose-500/20 shadow-sm transition-all box-border"
                     >
                       <span className="flex items-center gap-3">
                         <svg className="w-5 h-5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1613,7 +1539,7 @@ const FacultyHome = ({ faculty, onLogout, onSwitchToStudent }) => {
       {/* APPLE LIQUID GLASS FLOATING MOBILE NAVIGATION BAR */}
       {/* ========================================================================= */}
       <div className="lg:hidden fixed bottom-5 left-0 right-0 z-50 flex justify-center pointer-events-none w-full px-4">
-        <nav className="relative w-full max-w-sm pointer-events-auto bg-white/35 dark:bg-[#181a20]/50 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 p-1.5 flex items-center justify-around rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_12px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+        <nav className="relative w-full max-w-sm pointer-events-auto bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 p-1.5 flex items-center justify-around rounded-full shadow-lg overflow-hidden">
           {/* Notifications */}
           <button
             onClick={() => handleTabSwitch('notifications', 'mobile')}

@@ -25,17 +25,33 @@ export default function MorphModal({
   const backdropAnimRef = useRef(null);
   const deltaRef = useRef(null);
 
-  // Synchronize open / close lifecycle
+  // Synchronize open / close lifecycle and lock background scroll
   useEffect(() => {
     if (isOpen) {
       setIsMounted(true);
       setIsClosing(false);
+      const prevBodyOverflow = document.body.style.overflow;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+
+      return () => {
+        document.body.style.overflow = prevBodyOverflow || '';
+        document.documentElement.style.overflow = prevHtmlOverflow || '';
+      };
     } else if (isMounted && !isClosing) {
       setIsClosing(true);
       setContentVisible(false);
     }
   }, [isOpen]);
+
+  // Clean up scroll lock on unmount
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, []);
 
   // Handle Escape key
   useEffect(() => {
@@ -175,24 +191,39 @@ export default function MorphModal({
       setIsMounted(false);
       setIsClosing(false);
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
 
     return () => {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     };
   }, [isClosing]);
 
   if (!isMounted) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-auto overscroll-contain"
+      onWheel={(e) => {
+        if (!e.target.closest('.overflow-y-auto, .overflow-auto')) {
+          e.preventDefault();
+        }
+      }}
+    >
       {/* Backdrop */}
       <div
         ref={backdropRef}
         onClick={() => {
           if (!isClosing) onClose();
         }}
-        className={`fixed inset-0 ${backdropClassName} cursor-pointer`}
+        onWheel={(e) => {
+          e.preventDefault();
+        }}
+        onTouchMove={(e) => {
+          e.preventDefault();
+        }}
+        className={`fixed inset-0 ${backdropClassName} cursor-pointer touch-none`}
       />
 
       {/* Morphing Modal Card */}
@@ -202,10 +233,10 @@ export default function MorphModal({
           transformOrigin: 'center center',
           willChange: 'transform, border-radius, opacity'
         }}
-        className={`relative z-10 w-full ${maxWidth} overflow-hidden shadow-2xl ${className}`}
+        className={`relative z-10 w-full ${maxWidth} shadow-2xl overscroll-contain flex flex-col ${className}`}
       >
         <div
-          className="w-full h-full transition-opacity duration-200 ease-out"
+          className="w-full h-full flex flex-col flex-1 min-h-0 transition-opacity duration-200 ease-out"
           style={{
             opacity: contentVisible && !isClosing ? 1 : 0
           }}
