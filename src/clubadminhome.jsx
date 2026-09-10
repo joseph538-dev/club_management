@@ -3186,43 +3186,25 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
       {/* TOP HEADER BAR */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
-        {/* BRAND LOGO PILL (IPHONE LIQUID GLASS) */}
-        <div
-          className={`pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 h-11 rounded-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center transition-all duration-300 ease-in-out transform-gpu ${
-            isCollapsed
-              ? 'md:w-14 md:justify-center md:px-0 px-3.5 gap-2.5'
-              : 'md:w-60 md:justify-between md:px-3.5 px-3.5 gap-2.5'
-          }`}
-        >
-          {/* Desktop Collapsed View: Centered Hamburger Toggle */}
-          {isCollapsed && (
-            <button
-              onClick={() => setIsCollapsed(false)}
-              className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer w-full h-full items-center justify-center"
-              title="Expand Sidebar"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-          )}
+        {/* BRAND LOGO PILL (FIXED & ROUNDED-FULL LIKE STUDENT HOME) */}
+        <div className="pointer-events-auto liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 h-11 px-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max transform-gpu">
+          <button
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 hover:text-amber-500 cursor-pointer shrink-0"
+            title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            aria-label="Toggle Sidebar Menu"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
 
-          {/* Desktop Expanded & Mobile View: Full Content */}
-          <div className={`items-center gap-2.5 min-w-0 ${isCollapsed ? 'flex md:hidden' : 'flex'}`}>
-            <button
-              onClick={() => setIsCollapsed(true)}
-              className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer p-0.5 items-center justify-center shrink-0"
-              title="Collapse Sidebar"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-
+          <div
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="flex items-center gap-2 pr-2 shrink-0 cursor-pointer select-none"
+          >
             <img src={appLogo} alt="Hive" className="w-6 h-6 object-contain shrink-0" />
-            <span className="font-black text-base md:text-lg tracking-tight text-slate-900 dark:text-white truncate">
-              Hive
-            </span>
+            <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Hive</span>
           </div>
         </div>
 
@@ -3316,7 +3298,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             if (onCreateEvent) onCreateEvent();
             else setShowCreateModal(true);
           }}
-          className={`w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-2xl p-3 border border-amber-300/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
+          className={`w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-full p-3 border border-amber-300/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
             isCollapsed ? 'h-11 px-0' : 'h-11 px-4'
           } ${showCreateModal ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'}`}
           title="Create Event"
@@ -3336,11 +3318,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               top: rect.top,
               width: rect.width,
               height: rect.height,
-              borderRadius: '16px'
+              borderRadius: '9999px'
             });
             setShowVenueModal(true);
           }}
-          className={`w-full bg-white/40 dark:bg-white/[0.12] hover:bg-amber-400/20 dark:hover:bg-amber-400/15 text-slate-800 dark:text-slate-100 font-bold rounded-2xl p-3 border border-white/60 dark:border-white/20 hover:border-amber-400/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.2)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer backdrop-blur-[8px] backdrop-saturate-150 ${
+          className={`w-full bg-white/40 dark:bg-white/[0.12] hover:bg-amber-400/20 dark:hover:bg-amber-400/15 text-slate-800 dark:text-slate-100 font-bold rounded-full p-3 border border-white/60 dark:border-white/20 hover:border-amber-400/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.2)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer backdrop-blur-[8px] backdrop-saturate-150 ${
             isCollapsed ? 'h-11 px-0' : 'h-11 px-4'
           } ${showVenueModal ? 'opacity-0 scale-90 pointer-events-none' : 'opacity-100 scale-100'}`}
           title="View Venue"
@@ -3355,7 +3337,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] relative flex flex-col transform-gpu">
           {desktopActiveIndex !== -1 && (
             <div
-              className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-2xl border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)]"
+              className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-full border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)]"
               style={{ top: `${8 + desktopActiveIndex * 48}px` }}
             />
           )}
@@ -3369,7 +3351,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   onClick={() => {
                     handleTabSwitch(item.id, 'desktop');
                   }}
-                  className={`liquid-tap h-10 px-2.5 rounded-2xl flex items-center transition-colors cursor-pointer ${
+                  className={`liquid-tap h-10 px-2.5 rounded-full flex items-center transition-colors cursor-pointer ${
                     isCollapsed ? 'justify-center' : 'justify-between'
                   } ${isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}
                   title={isCollapsed ? item.label : undefined}

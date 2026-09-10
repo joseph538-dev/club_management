@@ -4,6 +4,7 @@ import StudentHome from './student_home';
 import ClubAdminHome from './clubadminhome';
 import FacultyHome from './faculty_home';
 import PrincipalHome from './principal_home';
+import CollegeAdminHome from './college_admin_home';
 
 const MOCK_STUDENT = {
   name: 'Devan M.',
@@ -59,6 +60,16 @@ const PAGES = [
     icon: (
       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+      </svg>
+    )
+  },
+  {
+    id: 'college_admin',
+    label: 'College Admin',
+    shortLabel: 'Col Admin',
+    icon: (
+      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
     )
   },
@@ -187,6 +198,12 @@ function App() {
           onLogout={handleLogout}
           onSwitchToFaculty={() => setCurrentPage('faculty')}
           onSwitchToStudent={() => setCurrentPage('student_home')}
+        />
+      )}
+
+      {currentPage === 'college_admin' && (
+        <CollegeAdminHome
+          onLogout={handleLogout}
         />
       )}
 
