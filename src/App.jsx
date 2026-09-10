@@ -97,7 +97,7 @@ const PAGES = [
 
 function App() {
   const [currentPage, setCurrentPage] = useState(() => {
-    return localStorage.getItem('hive_debug_page') || 'club_admin';
+    return localStorage.getItem('hive_debug_page') || 'college_admin';
   });
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(true);
   const [currentStudent, setCurrentStudent] = useState(MOCK_STUDENT);
