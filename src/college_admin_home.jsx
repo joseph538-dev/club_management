@@ -1,55 +1,7 @@
+
 import { useState, useEffect, useMemo, useRef } from 'react';
-import MorphModal from './MorphModal';
 
 const appLogo = '/hive_logo.png';
-const defaultAdminPic = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200';
-
-const renderNotificationIcon = (type) => {
-  switch (type) {
-    case 'club':
-      return (
-        <div className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-        </div>
-      );
-    case 'venue':
-      return (
-        <div className="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-500 flex items-center justify-center shrink-0">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </div>
-      );
-    case 'student':
-      return (
-        <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-          </svg>
-        </div>
-      );
-    case 'staff':
-      return (
-        <div className="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-        </div>
-      );
-    case 'admin':
-    default:
-      return (
-        <div className="w-8 h-8 rounded-full bg-purple-500/15 text-purple-500 flex items-center justify-center shrink-0">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-        </div>
-      );
-  }
-};
 
 // ============================================================================
 // SILK-SMOOTH FADING TITLE COMPONENT (Matches Club Admin)
@@ -512,125 +464,6 @@ export default function CollegeAdminHome({ onLogout }) {
   const [students, setStudents] = useState(INITIAL_STUDENTS);
   const [staffList, setStaffList] = useState(INITIAL_STAFF);
 
-  // College Admin Profile & Password States
-  const [adminProfilePic, setAdminProfilePic] = useState(defaultAdminPic);
-  const profilePicInputRef = useRef(null);
-  const [showChangePassword, setShowChangePassword] = useState(false);
-  const [passwordForm, setPasswordForm] = useState({
-    oldPassword: '',
-    newPassword: '',
-    confirmPassword: ''
-  });
-  const [passwordStatus, setPasswordStatus] = useState({ type: '', message: '' });
-  const [showCurrentPw, setShowCurrentPw] = useState(false);
-  const [showNewPw, setShowNewPw] = useState(false);
-  const [showConfirmPw, setShowConfirmPw] = useState(false);
-
-  const handleProfilePicChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setAdminProfilePic(url);
-      showToast('Profile photo updated!');
-    }
-  };
-
-  const handleAdminPasswordSubmit = (e) => {
-    e.preventDefault();
-    if (!passwordForm.oldPassword) {
-      setPasswordStatus({ type: 'error', message: 'Please enter your current password' });
-      return;
-    }
-    if (passwordForm.newPassword.length < 6) {
-      setPasswordStatus({ type: 'error', message: 'New password must be at least 6 characters' });
-      return;
-    }
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordStatus({ type: 'error', message: 'New password and confirmation do not match' });
-      return;
-    }
-    setPasswordStatus({ type: 'success', message: 'Admin password updated successfully!' });
-    showToast('Admin password updated successfully!');
-    setTimeout(() => {
-      setShowChangePassword(false);
-      setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-      setPasswordStatus({ type: '', message: '' });
-    }, 1200);
-  };
-
-  // Notifications State & Modal (Matches Club Admin)
-  const [showNotificationsModal, setShowNotificationsModal] = useState(false);
-  const [notificationTriggerRect, setNotificationTriggerRect] = useState(null);
-  const [notifications, setNotifications] = useState([
-    {
-      id: 'notif-1',
-      type: 'club',
-      title: 'New Club Approval Request',
-      message: 'Design Hive submitted registration dossier & faculty advisor clearances for sanction.',
-      time: '12m ago',
-      unread: true,
-      category: 'Clubs'
-    },
-    {
-      id: 'notif-2',
-      type: 'venue',
-      title: 'Auditorium Maintenance Alert',
-      message: 'APJ Abdul Kalam Block AV setup scheduled for maintenance window tomorrow.',
-      time: '35m ago',
-      unread: true,
-      category: 'Venues'
-    },
-    {
-      id: 'notif-3',
-      type: 'student',
-      title: 'Student Batch Verification Completed',
-      message: '142 incoming engineering scholars successfully imported & assigned default credentials.',
-      time: '2h ago',
-      unread: true,
-      category: 'Students'
-    },
-    {
-      id: 'notif-4',
-      type: 'staff',
-      title: 'Faculty Role Delegated',
-      message: 'Dr. Sarah Jenkins confirmed appointment as Chief Club Advisor for Robotics Society.',
-      time: '5h ago',
-      unread: false,
-      category: 'Staff'
-    },
-    {
-      id: 'notif-5',
-      type: 'admin',
-      title: 'Semester Master Calendar Cleared',
-      message: 'Office of the Principal cleared the unified institutional campus calendar for Q1 2026.',
-      time: '1d ago',
-      unread: false,
-      category: 'Institution'
-    }
-  ]);
-
-  const unreadNotifsCount = notifications.filter(n => n.unread).length;
-
-  const markAllNotificationsAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
-  };
-
-  const toggleNotificationRead = (id) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, unread: !n.unread } : n));
-  };
-
-  const handleOpenNotifications = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setNotificationTriggerRect({
-      left: rect.left,
-      top: rect.top,
-      width: rect.width,
-      height: rect.height,
-      borderRadius: '9999px'
-    });
-    setShowNotificationsModal(true);
-  };
-
   // Modals state
   const [isAddClubOpen, setIsAddClubOpen] = useState(false);
   const [newClubForm, setNewClubForm] = useState({
@@ -801,19 +634,13 @@ export default function CollegeAdminHome({ onLogout }) {
     else if (activeTab === 'venues') setIsAddVenueOpen(true);
     else if (activeTab === 'students') setIsAddStudentOpen(true);
     else if (activeTab === 'staff') setIsAddStaffOpen(true);
-    else if (activeTab === 'profile') {
-      setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-      setPasswordStatus({ type: '', message: '' });
-      setShowChangePassword(true);
-    }
   };
 
   const getPrimaryActionLabel = () => {
     if (activeTab === 'clubs') return 'Add Club';
     if (activeTab === 'venues') return 'Add Venue';
     if (activeTab === 'students') return 'Add Student';
-    if (activeTab === 'staff') return 'Add Staff';
-    return 'Change Password';
+    return 'Add Staff';
   };
 
   // --------------------------------------------------------------------------
@@ -1124,29 +951,45 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* TOP HEADER BAR (EXACT CLUB ADMIN LIQUID GLASS PILL)                   */}
       {/* ===================================================================== */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
-        {/* BRAND LOGO PILL (FIXED & ROUNDED-FULL LIKE STUDENT HOME) */}
-        <div className="pointer-events-auto liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 h-11 px-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max transform-gpu">
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 hover:text-amber-500 cursor-pointer shrink-0"
-            title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            aria-label="Toggle Sidebar Menu"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+        {/* BRAND LOGO PILL */}
+        <div
+          className={`pointer-events-auto bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 h-11 rounded-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center transition-all duration-300 ease-in-out transform-gpu ${
+            isCollapsed
+              ? 'md:w-14 md:justify-center md:px-0 px-3.5 gap-2.5'
+              : 'md:w-60 md:justify-between md:px-3.5 px-3.5 gap-2.5'
+          }`}
+        >
+          {isCollapsed && (
+            <button
+              onClick={() => setIsCollapsed(false)}
+              className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer w-full h-full items-center justify-center"
+              title="Expand Sidebar"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
 
-          <div
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex items-center gap-2 pr-2 shrink-0 cursor-pointer select-none"
-          >
-            <img src={appLogo} alt="Hive" className="w-5 h-5 object-contain shrink-0" />
-            <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Hive</span>
+          <div className={`items-center gap-2.5 min-w-0 ${isCollapsed ? 'flex md:hidden' : 'flex'}`}>
+            <button
+              onClick={() => setIsCollapsed(true)}
+              className="hidden md:flex text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer p-0.5 items-center justify-center shrink-0"
+              title="Collapse Sidebar"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
+            <img src={appLogo} alt="Hive" className="w-6 h-6 object-contain shrink-0" />
+            <span className="font-black text-base md:text-lg tracking-tight text-slate-900 dark:text-white truncate">
+              Hive
+            </span>
           </div>
         </div>
 
-        {/* MOBILE TOP RIGHT: THEME & PROFILE */}
+        {/* MOBILE TOP RIGHT: THEME & LOGOUT */}
         <div className="md:hidden pointer-events-auto flex items-center gap-2">
           <div className="liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 px-2 py-1.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] flex items-center gap-1.5">
             <button
@@ -1164,38 +1007,7 @@ export default function CollegeAdminHome({ onLogout }) {
                 </svg>
               )}
             </button>
-
-            {/* VERTICAL DIVIDER */}
-            <div className="w-[1px] h-3.5 bg-slate-300 dark:bg-white/20" />
-
-            {/* NOTIFICATION BELL */}
-            <button
-              onClick={handleOpenNotifications}
-              className="p-1 rounded-full text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors relative cursor-pointer"
-              title="Notifications"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              {unreadNotifsCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
-              )}
-            </button>
           </div>
-
-          {/* PROFILE PILL */}
-          <button
-            onClick={() => {
-              setActiveTab('profile');
-              setSearchQuery('');
-            }}
-            className={`liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 p-1 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer transform-gpu ${
-              activeTab === 'profile' ? 'ring-2 ring-amber-400' : ''
-            }`}
-            title="Admin Profile"
-          >
-            <img src={adminProfilePic} alt="Admin Profile" className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0" />
-          </button>
         </div>
       </header>
 
@@ -1207,7 +1019,7 @@ export default function CollegeAdminHome({ onLogout }) {
         {/* PRIMARY ACTION BUTTON (AMBER PILL BUTTON) */}
         <button
           onClick={handlePrimaryActionClick}
-          className={`w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-full p-3 border border-amber-300/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
+          className={`w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-2xl p-3 border border-amber-300/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
             isCollapsed ? 'h-11 px-0' : 'h-11 px-4'
           }`}
           title={getPrimaryActionLabel()}
@@ -1223,7 +1035,7 @@ export default function CollegeAdminHome({ onLogout }) {
         <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] relative flex flex-col transform-gpu">
           {desktopActiveIndex !== -1 && (
             <div
-              className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-full border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)]"
+              className="liquid-slide-vertical absolute left-2 right-2 h-10 bg-amber-400 rounded-2xl border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)]"
               style={{ top: `${8 + desktopActiveIndex * 48}px` }}
             />
           )}
@@ -1238,7 +1050,7 @@ export default function CollegeAdminHome({ onLogout }) {
                     setActiveTab(item.id);
                     setSearchQuery('');
                   }}
-                  className={`liquid-tap h-10 px-2.5 rounded-full flex items-center transition-colors cursor-pointer ${
+                  className={`liquid-tap h-10 px-2.5 rounded-2xl flex items-center transition-colors cursor-pointer ${
                     isCollapsed ? 'justify-center' : 'justify-between'
                   } ${isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}`}
                   title={isCollapsed ? item.label : undefined}
@@ -1259,10 +1071,10 @@ export default function CollegeAdminHome({ onLogout }) {
         </div>
       </aside>
 
-      {/* DESKTOP BOTTOM-LEFT FIXED CONTROLS: 2 SEPARATE PILLS (PILL 1: THEME, PILL 2: PROFILE) */}
+      {/* DESKTOP BOTTOM-LEFT FIXED CONTROLS: THEME & LOGOUT */}
       <div className={`hidden md:flex fixed left-4 bottom-4 z-30 flex-col gap-2 transition-all duration-300 ${isCollapsed ? 'w-14' : 'w-60'}`}>
-        {/* PILL 1: THEME TOGGLE & NOTIFICATIONS */}
         <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex flex-col gap-1 transform-gpu">
+          {/* THEME TOGGLE */}
           <button
             onClick={() => setIsDarkMode(!isDarkMode)}
             className={`liquid-tap h-9 px-2.5 rounded-2xl flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer ${
@@ -1288,65 +1100,27 @@ export default function CollegeAdminHome({ onLogout }) {
             )}
           </button>
 
-          {/* NOTIFICATION BUTTON */}
-          <button
-            onClick={handleOpenNotifications}
-            className={`liquid-tap h-9 px-2.5 rounded-2xl flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer relative ${
-              isCollapsed ? 'justify-center' : 'justify-between'
-            }`}
-            title="Notifications"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-5 h-5 shrink-0 flex items-center justify-center relative">
+          {/* LOGOUT */}
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className={`liquid-tap h-9 px-2.5 rounded-2xl flex items-center gap-3 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer ${
+                isCollapsed ? 'justify-center' : 'justify-start'
+              }`}
+              title="Sign Out"
+            >
+              <div className="w-5 h-5 shrink-0 flex items-center justify-center">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
-                {unreadNotifsCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900" />
-                )}
               </div>
               {!isCollapsed && (
                 <span className="text-xs font-black tracking-tight truncate">
-                  Notifications
+                  Sign Out
                 </span>
               )}
-            </div>
-            {!isCollapsed && unreadNotifsCount > 0 && (
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                {unreadNotifsCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        {/* PILL 2: COLLEGE ADMIN PROFILE SEPARATE PILL */}
-        <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] transform-gpu">
-          <button
-            onClick={() => {
-              setActiveTab('profile');
-              setSearchQuery('');
-            }}
-            className={`liquid-tap h-10 px-2 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 transition-colors w-full ${
-              isCollapsed ? 'justify-center' : 'justify-start'
-            } ${activeTab === 'profile' ? 'bg-amber-400/20 dark:bg-amber-400/25 ring-1 ring-amber-400/50' : ''}`}
-            title="College Admin Profile"
-          >
-            <img
-              src={adminProfilePic}
-              alt="Admin Profile"
-              className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-400 shrink-0"
-            />
-            {!isCollapsed && (
-              <div className="flex flex-col text-left overflow-hidden min-w-0">
-                <span className="text-xs font-black text-slate-900 dark:text-white leading-tight truncate">
-                  College Admin
-                </span>
-                <span className="text-[10px] font-bold text-amber-500 leading-tight">
-                  Admin Profile
-                </span>
-              </div>
-            )}
-          </button>
+            </button>
+          )}
         </div>
       </div>
 
@@ -1436,194 +1210,7 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* MAIN CONTENT AREA (MATCHES CLUB ADMIN MARGINS, PADDING, HEADERS)      */}
       {/* ===================================================================== */}
       <main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 pb-28 md:pb-6 min-h-screen flex flex-col px-4 sm:px-6`}>
-        {activeTab === 'profile' ? (
-          /* DEDICATED COLLEGE ADMIN PROFILE VIEW (EXACT MATCH TO CLUB ADMIN) */
-          <div key="profile-tab" className="w-full flex-1 flex flex-col space-y-4 max-w-3xl mx-auto pb-8 animate-card-cascade">
-            {/* Header Pill & Back Action */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start transition-all duration-300">
-                <FadingTitle title="College Admin Profile" count="Super Admin" />
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('clubs');
-                  setSearchQuery('');
-                }}
-                className="liquid-tap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] border border-white/60 dark:border-white/20 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer shadow-sm"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Back to Dashboard
-              </button>
-            </div>
-
-            {/* Profile Hero Card */}
-            <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 dark:border-white/10 text-center relative overflow-hidden bg-white dark:bg-[#1e2024]">
-              {/* Soft ambient yellow blur glow */}
-              <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-amber-400/15 dark:bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-
-              {/* Profile Avatar with Edit Overlay Button */}
-              <div className="relative inline-block mx-auto mb-4 group">
-                <img
-                  src={adminProfilePic}
-                  alt="Admin Profile"
-                  className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400 mx-auto shadow-xl transition-all duration-300 group-hover:brightness-95"
-                />
-                <label
-                  htmlFor="admin-pic-upload"
-                  className="liquid-tap absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-lg transition-all active:scale-95 border-2 border-white dark:border-slate-900"
-                  title="Change Profile Picture"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </label>
-                <input
-                  id="admin-pic-upload"
-                  ref={profilePicInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleProfilePicChange}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex items-center justify-center gap-2">
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                    College Administration
-                  </h2>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                    Super Admin
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-amber-500">
-                  Government Engineering College, Thrissur
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-300 max-w-md mx-auto pt-1 leading-relaxed">
-                  Central supervisory administrator portal. Complete operational jurisdiction over institutional student organizations, campus auditorium allocations, and faculty advisories.
-                </p>
-              </div>
-
-              {/* Institutional Stats Counters */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-200/60 dark:border-white/10">
-                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-900 dark:text-white">{clubs.length}</p>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Clubs</p>
-                </div>
-                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-900 dark:text-white">{venues.length}</p>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Venues</p>
-                </div>
-                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-900 dark:text-white">{students.length}</p>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Students</p>
-                </div>
-                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
-                  <p className="text-2xl font-black text-slate-900 dark:text-white">{staffList.length}</p>
-                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Staff</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Profile Options / Actions List (Account Settings) */}
-            <div className="space-y-3 w-full">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2">
-                Account Settings
-              </h3>
-
-              {/* Option 0: Notifications */}
-              <button
-                type="button"
-                onClick={handleOpenNotifications}
-                className="liquid-tap w-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
-              >
-                <span className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform relative">
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                    {unreadNotifsCount > 0 && (
-                      <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#1e2024]" />
-                    )}
-                  </div>
-                  <div className="text-left">
-                    <p className="font-bold text-slate-900 dark:text-white leading-tight">Notifications</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                      {unreadNotifsCount > 0 ? `${unreadNotifsCount} pending administrative update${unreadNotifsCount > 1 ? 's' : ''}` : 'System notices, venue alerts & club updates'}
-                    </p>
-                  </div>
-                </span>
-                <div className="flex items-center gap-2">
-                  {unreadNotifsCount > 0 && (
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                      {unreadNotifsCount} new
-                    </span>
-                  )}
-                  <svg className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </button>
-
-              {/* Option 1: Change Password */}
-              <button
-                type="button"
-                onClick={() => {
-                  setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-                  setPasswordStatus({ type: '', message: '' });
-                  setShowChangePassword(true);
-                }}
-                className="liquid-tap w-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
-              >
-                <span className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                  </div>
-                  <div className="text-left">
-                    <p className="font-bold text-slate-900 dark:text-white leading-tight">Change Password</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Update super-admin security credentials</p>
-                  </div>
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-amber-500 hidden sm:inline">Modify</span>
-                  <svg className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </button>
-
-              {/* Option 2: Sign Out / Log Out */}
-              {onLogout && (
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="liquid-tap w-full bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 shadow-sm transition-all cursor-pointer group"
-                >
-                  <span className="flex items-center gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                      </svg>
-                    </div>
-                    <div className="text-left">
-                      <p className="font-black leading-tight">Sign Out of College Admin</p>
-                      <p className="text-[11px] opacity-75 font-normal">Safely exit administrative portal and return to login</p>
-                    </div>
-                  </span>
-                  <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-4 w-full max-w-5xl mx-auto">
+        <div className="space-y-4 w-full max-w-5xl mx-auto">
           
           {/* FLOATING HEADER PILL & SEARCH BAR */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2106,7 +1693,6 @@ export default function CollegeAdminHome({ onLogout }) {
           )}
 
         </div>
-        )}
       </main>
 
       {/* ===================================================================== */}
@@ -2717,222 +2303,6 @@ export default function CollegeAdminHome({ onLogout }) {
           </div>
         </div>
       )}
-
-      {/* 12. CHANGE ADMIN PASSWORD MODAL */}
-      {showChangePassword && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-black text-base text-slate-900 dark:text-white leading-tight">Change Password</h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">Update super-admin access key</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowChangePassword(false);
-                  setPasswordStatus({ type: '', message: '' });
-                }}
-                className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            {passwordStatus.message && (
-              <div className={`p-2.5 rounded-xl text-xs font-bold ${
-                passwordStatus.type === 'success'
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
-              }`}>
-                {passwordStatus.message}
-              </div>
-            )}
-
-            <form onSubmit={handleAdminPasswordSubmit} className="space-y-3.5 mt-2">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
-                <div className="relative">
-                  <input
-                    type={showCurrentPw ? 'text' : 'password'}
-                    required
-                    value={passwordForm.oldPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPw(!showCurrentPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
-                  >
-                    {showCurrentPw ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
-                <div className="relative">
-                  <input
-                    type={showNewPw ? 'text' : 'password'}
-                    required
-                    value={passwordForm.newPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPw(!showNewPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
-                  >
-                    {showNewPw ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Password</label>
-                <div className="relative">
-                  <input
-                    type={showConfirmPw ? 'text' : 'password'}
-                    required
-                    value={passwordForm.confirmPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPw(!showConfirmPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
-                  >
-                    {showConfirmPw ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="text-[11px] text-slate-400 pt-1">
-                Must be at least 6 characters
-              </div>
-
-              <button
-                type="submit"
-                className="liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black py-3 rounded-xl transition-all mt-2 cursor-pointer shadow-md"
-              >
-                Update Password
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* NOTIFICATIONS MODAL (FLUID MORPH FROM NOTIFICATION BELL) */}
-      <MorphModal
-        isOpen={showNotificationsModal}
-        onClose={() => setShowNotificationsModal(false)}
-        triggerRect={notificationTriggerRect}
-        maxWidth="max-w-md"
-        className="glass-card rounded-3xl p-5 border border-white/60 dark:border-white/20 bg-white/90 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl"
-      >
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10 mb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
-                Notifications
-              </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                {unreadNotifsCount > 0 ? `${unreadNotifsCount} unread notification${unreadNotifsCount > 1 ? 's' : ''}` : 'All caught up!'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {unreadNotifsCount > 0 && (
-              <button
-                type="button"
-                onClick={markAllNotificationsAsRead}
-                className="text-[11px] font-bold text-amber-500 hover:text-amber-600 dark:hover:text-amber-400 px-2 py-1 rounded-lg hover:bg-amber-400/10 transition-colors cursor-pointer"
-              >
-                Mark all read
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowNotificationsModal(false)}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Notifications List */}
-        <div className="space-y-2 max-h-[60vh] overflow-y-auto overscroll-contain custom-scrollbar pr-1">
-          {notifications.length === 0 ? (
-            <div className="text-center py-8 text-slate-400">
-              <svg className="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-              </svg>
-              <p className="text-xs font-semibold">No notifications yet</p>
-            </div>
-          ) : (
-            notifications.map((notif) => (
-              <div
-                key={notif.id}
-                onClick={() => toggleNotificationRead(notif.id)}
-                className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 relative ${
-                  notif.unread
-                    ? 'bg-amber-500/5 dark:bg-amber-400/5 border-amber-400/30 hover:border-amber-400/50'
-                    : 'bg-white/50 dark:bg-white/[0.03] border-slate-200/70 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10'
-                }`}
-              >
-                {renderNotificationIcon(notif.type)}
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span className="text-xs font-black text-slate-900 dark:text-white truncate">
-                      {notif.title}
-                    </span>
-                    <span className="text-[10px] text-slate-400 shrink-0 font-medium">
-                      {notif.time}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                    {notif.message}
-                  </p>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
-                      {notif.category}
-                    </span>
-                    {notif.unread && (
-                      <span className="text-[9px] font-bold text-amber-500 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" />
-                        Unread
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </MorphModal>
 
     </div>
   );

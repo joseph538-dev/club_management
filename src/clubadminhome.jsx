@@ -2052,12 +2052,14 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const mobileActiveIndex = mobileNavItems.findIndex((i) => i.id === activeTab);
 
   // Default coordinate offsets for all 4 mobile tabs across the symmetrical split downbars (2 on left, 2 on right)
-  const MOBILE_TAB_OFFSETS = [6, 48, 162, 204];
+  const MOBILE_TAB_OFFSETS = [7, 63, 197, 254];
   const [mobileIndicatorLeft, setMobileIndicatorLeft] = useState(() => {
     const idx = mobileNavItems.findIndex((i) => i.id === activeTab);
-    return idx >= 0 && idx < MOBILE_TAB_OFFSETS.length ? MOBILE_TAB_OFFSETS[idx] : 6;
+    return idx >= 0 && idx < MOBILE_TAB_OFFSETS.length ? MOBILE_TAB_OFFSETS[idx] : 7;
   });
-  const [mobileIndicatorWidth, setMobileIndicatorWidth] = useState(36);
+  const [mobileIndicatorTop, setMobileIndicatorTop] = useState(6);
+  const [mobileIndicatorWidth, setMobileIndicatorWidth] = useState(44);
+  const [mobileIndicatorHeight, setMobileIndicatorHeight] = useState(44);
 
   useEffect(() => {
     const updatePosition = () => {
@@ -2069,15 +2071,23 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           const btnRect = btn.getBoundingClientRect();
           const barRect = bar.getBoundingClientRect();
           setMobileIndicatorLeft(btnRect.left - barRect.left);
+          setMobileIndicatorTop(btnRect.top - barRect.top);
           setMobileIndicatorWidth(btnRect.width);
+          setMobileIndicatorHeight(btnRect.height);
         } else if (idx < MOBILE_TAB_OFFSETS.length) {
           setMobileIndicatorLeft(MOBILE_TAB_OFFSETS[idx]);
         }
       }
     };
     updatePosition();
+    const rafId = requestAnimationFrame(updatePosition);
+    const timer = setTimeout(updatePosition, 50);
     window.addEventListener('resize', updatePosition);
-    return () => window.removeEventListener('resize', updatePosition);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+      window.removeEventListener('resize', updatePosition);
+    };
   }, [activeTab]);
 
   useEffect(() => {
@@ -3098,7 +3108,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         }
 
         .liquid-slide-horizontal {
-          transition: left 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88), width 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88);
+          transition: left 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88), width 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88), top 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88), height 0.38s cubic-bezier(0.5, 1.6, 0.3, 0.88);
         }
 
         /* Event History Switch Fluid Liquid Glass Entrance */
@@ -3465,10 +3475,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       {!isChatOpen && (
         <div
           ref={mobileDownbarRef}
-          className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 select-none"
+          className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 select-none"
         >
           {/* LEFT DOWNBAR GLASS PILL BACKGROUND */}
-          <div className="w-[92px] sm:w-[104px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+          <div className="w-[114px] sm:w-[126px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
 
           {/* CENTER FLOATING CREATE EVENT (+) BUTTON */}
           <button
@@ -3484,26 +3494,28 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               if (onCreateEvent) onCreateEvent();
               else setShowCreateModal(true);
             }}
-            className={`relative z-30 w-12 h-12 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0 cursor-pointer border border-amber-300/60 transition-all duration-300 ${
+            className={`relative z-30 w-14 h-14 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0 cursor-pointer border border-amber-300/60 transition-all duration-300 ${
               showCreateModal ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-100 scale-100'
             }`}
             title="Create Event"
           >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
             </svg>
           </button>
 
           {/* RIGHT DOWNBAR GLASS PILL BACKGROUND (SYMMETRICAL 2-BUTTON PILL) */}
-          <div className="w-[92px] sm:w-[104px] h-12 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.15)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] shrink-0" />
+          <div className="w-[114px] sm:w-[126px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
 
           {/* SINGLE UNIFIED AMBER SLIDING INDICATOR (GLIDES SEAMLESSLY ACROSS BOTH PILLS) */}
           {mobileActiveIndex !== -1 && (
             <div
-              className="liquid-slide-horizontal absolute top-1.5 h-9 bg-amber-400 rounded-full border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_14px_rgba(245,158,11,0.45)] pointer-events-none z-10"
+              className="liquid-slide-horizontal absolute rounded-full bg-amber-400 border border-amber-300/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_4px_16px_rgba(245,158,11,0.45)] pointer-events-none z-10"
               style={{
                 left: `${mobileIndicatorLeft}px`,
+                top: `${mobileIndicatorTop}px`,
                 width: `${mobileIndicatorWidth}px`,
+                height: `${mobileIndicatorHeight}px`,
                 opacity: mobileActiveIndex === -1 ? 0 : 1
               }}
             />
@@ -3512,7 +3524,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           {/* INTERACTIVE BUTTONS LAYER (Z-20, SITS DIRECTLY ON TOP OF THE SLIDING AMBER INDICATOR) */}
           <div className="absolute inset-0 z-20 flex items-center pointer-events-none">
             {/* Left 2 Buttons */}
-            <div className="w-[92px] sm:w-[104px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
+            <div className="w-[114px] sm:w-[126px] h-14 flex items-center justify-around px-1.5 sm:px-2 pointer-events-auto">
               {navItemsLeft.map((item, idx) => {
                 const isActive = activeTab === item.id;
                 return (
@@ -3522,22 +3534,24 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     onClick={() => {
                       handleTabSwitch(item.id, 'mobile');
                     }}
-                    className={`liquid-tap relative z-20 w-9 sm:w-10 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`liquid-tap relative z-20 w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                     title={item.label}
                   >
-                    <div className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</div>
+                    <div className="w-6 h-6 shrink-0 flex items-center justify-center [&>svg]:w-5.5 [&>svg]:h-5.5 sm:[&>svg]:w-6 sm:[&>svg]:h-6">
+                      {item.icon}
+                    </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Center Spacer for Create Event Button */}
-            <div className="w-16 shrink-0 pointer-events-none" />
+            {/* Center Spacer for Create Event Button: matches gap-2.5 (10px) + button (56px) + gap-2.5 (10px) = 76px */}
+            <div className="w-[76px] shrink-0 pointer-events-none" />
 
             {/* Right 2 Buttons (Event History moved into Profile) */}
-            <div className="w-[92px] sm:w-[104px] flex items-center justify-around gap-0.5 sm:gap-1 p-1 sm:p-1.5 pointer-events-auto">
+            <div className="w-[114px] sm:w-[126px] h-14 flex items-center justify-around px-1.5 sm:px-2 pointer-events-auto">
               {mobileNavItemsRight.map((item, idx) => {
                 const isActive = activeTab === item.id;
                 return (
@@ -3547,12 +3561,14 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     onClick={() => {
                       handleTabSwitch(item.id, 'mobile');
                     }}
-                    className={`liquid-tap relative z-20 w-9 sm:w-10 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`liquid-tap relative z-20 w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                     title={item.label}
                   >
-                    <div className="w-5 h-5 shrink-0 flex items-center justify-center">{item.icon}</div>
+                    <div className="w-6 h-6 shrink-0 flex items-center justify-center [&>svg]:w-5.5 [&>svg]:h-5.5 sm:[&>svg]:w-6 sm:[&>svg]:h-6">
+                      {item.icon}
+                    </div>
                   </button>
                 );
               })}
