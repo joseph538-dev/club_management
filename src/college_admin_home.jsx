@@ -622,6 +622,37 @@ export default function CollegeAdminHome({ onLogout }) {
     reason: ''
   });
 
+  // Dedicated Club View & Popups State
+  const [selectedClubId, setSelectedClubId] = useState(null);
+
+  // Club Details / Edit Modal State
+  const [showClubDetailsModal, setShowClubDetailsModal] = useState(false);
+  const [clubDetailsTriggerRect, setClubDetailsTriggerRect] = useState(null);
+  const [isEditingClubDetails, setIsEditingClubDetails] = useState(false);
+  const [showClubPassword, setShowClubPassword] = useState(false);
+  const [editClubForm, setEditClubForm] = useState({
+    name: '',
+    dp: '',
+    clubId: '',
+    password: '',
+    description: '',
+    facultyAdvisor: ''
+  });
+
+  // Event Details Modal State
+  const [showEventDetailsModal, setShowEventDetailsModal] = useState(false);
+  const [selectedEventDetails, setSelectedEventDetails] = useState(null);
+  const [eventDetailsTriggerRect, setEventDetailsTriggerRect] = useState(null);
+
+  // Cancel Event Trigger Rect for MorphModal
+  const [cancelTriggerRect, setCancelTriggerRect] = useState(null);
+
+  // Primary Action Button Trigger Rect for MorphModal
+  const [primaryActionTriggerRect, setPrimaryActionTriggerRect] = useState(null);
+
+  // Generic Action Trigger Rect for MorphModal (Edit, Delete, Assign Role, Block, Password)
+  const [actionTriggerRect, setActionTriggerRect] = useState(null);
+
   const [isAddVenueOpen, setIsAddVenueOpen] = useState(false);
   const [newVenueForm, setNewVenueForm] = useState({
     name: '',
@@ -1486,7 +1517,163 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* MAIN CONTENT AREA (MATCHES CLUB ADMIN MARGINS, PADDING, HEADERS)      */}
       {/* ===================================================================== */}
       <main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 pb-28 md:pb-6 min-h-screen flex flex-col px-4 sm:px-6`}>
-        <div className="space-y-4 w-full max-w-5xl mx-auto">
+        {activeTab === 'profile' ? (
+          /* DEDICATED COLLEGE ADMIN PROFILE VIEW (EXACT MATCH TO CLUB ADMIN) */
+          <div key="profile-tab" className="w-full flex-1 flex flex-col space-y-4 max-w-3xl mx-auto pb-8 animate-card-cascade">
+            {/* Header Pill & Back Action */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start transition-all duration-300">
+                <FadingTitle title="College Admin Profile" count="Super Admin" />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('clubs');
+                  setSearchQuery('');
+                }}
+                className="liquid-tap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] border border-white/60 dark:border-white/20 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer shadow-sm"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Dashboard
+              </button>
+            </div>
+
+            {/* Profile Hero Card */}
+            <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xl border border-white/60 dark:border-white/10 text-center relative overflow-hidden bg-white dark:bg-[#1e2024]">
+              {/* Soft ambient yellow blur glow */}
+              <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-amber-400/15 dark:bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Profile Avatar with Edit Overlay Button */}
+              <div className="relative inline-block mx-auto mb-4 group">
+                <img
+                  src={adminProfilePic}
+                  alt="Admin Profile"
+                  className="w-28 h-28 rounded-full object-cover ring-4 ring-amber-400 mx-auto shadow-xl transition-all duration-300 group-hover:brightness-95"
+                />
+                <label
+                  htmlFor="admin-pic-upload"
+                  className="liquid-tap absolute bottom-0 right-0 p-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full cursor-pointer shadow-lg transition-all active:scale-95 border-2 border-white dark:border-slate-900"
+                  title="Change Profile Picture"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </label>
+                <input
+                  id="admin-pic-upload"
+                  ref={profilePicInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleProfilePicChange}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-center gap-2">
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                    College Administration
+                  </h2>
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                    Super Admin
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-amber-500">
+                  Government Engineering College, Thrissur
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-300 max-w-md mx-auto pt-1 leading-relaxed">
+                  Central supervisory administrator portal. Complete operational jurisdiction over institutional student organizations, campus auditorium allocations, and faculty advisories.
+                </p>
+              </div>
+
+              {/* Institutional Stats Counters */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-200/60 dark:border-white/10">
+                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">{clubs.length}</p>
+                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Clubs</p>
+                </div>
+                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">{venues.length}</p>
+                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Venues</p>
+                </div>
+                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">{students.length}</p>
+                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Students</p>
+                </div>
+                <div className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/5 text-center shadow-sm">
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">{staffList.length}</p>
+                  <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Staff</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Profile Options / Actions List (Account Settings) */}
+            <div className="space-y-3 w-full">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2">
+                Account Settings
+              </h3>
+
+              {/* Option 1: Change Password */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  if (e && e.currentTarget) {
+                    setPrimaryActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                  }
+                  setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
+                  setPasswordStatus({ type: '', message: '' });
+                  setShowChangePassword(true);
+                }}
+                className="liquid-tap w-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
+              >
+                <span className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                  </div>
+                  <div className="text-left">
+                    <p className="font-bold text-slate-900 dark:text-white leading-tight">Change Password</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Update super-admin security credentials</p>
+                  </div>
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-amber-500 hidden sm:inline">Modify</span>
+                  <svg className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
+
+              {/* Option 2: Sign Out / Log Out */}
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="liquid-tap w-full bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm hover:bg-red-500/20 shadow-sm transition-all cursor-pointer group"
+                >
+                  <span className="flex items-center gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                    </div>
+                    <div className="text-left">
+                      <p className="font-black leading-tight">Sign Out of College Admin</p>
+                      <p className="text-[11px] opacity-75 font-normal">Safely exit administrative portal and return to login</p>
+                    </div>
+                  </span>
+                  <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4 w-full max-w-5xl mx-auto">
           
           {/* FLOATING HEADER PILL & SEARCH BAR */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1961,12 +2148,15 @@ export default function CollegeAdminHome({ onLogout }) {
                   {/* Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/5 w-full sm:w-auto justify-end">
                     <button
-                      onClick={() => setAssignRoleModal({
-                        isOpen: true,
-                        staff,
-                        roleTitle: 'Venue Coordinator',
-                        roleTarget: ''
-                      })}
+                      onClick={(e) => {
+                        if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                        setAssignRoleModal({
+                          isOpen: true,
+                          staff,
+                          roleTitle: 'Venue Coordinator',
+                          roleTarget: venues[0]?.name || ''
+                        });
+                      }}
                       className="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:text-amber-300 text-xs font-bold transition-all cursor-pointer"
                     >
                       + Assign Role
@@ -1999,90 +2189,115 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* ===================================================================== */}
 
       {/* 1. ADD CLUB MODAL */}
-      {isAddClubOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Register New Club</h3>
-            <form onSubmit={handleAddClubSubmit} className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Club Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newClubForm.name}
-                  onChange={(e) => setNewClubForm({ ...newClubForm, name: e.target.value })}
-                  placeholder="e.g. ACM Chapter"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
-                  <select
-                    value={newClubForm.category}
-                    onChange={(e) => setNewClubForm({ ...newClubForm, category: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  >
-                    <option value="Technology">Technology</option>
-                    <option value="Bootcamp">Bootcamp</option>
-                    <option value="Workshop">Workshop</option>
-                    <option value="Conference">Conference</option>
-                    <option value="Design">Design</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Club ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={newClubForm.clubId}
-                    onChange={(e) => setNewClubForm({ ...newClubForm, clubId: e.target.value })}
-                    placeholder="CLUB_ACM_01"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Login Password</label>
-                  <input
-                    type="text"
-                    value={newClubForm.password}
-                    onChange={(e) => setNewClubForm({ ...newClubForm, password: e.target.value })}
-                    placeholder="pass@hive2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Faculty Advisor</label>
-                  <input
-                    type="text"
-                    value={newClubForm.facultyAdvisor}
-                    onChange={(e) => setNewClubForm({ ...newClubForm, facultyAdvisor: e.target.value })}
-                    placeholder="Dr. S. Nair"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddClubOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Club
-                </button>
-              </div>
-            </form>
+      <MorphModal
+        isOpen={isAddClubOpen}
+        onClose={() => setIsAddClubOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Register New Club</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Campus Organization Directory</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddClubOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddClubSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Club Name</label>
+            <input
+              type="text"
+              required
+              value={newClubForm.name}
+              onChange={(e) => setNewClubForm({ ...newClubForm, name: e.target.value })}
+              placeholder="e.g. ACM Chapter"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
+              <LiquidSelect
+                value={newClubForm.category}
+                onChange={(val) => setNewClubForm({ ...newClubForm, category: val })}
+                options={['Technology', 'Bootcamp', 'Workshop', 'Conference', 'Design']}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Club ID</label>
+              <input
+                type="text"
+                required
+                value={newClubForm.clubId}
+                onChange={(e) => setNewClubForm({ ...newClubForm, clubId: e.target.value })}
+                placeholder="CLUB_ACM_01"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Login Password</label>
+              <input
+                type="text"
+                value={newClubForm.password}
+                onChange={(e) => setNewClubForm({ ...newClubForm, password: e.target.value })}
+                placeholder="pass@hive2026"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Faculty Advisor</label>
+              <LiquidSelect
+                value={newClubForm.facultyAdvisor}
+                onChange={(val) => setNewClubForm({ ...newClubForm, facultyAdvisor: val })}
+                placeholder="-- Select Staff Member --"
+                options={[
+                  { value: '', label: '-- Select Staff Member --' },
+                  ...staffList.map((staff) => ({
+                    value: staff.name,
+                    label: staff.name,
+                    subLabel: staff.department ? staff.department.replace('Engineering', 'Eng.') : staff.designation
+                  }))
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddClubOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Club
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 2. EDIT PASSWORD MODAL */}
       <MorphModal
@@ -2243,130 +2458,483 @@ export default function CollegeAdminHome({ onLogout }) {
           </div>
         </div>
 
-      {/* 4. CANCEL EVENT MODAL */}
-      {cancelEventModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-rose-600 dark:text-rose-400">Cancel Conducted Event</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Cancel <span className="font-bold text-slate-900 dark:text-white">"{cancelEventModal.eventTitle}"</span>?
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Cancellation Reason</label>
-                <input
-                  type="text"
-                  value={cancelEventModal.reason}
-                  onChange={(e) => setCancelEventModal({ ...cancelEventModal, reason: e.target.value })}
-                  placeholder="Venue conflict / Policy directive"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-rose-400"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setCancelEventModal({ isOpen: false, clubId: null, eventId: null, eventTitle: '', reason: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Dismiss
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmCancelEvent}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black cursor-pointer shadow-sm"
-                >
-                  Confirm Cancel
-                </button>
-              </div>
-            </div>
+        <p className="text-xs text-slate-600 dark:text-slate-300">
+          Are you sure you want to cancel <strong className="text-slate-900 dark:text-white">"{cancelEventModal.eventTitle}"</strong>? This will release reserved venue slots and notify registered students.
+        </p>
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Cancellation Reason</label>
+            <input
+              type="text"
+              value={cancelEventModal.reason}
+              onChange={(e) => setCancelEventModal({ ...cancelEventModal, reason: e.target.value })}
+              placeholder="e.g. Campus maintenance / Venue rescheduling"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-rose-400 text-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setCancelEventModal({ isOpen: false, clubId: null, eventId: null, eventTitle: '', reason: '' })}
+              className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Keep Event
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmCancelEvent}
+              className="liquid-tap px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black cursor-pointer shadow-md"
+            >
+              Yes, Cancel Event
+            </button>
           </div>
         </div>
-      )}
+      </MorphModal>
 
-      {/* 5. ADD VENUE MODAL */}
-      {isAddVenueOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Add New Venue</h3>
-            <form onSubmit={handleAddVenueSubmit} className="space-y-3 text-xs font-bold">
+      {/* CLUB DETAILS & EDIT MODAL (FLUID MORPH FROM CLUB TITLE PILL) */}
+      <MorphModal
+        isOpen={showClubDetailsModal}
+        onClose={() => {
+          setShowClubDetailsModal(false);
+          setIsEditingClubDetails(false);
+        }}
+        triggerRect={clubDetailsTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+                {isEditingClubDetails ? 'Edit Club Details' : 'Club Overview'}
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                {isEditingClubDetails ? 'Update credentials and operational metadata' : 'Institutional Club Profile & Access Key'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowClubDetailsModal(false);
+              setIsEditingClubDetails(false);
+            }}
+            className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {!isEditingClubDetails ? (
+          <div className="space-y-4">
+            {/* DP & Identity Hero */}
+            <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
+              <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-md ring-2 ring-amber-400/50 shrink-0 bg-amber-400/10 flex items-center justify-center">
+                {editClubForm.dp ? (
+                  <img src={editClubForm.dp} alt={editClubForm.name} className="w-full h-full object-cover" />
+                ) : (
+                  <svg className="w-8 h-8 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                  {selectedClub?.category || 'Society'}
+                </span>
+                <h4 className="text-base font-black text-slate-900 dark:text-white truncate mt-1">
+                  {editClubForm.name}
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  Advisor: {editClubForm.facultyAdvisor || 'Faculty Dean'}
+                </p>
+              </div>
+            </div>
+
+            {/* Credentials Card */}
+            <div className="p-4 rounded-2xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 dark:text-slate-400 font-bold">Username / Club ID</span>
+                <span className="font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-lg">
+                  {editClubForm.clubId}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
+                <span className="text-slate-500 dark:text-slate-400 font-bold">Password</span>
+                <div className="flex items-center gap-1.5 font-mono text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-white/10 px-2.5 py-1 rounded-lg">
+                  <span>{showClubPassword ? editClubForm.password : '••••••••••••'}</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowClubPassword(!showClubPassword)}
+                    className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer ml-1"
+                    title={showClubPassword ? "Hide password" : "Show password"}
+                  >
+                    {showClubPassword ? (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                      </svg>
+                    ) : (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(editClubForm.password, 'Club Password')}
+                    className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                    title="Copy password"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Description */}
+            {editClubForm.description && (
+              <div className="p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">About Society</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {editClubForm.description}
+                </p>
+              </div>
+            )}
+
+            {/* Edit Button */}
+            <button
+              type="button"
+              onClick={() => setIsEditingClubDetails(true)}
+              className="liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl transition-all cursor-pointer shadow-sm flex items-center justify-center gap-2 text-xs"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              Edit Club Details
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSaveClubDetails} className="space-y-3 text-xs font-bold">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Club Name</label>
+              <input
+                type="text"
+                required
+                value={editClubForm.name}
+                onChange={(e) => setEditClubForm({ ...editClubForm, name: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Display Picture / Logo URL</label>
+              <input
+                type="text"
+                value={editClubForm.dp}
+                onChange={(e) => setEditClubForm({ ...editClubForm, dp: e.target.value })}
+                placeholder="https://..."
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Venue Name</label>
+                <label className="block text-slate-600 dark:text-slate-300 mb-1">Username / Club ID</label>
                 <input
                   type="text"
                   required
-                  value={newVenueForm.name}
-                  onChange={(e) => setNewVenueForm({ ...newVenueForm, name: e.target.value })}
-                  placeholder="e.g. Science Block Seminar Hall C"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
+                  value={editClubForm.clubId}
+                  onChange={(e) => setEditClubForm({ ...editClubForm, clubId: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono text-slate-900 dark:text-white uppercase"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
-                  <select
-                    value={newVenueForm.category}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, category: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  >
-                    <option value="Auditorium">Auditorium</option>
-                    <option value="Seminar Hall">Seminar Hall</option>
-                    <option value="Computer Lab">Computer Lab</option>
-                    <option value="Workshop / Arena">Workshop / Arena</option>
-                    <option value="Outdoor">Outdoor</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Capacity</label>
-                  <input
-                    type="number"
-                    value={newVenueForm.capacity}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, capacity: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
+
+              <div>
+                <label className="block text-slate-600 dark:text-slate-300 mb-1">Password</label>
+                <input
+                  type="text"
+                  required
+                  value={editClubForm.password}
+                  onChange={(e) => setEditClubForm({ ...editClubForm, password: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono text-slate-900 dark:text-white"
+                />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Building Block</label>
-                  <input
-                    type="text"
-                    required
-                    value={newVenueForm.building}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, building: e.target.value })}
-                    placeholder="Sir MV Science Block"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Floor</label>
-                  <input
-                    type="text"
-                    value={newVenueForm.floor}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, floor: e.target.value })}
-                    placeholder="2nd Floor"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
+            </div>
+
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Faculty Advisor</label>
+              <LiquidSelect
+                value={editClubForm.facultyAdvisor}
+                onChange={(val) => setEditClubForm({ ...editClubForm, facultyAdvisor: val })}
+                placeholder="-- Select Faculty Advisor from Staff --"
+                options={[
+                  { value: '', label: '-- Select Faculty Advisor from Staff --' },
+                  ...(editClubForm.facultyAdvisor && !staffList.some(s => s.name === editClubForm.facultyAdvisor)
+                    ? [{ value: editClubForm.facultyAdvisor, label: editClubForm.facultyAdvisor }]
+                    : []),
+                  ...staffList.map((staff) => ({
+                    value: staff.name,
+                    label: staff.name,
+                    subLabel: staff.department ? staff.department.replace('Engineering', 'Eng.') : staff.designation
+                  }))
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">About Society</label>
+              <textarea
+                rows={3}
+                value={editClubForm.description}
+                onChange={(e) => setEditClubForm({ ...editClubForm, description: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white resize-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsEditingClubDetails(false)}
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
+      </MorphModal>
+
+      {/* EVENT DETAILS MODAL (FLUID MORPH FROM EVENT CARD) */}
+      <MorphModal
+        isOpen={showEventDetailsModal && !!selectedEventDetails}
+        onClose={() => setShowEventDetailsModal(false)}
+        triggerRect={eventDetailsTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1a1d21]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        {selectedEventDetails && (
+          <>
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+              <div className="min-w-0 flex-1 pr-2">
+                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                  selectedEventDetails.status === 'Conducted'
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30'
+                }`}>
+                  {selectedEventDetails.status || 'Upcoming'}
+                </span>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white leading-snug mt-1.5">
+                  {selectedEventDetails.title}
+                </h3>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowEventDetailsModal(false)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Event Metrics Grid */}
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+                  <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  Date
+                </p>
+                <p className="font-black text-slate-900 dark:text-white truncate">
+                  {selectedEventDetails.date}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+                  <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Time Slot
+                </p>
+                <p className="font-black text-slate-900 dark:text-white truncate">
+                  {selectedEventDetails.timeSlot || 'All Day'}
+                </p>
+              </div>
+
+              <div className="col-span-2 p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+                  <svg className="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Venue
+                </p>
+                <p className="font-black text-slate-900 dark:text-white truncate">
+                  {selectedEventDetails.venue || 'Campus Auditorium'}
+                </p>
+              </div>
+            </div>
+
+            {/* About / Description */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-1">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">About the Event</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {selectedEventDetails.about || 'Official student activity sanctioned and monitored by faculty advisory board.'}
+              </p>
+              {selectedEventDetails.registrations && (
+                <div className="pt-2 text-[11px] font-bold text-amber-500 flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  <span>{selectedEventDetails.registrations} Registered Participants</span>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons: Cancel Event for Upcoming events */}
+            {selectedEventDetails.status !== 'Conducted' && (
+              <div className="pt-1">
                 <button
                   type="button"
-                  onClick={() => setIsAddVenueOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+                  onClick={(e) => handleInitiateCancelEvent(selectedEventDetails, e)}
+                  className="liquid-tap w-full bg-rose-500 hover:bg-rose-600 text-white font-black py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 text-xs"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Venue
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  Cancel Event
                 </button>
               </div>
-            </form>
+            )}
+          </>
+        )}
+      </MorphModal>
+
+      {/* 5. ADD VENUE MODAL */}
+      <MorphModal
+        isOpen={isAddVenueOpen}
+        onClose={() => setIsAddVenueOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Add New Venue</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Campus Facility & Hall Directory</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddVenueOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddVenueSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Venue Name</label>
+            <input
+              type="text"
+              required
+              value={newVenueForm.name}
+              onChange={(e) => setNewVenueForm({ ...newVenueForm, name: e.target.value })}
+              placeholder="e.g. Science Block Seminar Hall C"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
+              <LiquidSelect
+                value={newVenueForm.category}
+                onChange={(val) => setNewVenueForm({ ...newVenueForm, category: val })}
+                options={['Auditorium', 'Seminar Hall', 'Computer Lab', 'Workshop / Arena', 'Outdoor']}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Capacity</label>
+              <input
+                type="number"
+                value={newVenueForm.capacity}
+                onChange={(e) => setNewVenueForm({ ...newVenueForm, capacity: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Building Block</label>
+              <input
+                type="text"
+                required
+                value={newVenueForm.building}
+                onChange={(e) => setNewVenueForm({ ...newVenueForm, building: e.target.value })}
+                placeholder="Sir MV Science Block"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Floor</label>
+              <input
+                type="text"
+                value={newVenueForm.floor}
+                onChange={(e) => setNewVenueForm({ ...newVenueForm, floor: e.target.value })}
+                placeholder="2nd Floor"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddVenueOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Venue
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 6. EDIT VENUE MODAL */}
       <MorphModal
@@ -2448,54 +3016,94 @@ export default function CollegeAdminHome({ onLogout }) {
       </MorphModal>
 
       {/* 7. BLOCK VENUE MODAL */}
-      {blockVenueModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-amber-500">Block Venue Temporarily</h3>
-            <p className="text-xs text-slate-500">
-              For <span className="font-bold text-slate-900 dark:text-white">{blockVenueModal.venue?.name}</span>
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Reason for Block</label>
-                <input
-                  type="text"
-                  value={blockVenueModal.reason}
-                  onChange={(e) => setBlockVenueModal({ ...blockVenueModal, reason: e.target.value })}
-                  placeholder="Exam setup / AC overhaul"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Duration Window</label>
-                <input
-                  type="text"
-                  value={blockVenueModal.duration}
-                  onChange={(e) => setBlockVenueModal({ ...blockVenueModal, duration: e.target.value })}
-                  placeholder="Sept 10 - Sept 15, 2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', duration: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmBlockVenue}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Confirm Block
-                </button>
-              </div>
+      <MorphModal
+        isOpen={blockVenueModal.isOpen}
+        onClose={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-amber-600 dark:text-amber-400 leading-tight">Block Venue Temporarily</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                For {blockVenueModal.venue?.name}
+              </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Reason for Block</label>
+            <input
+              type="text"
+              value={blockVenueModal.reason}
+              onChange={(e) => setBlockVenueModal({ ...blockVenueModal, reason: e.target.value })}
+              placeholder="Exam setup / AC overhaul"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Duration Window</label>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                min={1}
+                max={365}
+                value={blockVenueModal.durationNumber}
+                onChange={(e) => {
+                  const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                  setBlockVenueModal({ ...blockVenueModal, durationNumber: val });
+                }}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-bold text-slate-900 dark:text-white"
+                placeholder="1"
+              />
+              <LiquidSelect
+                value={blockVenueModal.durationUnit}
+                onChange={(val) => setBlockVenueModal({ ...blockVenueModal, durationUnit: val })}
+                options={[
+                  { value: 'days', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 day' : `${blockVenueModal.durationNumber || 1} days` },
+                  { value: 'weeks', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 week' : `${blockVenueModal.durationNumber || 1} weeks` },
+                  { value: 'months', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 month' : `${blockVenueModal.durationNumber || 1} months` },
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10 text-xs font-bold"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmBlockVenue}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Confirm Block
+            </button>
+          </div>
+        </div>
+      </MorphModal>
 
       {/* 8. ADD STUDENT MODAL */}
       <MorphModal
@@ -2581,112 +3189,217 @@ export default function CollegeAdminHome({ onLogout }) {
       </MorphModal>
 
       {/* 9. ADD STAFF MODAL */}
-      {isAddStaffOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Add Faculty / Staff</h3>
-            <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newStaffForm.name}
-                  onChange={(e) => setNewStaffForm({ ...newStaffForm, name: e.target.value })}
-                  placeholder="Dr. Ramesh Chander"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Staff ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={newStaffForm.staffId}
-                    onChange={(e) => setNewStaffForm({ ...newStaffForm, staffId: e.target.value })}
-                    placeholder="FAC-CS-402"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Designation</label>
-                  <input
-                    type="text"
-                    value={newStaffForm.designation}
-                    onChange={(e) => setNewStaffForm({ ...newStaffForm, designation: e.target.value })}
-                    placeholder="Associate Professor"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddStaffOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Staff
-                </button>
-              </div>
-            </form>
+      <MorphModal
+        isOpen={isAddStaffOpen}
+        onClose={() => setIsAddStaffOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Add Faculty / Staff</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Faculty & Staff Directory</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddStaffOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+            <input
+              type="text"
+              required
+              value={newStaffForm.name}
+              onChange={(e) => setNewStaffForm({ ...newStaffForm, name: e.target.value })}
+              placeholder="Dr. Ramesh Chander"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Staff ID</label>
+              <input
+                type="text"
+                required
+                value={newStaffForm.staffId}
+                onChange={(e) => setNewStaffForm({ ...newStaffForm, staffId: e.target.value })}
+                placeholder="FAC-CS-402"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Designation</label>
+              <LiquidSelect
+                value={newStaffForm.designation}
+                onChange={(val) => setNewStaffForm({ ...newStaffForm, designation: val })}
+                options={[
+                  'Assistant Professor',
+                  'Senior Assistant Professor',
+                  'Associate Professor',
+                  'Professor',
+                  'Professor & Head',
+                  'Lecturer',
+                  'Lab Instructor',
+                  'Visiting Faculty'
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddStaffOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Staff
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 10. ASSIGN ROLE MODAL */}
-      {assignRoleModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Assign Supervisory Role</h3>
-            <p className="text-xs text-slate-500">
-              For <span className="font-bold text-slate-800 dark:text-slate-200">{assignRoleModal.staff?.name}</span>
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Role Title</label>
-                <select
-                  value={assignRoleModal.roleTitle}
-                  onChange={(e) => setAssignRoleModal({ ...assignRoleModal, roleTitle: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                >
-                  <option value="Venue Coordinator">Venue Coordinator</option>
-                  <option value="Club Advisor">Club Advisor</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Venue / Club</label>
-                <input
-                  type="text"
-                  value={assignRoleModal.roleTarget}
-                  onChange={(e) => setAssignRoleModal({ ...assignRoleModal, roleTarget: e.target.value })}
-                  placeholder={assignRoleModal.roleTitle === 'Venue Coordinator' ? 'e.g. Main Auditorium' : 'e.g. IEEE Branch'}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAssignRoleSubmit}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Assign Role
-                </button>
-              </div>
+      <MorphModal
+        isOpen={assignRoleModal.isOpen}
+        onClose={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
             </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Assign Supervisory Role</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                For {assignRoleModal.staff?.name}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Role Title</label>
+            <LiquidSelect
+              value={assignRoleModal.roleTitle}
+              onChange={(val) => {
+                let defaultTarget = '';
+                if (val === 'Venue Coordinator') defaultTarget = venues[0]?.name || '';
+                else if (val === 'Club Advisor') defaultTarget = clubs[0]?.name || '';
+                else if (val === 'Principal') defaultTarget = 'College Administration';
+                setAssignRoleModal({ ...assignRoleModal, roleTitle: val, roleTarget: defaultTarget });
+              }}
+              options={['Principal', 'Venue Coordinator', 'Club Advisor']}
+              buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+            />
+          </div>
+
+          {assignRoleModal.roleTitle === 'Venue Coordinator' && (
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Venue</label>
+              <LiquidSelect
+                value={assignRoleModal.roleTarget || venues[0]?.name}
+                onChange={(val) => setAssignRoleModal({ ...assignRoleModal, roleTarget: val })}
+                options={venues.map(v => ({
+                  value: v.name,
+                  label: v.name,
+                  subLabel: `${v.building} (${v.floor}) • ${v.capacity} capacity`
+                }))}
+                placeholder="Select a venue..."
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          )}
+
+          {assignRoleModal.roleTitle === 'Club Advisor' && (
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Club</label>
+              <LiquidSelect
+                value={assignRoleModal.roleTarget || clubs[0]?.name}
+                onChange={(val) => setAssignRoleModal({ ...assignRoleModal, roleTarget: val })}
+                options={clubs.map(c => ({
+                  value: c.name,
+                  label: c.name,
+                  subLabel: c.category
+                }))}
+                placeholder="Select a club..."
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          )}
+
+          {assignRoleModal.roleTitle === 'Principal' && (
+            <div className="p-3 rounded-xl bg-amber-400/10 border border-amber-400/20 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              Assigns College Principal governance & institutional oversight to this faculty member.
+            </div>
+          )}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleAssignRoleSubmit}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Assign Role
+            </button>
+          </div>
+        </div>
+      </MorphModal>
+
+      {/* 11. CONFIRM REMOVE / DELETE MODAL */}
+      <MorphModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, type: 'club', item: null })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-white/10">
+          <div className="w-10 h-10 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
           </div>
           <div>
             <h3 className="text-base font-black text-rose-600 dark:text-rose-400 leading-tight">Confirm Deletion</h3>
@@ -2762,6 +3475,83 @@ export default function CollegeAdminHome({ onLogout }) {
             {passwordStatus.message}
           </div>
         )}
+
+        <form onSubmit={handleAdminPasswordSubmit} className="space-y-3.5 mt-2">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
+            <div className="relative">
+              <input
+                type={showCurrentPw ? 'text' : 'password'}
+                required
+                value={passwordForm.oldPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrentPw(!showCurrentPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
+              >
+                {showCurrentPw ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
+            <div className="relative">
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                required
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw(!showNewPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
+              >
+                {showNewPw ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Password</label>
+            <div className="relative">
+              <input
+                type={showConfirmPw ? 'text' : 'password'}
+                required
+                value={passwordForm.confirmPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPw(!showConfirmPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
+              >
+                {showConfirmPw ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+
+          <div className="text-[11px] text-slate-400 pt-1">
+            Must be at least 6 characters
+          </div>
+
+          <button
+            type="submit"
+            className="liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black py-3 rounded-xl transition-all mt-2 cursor-pointer shadow-md"
+          >
+            Update Password
+          </button>
+        </form>
+      </MorphModal>
 
     </div>
   );
