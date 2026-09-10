@@ -10,6 +10,7 @@ export default function LiquidSelect({
   options = [],
   placeholder = 'Select an option...',
   className = '',
+  buttonClassName = '',
   menuClassName = '',
   onOpenChange
 }) {
@@ -62,7 +63,7 @@ export default function LiquidSelect({
       <button
         type="button"
         onClick={handleToggle}
-        className={`w-full p-2.5 px-3 rounded-xl bg-white dark:bg-[#202328] backdrop-blur-[8px] border transition-all duration-200 flex items-center justify-between text-xs font-bold cursor-pointer text-left ${
+        className={`w-full p-2.5 px-3 rounded-xl bg-white dark:bg-[#202328] backdrop-blur-[8px] border transition-all duration-200 flex items-center justify-between text-xs font-bold cursor-pointer text-left ${buttonClassName} ${
           isOpen
             ? 'border-amber-400 ring-2 ring-amber-400/20 shadow-md text-slate-900 dark:text-white'
             : 'border-slate-300 dark:border-white/10 hover:border-amber-400/60 text-slate-900 dark:text-white'
