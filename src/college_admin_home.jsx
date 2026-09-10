@@ -647,6 +647,12 @@ export default function CollegeAdminHome({ onLogout }) {
   // Cancel Event Trigger Rect for MorphModal
   const [cancelTriggerRect, setCancelTriggerRect] = useState(null);
 
+  // Primary Action Button Trigger Rect for MorphModal
+  const [primaryActionTriggerRect, setPrimaryActionTriggerRect] = useState(null);
+
+  // Generic Action Trigger Rect for MorphModal (Edit, Delete, Assign Role, Block, Password)
+  const [actionTriggerRect, setActionTriggerRect] = useState(null);
+
   const [isAddVenueOpen, setIsAddVenueOpen] = useState(false);
   const [newVenueForm, setNewVenueForm] = useState({
     name: '',
@@ -791,7 +797,10 @@ export default function CollegeAdminHome({ onLogout }) {
   }, [activeTab]);
 
   // Primary action button handler
-  const handlePrimaryActionClick = () => {
+  const handlePrimaryActionClick = (e) => {
+    if (e && e.currentTarget) {
+      setPrimaryActionTriggerRect(e.currentTarget.getBoundingClientRect());
+    }
     if (activeTab === 'clubs') setIsAddClubOpen(true);
     else if (activeTab === 'venues') setIsAddVenueOpen(true);
     else if (activeTab === 'students') setIsAddStudentOpen(true);
@@ -1016,7 +1025,10 @@ export default function CollegeAdminHome({ onLogout }) {
     setEditVenueModal({ isOpen: false, venue: null, name: '', category: '', building: '', floor: '', capacity: 0, facilities: '' });
   };
 
-  const handleToggleBlockVenue = (venue) => {
+  const handleToggleBlockVenue = (venue, e) => {
+    if (e && e.currentTarget) {
+      setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+    }
     if (venue.isBlocked) {
       setVenues(venues.map(v => v.id === venue.id ? { ...v, isBlocked: false, blockReason: '', blockDuration: '' } : v));
       showToast(`Venue "${venue.name}" unblocked & active for booking!`);
@@ -1606,7 +1618,10 @@ export default function CollegeAdminHome({ onLogout }) {
               {/* Option 1: Change Password */}
               <button
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
+                  if (e && e.currentTarget) {
+                    setPrimaryActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                  }
                   setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
                   setPasswordStatus({ type: '', message: '' });
                   setShowChangePassword(true);
@@ -1974,7 +1989,7 @@ export default function CollegeAdminHome({ onLogout }) {
                   {/* Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/5 w-full sm:w-auto justify-end">
                     <button
-                      onClick={() => handleToggleBlockVenue(venue)}
+                      onClick={(e) => handleToggleBlockVenue(venue, e)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         venue.isBlocked
                           ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
@@ -1985,23 +2000,29 @@ export default function CollegeAdminHome({ onLogout }) {
                     </button>
 
                     <button
-                      onClick={() => setEditVenueModal({
-                        isOpen: true,
-                        venue,
-                        name: venue.name,
-                        category: venue.category,
-                        building: venue.building,
-                        floor: venue.floor,
-                        capacity: venue.capacity,
-                        facilities: venue.facilities.join(', ')
-                      })}
+                      onClick={(e) => {
+                        if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                        setEditVenueModal({
+                          isOpen: true,
+                          venue,
+                          name: venue.name,
+                          category: venue.category,
+                          building: venue.building,
+                          floor: venue.floor,
+                          capacity: venue.capacity,
+                          facilities: venue.facilities.join(', ')
+                        });
+                      }}
                       className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer"
                     >
                       Edit
                     </button>
 
                     <button
-                      onClick={() => setDeleteModal({ isOpen: true, type: 'venue', item: venue })}
+                      onClick={(e) => {
+                        if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                        setDeleteModal({ isOpen: true, type: 'venue', item: venue });
+                      }}
                       className="p-1.5 rounded-xl hover:bg-rose-500/20 text-rose-500 transition-colors cursor-pointer"
                       title="Delete Venue"
                     >
@@ -2054,14 +2075,17 @@ export default function CollegeAdminHome({ onLogout }) {
                     {/* Actions */}
                     <div className="flex items-center gap-2 self-end sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/5 w-full sm:w-auto justify-end">
                       <button
-                        onClick={() => setEditPasswordModal({
-                          isOpen: true,
-                          entityType: 'student',
-                          id: student.id,
-                          name: student.name,
-                          identifier: student.studentId,
-                          newPassword: student.password
-                        })}
+                        onClick={(e) => {
+                          if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                          setEditPasswordModal({
+                            isOpen: true,
+                            entityType: 'student',
+                            id: student.id,
+                            name: student.name,
+                            identifier: student.studentId,
+                            newPassword: student.password
+                          });
+                        }}
                         className="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:text-amber-300 text-xs font-bold transition-all cursor-pointer"
                         title="Edit Password"
                       >
@@ -2069,7 +2093,10 @@ export default function CollegeAdminHome({ onLogout }) {
                       </button>
 
                       <button
-                        onClick={() => setDeleteModal({ isOpen: true, type: 'student', item: student })}
+                        onClick={(e) => {
+                          if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                          setDeleteModal({ isOpen: true, type: 'student', item: student });
+                        }}
                         className="p-1.5 rounded-xl hover:bg-rose-500/20 text-rose-500 transition-colors cursor-pointer"
                         title="Remove Student"
                       >
@@ -2121,19 +2148,25 @@ export default function CollegeAdminHome({ onLogout }) {
                   {/* Actions */}
                   <div className="flex items-center gap-2 self-end sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/5 w-full sm:w-auto justify-end">
                     <button
-                      onClick={() => setAssignRoleModal({
-                        isOpen: true,
-                        staff,
-                        roleTitle: 'Venue Coordinator',
-                        roleTarget: venues[0]?.name || ''
-                      })}
+                      onClick={(e) => {
+                        if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                        setAssignRoleModal({
+                          isOpen: true,
+                          staff,
+                          roleTitle: 'Venue Coordinator',
+                          roleTarget: venues[0]?.name || ''
+                        });
+                      }}
                       className="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-700 dark:text-amber-300 text-xs font-bold transition-all cursor-pointer"
                     >
                       + Assign Role
                     </button>
 
                     <button
-                      onClick={() => setDeleteModal({ isOpen: true, type: 'staff', item: staff })}
+                      onClick={(e) => {
+                        if (e && e.currentTarget) setActionTriggerRect(e.currentTarget.getBoundingClientRect());
+                        setDeleteModal({ isOpen: true, type: 'staff', item: staff });
+                      }}
                       className="p-1.5 rounded-xl hover:bg-rose-500/20 text-rose-500 transition-colors cursor-pointer"
                       title="Remove Staff"
                     >
@@ -2156,181 +2189,250 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* ===================================================================== */}
 
       {/* 1. ADD CLUB MODAL */}
-      {isAddClubOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Register New Club</h3>
-            <form onSubmit={handleAddClubSubmit} className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Club Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newClubForm.name}
-                  onChange={(e) => setNewClubForm({ ...newClubForm, name: e.target.value })}
-                  placeholder="e.g. ACM Chapter"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
-                  <LiquidSelect
-                    value={newClubForm.category}
-                    onChange={(val) => setNewClubForm({ ...newClubForm, category: val })}
-                    options={['Technology', 'Bootcamp', 'Workshop', 'Conference', 'Design']}
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Club ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={newClubForm.clubId}
-                    onChange={(e) => setNewClubForm({ ...newClubForm, clubId: e.target.value })}
-                    placeholder="CLUB_ACM_01"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Login Password</label>
-                  <input
-                    type="text"
-                    value={newClubForm.password}
-                    onChange={(e) => setNewClubForm({ ...newClubForm, password: e.target.value })}
-                    placeholder="pass@hive2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Faculty Advisor</label>
-                  <LiquidSelect
-                    value={newClubForm.facultyAdvisor}
-                    onChange={(val) => setNewClubForm({ ...newClubForm, facultyAdvisor: val })}
-                    placeholder="-- Select Staff Member --"
-                    options={[
-                      { value: '', label: '-- Select Staff Member --' },
-                      ...staffList.map((staff) => ({
-                        value: staff.name,
-                        label: staff.name,
-                        subLabel: staff.department ? staff.department.replace('Engineering', 'Eng.') : staff.designation
-                      }))
-                    ]}
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddClubOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Club
-                </button>
-              </div>
-            </form>
+      <MorphModal
+        isOpen={isAddClubOpen}
+        onClose={() => setIsAddClubOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Register New Club</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Campus Organization Directory</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddClubOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddClubSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Club Name</label>
+            <input
+              type="text"
+              required
+              value={newClubForm.name}
+              onChange={(e) => setNewClubForm({ ...newClubForm, name: e.target.value })}
+              placeholder="e.g. ACM Chapter"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
+              <LiquidSelect
+                value={newClubForm.category}
+                onChange={(val) => setNewClubForm({ ...newClubForm, category: val })}
+                options={['Technology', 'Bootcamp', 'Workshop', 'Conference', 'Design']}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Club ID</label>
+              <input
+                type="text"
+                required
+                value={newClubForm.clubId}
+                onChange={(e) => setNewClubForm({ ...newClubForm, clubId: e.target.value })}
+                placeholder="CLUB_ACM_01"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Login Password</label>
+              <input
+                type="text"
+                value={newClubForm.password}
+                onChange={(e) => setNewClubForm({ ...newClubForm, password: e.target.value })}
+                placeholder="pass@hive2026"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Faculty Advisor</label>
+              <LiquidSelect
+                value={newClubForm.facultyAdvisor}
+                onChange={(val) => setNewClubForm({ ...newClubForm, facultyAdvisor: val })}
+                placeholder="-- Select Staff Member --"
+                options={[
+                  { value: '', label: '-- Select Staff Member --' },
+                  ...staffList.map((staff) => ({
+                    value: staff.name,
+                    label: staff.name,
+                    subLabel: staff.department ? staff.department.replace('Engineering', 'Eng.') : staff.designation
+                  }))
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddClubOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Club
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 2. EDIT PASSWORD MODAL */}
-      {editPasswordModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Edit Password</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              For <span className="font-bold text-slate-800 dark:text-slate-200">{editPasswordModal.name}</span> ({editPasswordModal.identifier})
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">New Password</label>
-                <input
-                  type="text"
-                  value={editPasswordModal.newPassword}
-                  onChange={(e) => setEditPasswordModal({ ...editPasswordModal, newPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditPasswordModal({ isOpen: false, entityType: 'club', id: null, name: '', identifier: '', newPassword: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleUpdatePassword}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Password
-                </button>
-              </div>
+      <MorphModal
+        isOpen={editPasswordModal.isOpen}
+        onClose={() => setEditPasswordModal({ isOpen: false, entityType: 'club', id: null, name: '', identifier: '', newPassword: '' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Edit Password</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                For {editPasswordModal.name} ({editPasswordModal.identifier})
+              </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setEditPasswordModal({ isOpen: false, entityType: 'club', id: null, name: '', identifier: '', newPassword: '' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">New Password</label>
+            <input
+              type="text"
+              value={editPasswordModal.newPassword}
+              onChange={(e) => setEditPasswordModal({ ...editPasswordModal, newPassword: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditPasswordModal({ isOpen: false, entityType: 'club', id: null, name: '', identifier: '', newPassword: '' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleUpdatePassword}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Password
+            </button>
+          </div>
+        </div>
+      </MorphModal>
 
       {/* 3. MESSAGE CLUB MODAL */}
-      {messageClubModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Message Club Leads</h3>
-            <p className="text-xs text-slate-500">
-              Sending to: <span className="font-bold text-slate-800 dark:text-slate-200">{messageClubModal.club?.name}</span>
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Subject</label>
-                <input
-                  type="text"
-                  value={messageClubModal.subject}
-                  onChange={(e) => setMessageClubModal({ ...messageClubModal, subject: e.target.value })}
-                  placeholder="Official Notice"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Message Content</label>
-                <textarea
-                  rows={4}
-                  value={messageClubModal.message}
-                  onChange={(e) => setMessageClubModal({ ...messageClubModal, message: e.target.value })}
-                  placeholder="Type message here..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setMessageClubModal({ isOpen: false, club: null, subject: '', priority: 'Routine Notification', message: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSendMessageClub}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Send Notice
-                </button>
-              </div>
+      <MorphModal
+        isOpen={messageClubModal.isOpen}
+        onClose={() => setMessageClubModal({ isOpen: false, club: null, subject: '', priority: 'Routine Notification', message: '' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Message Club Leads</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Sending to: {messageClubModal.club?.name}
+              </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setMessageClubModal({ isOpen: false, club: null, subject: '', priority: 'Routine Notification', message: '' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Subject</label>
+            <input
+              type="text"
+              value={messageClubModal.subject}
+              onChange={(e) => setMessageClubModal({ ...messageClubModal, subject: e.target.value })}
+              placeholder="Official Notice"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Message Content</label>
+            <textarea
+              rows={4}
+              value={messageClubModal.message}
+              onChange={(e) => setMessageClubModal({ ...messageClubModal, message: e.target.value })}
+              placeholder="Type message here..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setMessageClubModal({ isOpen: false, club: null, subject: '', priority: 'Routine Notification', message: '' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSendMessageClub}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Send Notice
+            </button>
+          </div>
+        </div>
+      </MorphModal>
 
       {/* 4. CANCEL EVENT CONFIRMATION MODAL (FLUID MORPH FROM CANCEL BUTTON) */}
       <MorphModal
@@ -2732,567 +2834,724 @@ export default function CollegeAdminHome({ onLogout }) {
       </MorphModal>
 
       {/* 5. ADD VENUE MODAL */}
-      {isAddVenueOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Add New Venue</h3>
-            <form onSubmit={handleAddVenueSubmit} className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Venue Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newVenueForm.name}
-                  onChange={(e) => setNewVenueForm({ ...newVenueForm, name: e.target.value })}
-                  placeholder="e.g. Science Block Seminar Hall C"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
-                  <LiquidSelect
-                    value={newVenueForm.category}
-                    onChange={(val) => setNewVenueForm({ ...newVenueForm, category: val })}
-                    options={['Auditorium', 'Seminar Hall', 'Computer Lab', 'Workshop / Arena', 'Outdoor']}
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Capacity</label>
-                  <input
-                    type="number"
-                    value={newVenueForm.capacity}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, capacity: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Building Block</label>
-                  <input
-                    type="text"
-                    required
-                    value={newVenueForm.building}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, building: e.target.value })}
-                    placeholder="Sir MV Science Block"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Floor</label>
-                  <input
-                    type="text"
-                    value={newVenueForm.floor}
-                    onChange={(e) => setNewVenueForm({ ...newVenueForm, floor: e.target.value })}
-                    placeholder="2nd Floor"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddVenueOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Venue
-                </button>
-              </div>
-            </form>
+      <MorphModal
+        isOpen={isAddVenueOpen}
+        onClose={() => setIsAddVenueOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Add New Venue</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Campus Facility & Hall Directory</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddVenueOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddVenueSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Venue Name</label>
+            <input
+              type="text"
+              required
+              value={newVenueForm.name}
+              onChange={(e) => setNewVenueForm({ ...newVenueForm, name: e.target.value })}
+              placeholder="e.g. Science Block Seminar Hall C"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Category</label>
+              <LiquidSelect
+                value={newVenueForm.category}
+                onChange={(val) => setNewVenueForm({ ...newVenueForm, category: val })}
+                options={['Auditorium', 'Seminar Hall', 'Computer Lab', 'Workshop / Arena', 'Outdoor']}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Capacity</label>
+              <input
+                type="number"
+                value={newVenueForm.capacity}
+                onChange={(e) => setNewVenueForm({ ...newVenueForm, capacity: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Building Block</label>
+              <input
+                type="text"
+                required
+                value={newVenueForm.building}
+                onChange={(e) => setNewVenueForm({ ...newVenueForm, building: e.target.value })}
+                placeholder="Sir MV Science Block"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Floor</label>
+              <input
+                type="text"
+                value={newVenueForm.floor}
+                onChange={(e) => setNewVenueForm({ ...newVenueForm, floor: e.target.value })}
+                placeholder="2nd Floor"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddVenueOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Venue
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 6. EDIT VENUE MODAL */}
-      {editVenueModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Edit Venue Details</h3>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Venue Name</label>
-                <input
-                  type="text"
-                  value={editVenueModal.name}
-                  onChange={(e) => setEditVenueModal({ ...editVenueModal, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Building</label>
-                  <input
-                    type="text"
-                    value={editVenueModal.building}
-                    onChange={(e) => setEditVenueModal({ ...editVenueModal, building: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Capacity</label>
-                  <input
-                    type="number"
-                    value={editVenueModal.capacity}
-                    onChange={(e) => setEditVenueModal({ ...editVenueModal, capacity: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditVenueModal({ isOpen: false, venue: null, name: '', category: '', building: '', floor: '', capacity: 0, facilities: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSaveEditVenue}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Changes
-                </button>
-              </div>
+      <MorphModal
+        isOpen={editVenueModal.isOpen}
+        onClose={() => setEditVenueModal({ isOpen: false, venue: null, name: '', category: '', building: '', floor: '', capacity: 0, facilities: '' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Edit Venue Details</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Update facility specifications</p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setEditVenueModal({ isOpen: false, venue: null, name: '', category: '', building: '', floor: '', capacity: 0, facilities: '' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Venue Name</label>
+            <input
+              type="text"
+              value={editVenueModal.name}
+              onChange={(e) => setEditVenueModal({ ...editVenueModal, name: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Building</label>
+              <input
+                type="text"
+                value={editVenueModal.building}
+                onChange={(e) => setEditVenueModal({ ...editVenueModal, building: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Capacity</label>
+              <input
+                type="number"
+                value={editVenueModal.capacity}
+                onChange={(e) => setEditVenueModal({ ...editVenueModal, capacity: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditVenueModal({ isOpen: false, venue: null, name: '', category: '', building: '', floor: '', capacity: 0, facilities: '' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveEditVenue}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </MorphModal>
 
       {/* 7. BLOCK VENUE MODAL */}
-      {blockVenueModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-amber-500">Block Venue Temporarily</h3>
-            <p className="text-xs text-slate-500">
-              For <span className="font-bold text-slate-900 dark:text-white">{blockVenueModal.venue?.name}</span>
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Reason for Block</label>
-                <input
-                  type="text"
-                  value={blockVenueModal.reason}
-                  onChange={(e) => setBlockVenueModal({ ...blockVenueModal, reason: e.target.value })}
-                  placeholder="Exam setup / AC overhaul"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Duration Window</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="number"
-                    min={1}
-                    max={365}
-                    value={blockVenueModal.durationNumber}
-                    onChange={(e) => {
-                      const val = Math.max(1, parseInt(e.target.value, 10) || 1);
-                      setBlockVenueModal({ ...blockVenueModal, durationNumber: val });
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-bold text-slate-900 dark:text-white"
-                    placeholder="1"
-                  />
-                  <LiquidSelect
-                    value={blockVenueModal.durationUnit}
-                    onChange={(val) => setBlockVenueModal({ ...blockVenueModal, durationUnit: val })}
-                    options={[
-                      { value: 'days', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 day' : `${blockVenueModal.durationNumber || 1} days` },
-                      { value: 'weeks', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 week' : `${blockVenueModal.durationNumber || 1} weeks` },
-                      { value: 'months', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 month' : `${blockVenueModal.durationNumber || 1} months` },
-                    ]}
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10 text-xs font-bold"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmBlockVenue}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Confirm Block
-                </button>
-              </div>
+      <MorphModal
+        isOpen={blockVenueModal.isOpen}
+        onClose={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-amber-600 dark:text-amber-400 leading-tight">Block Venue Temporarily</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                For {blockVenueModal.venue?.name}
+              </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Reason for Block</label>
+            <input
+              type="text"
+              value={blockVenueModal.reason}
+              onChange={(e) => setBlockVenueModal({ ...blockVenueModal, reason: e.target.value })}
+              placeholder="Exam setup / AC overhaul"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Duration Window</label>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                min={1}
+                max={365}
+                value={blockVenueModal.durationNumber}
+                onChange={(e) => {
+                  const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                  setBlockVenueModal({ ...blockVenueModal, durationNumber: val });
+                }}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-bold text-slate-900 dark:text-white"
+                placeholder="1"
+              />
+              <LiquidSelect
+                value={blockVenueModal.durationUnit}
+                onChange={(val) => setBlockVenueModal({ ...blockVenueModal, durationUnit: val })}
+                options={[
+                  { value: 'days', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 day' : `${blockVenueModal.durationNumber || 1} days` },
+                  { value: 'weeks', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 week' : `${blockVenueModal.durationNumber || 1} weeks` },
+                  { value: 'months', label: (blockVenueModal.durationNumber || 1) === 1 ? '1 month' : `${blockVenueModal.durationNumber || 1} months` },
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10 text-xs font-bold"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setBlockVenueModal({ isOpen: false, venue: null, reason: '', durationNumber: 4, durationUnit: 'days' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmBlockVenue}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Confirm Block
+            </button>
+          </div>
+        </div>
+      </MorphModal>
 
       {/* 8. ADD STUDENT MODAL */}
-      {isAddStudentOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Enroll New Student</h3>
-            <form onSubmit={handleAddStudentSubmit} className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Student Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newStudentForm.name}
-                  onChange={(e) => setNewStudentForm({ ...newStudentForm, name: e.target.value })}
-                  placeholder="Siddharth Menon"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Roll / Student ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={newStudentForm.studentId}
-                    onChange={(e) => setNewStudentForm({ ...newStudentForm, studentId: e.target.value })}
-                    placeholder="TCR24CS099"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Initial Password</label>
-                  <input
-                    type="text"
-                    value={newStudentForm.password}
-                    onChange={(e) => setNewStudentForm({ ...newStudentForm, password: e.target.value })}
-                    placeholder="pass#2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddStudentOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Enroll Student
-                </button>
-              </div>
-            </form>
+      <MorphModal
+        isOpen={isAddStudentOpen}
+        onClose={() => setIsAddStudentOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Enroll New Student</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Student Directory Management</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddStudentOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddStudentSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Student Full Name</label>
+            <input
+              type="text"
+              required
+              value={newStudentForm.name}
+              onChange={(e) => setNewStudentForm({ ...newStudentForm, name: e.target.value })}
+              placeholder="Siddharth Menon"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Roll / Student ID</label>
+              <input
+                type="text"
+                required
+                value={newStudentForm.studentId}
+                onChange={(e) => setNewStudentForm({ ...newStudentForm, studentId: e.target.value })}
+                placeholder="TCR24CS099"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Initial Password</label>
+              <input
+                type="text"
+                value={newStudentForm.password}
+                onChange={(e) => setNewStudentForm({ ...newStudentForm, password: e.target.value })}
+                placeholder="pass#2026"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono text-slate-900 dark:text-white"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddStudentOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Enroll Student
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 9. ADD STAFF MODAL */}
-      {isAddStaffOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Add Faculty / Staff</h3>
-            <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={newStaffForm.name}
-                  onChange={(e) => setNewStaffForm({ ...newStaffForm, name: e.target.value })}
-                  placeholder="Dr. Ramesh Chander"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Staff ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={newStaffForm.staffId}
-                    onChange={(e) => setNewStaffForm({ ...newStaffForm, staffId: e.target.value })}
-                    placeholder="FAC-CS-402"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Designation</label>
-                  <LiquidSelect
-                    value={newStaffForm.designation}
-                    onChange={(val) => setNewStaffForm({ ...newStaffForm, designation: val })}
-                    options={[
-                      'Assistant Professor',
-                      'Senior Assistant Professor',
-                      'Associate Professor',
-                      'Professor',
-                      'Professor & Head',
-                      'Lecturer',
-                      'Lab Instructor',
-                      'Visiting Faculty'
-                    ]}
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddStaffOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Save Staff
-                </button>
-              </div>
-            </form>
+      <MorphModal
+        isOpen={isAddStaffOpen}
+        onClose={() => setIsAddStaffOpen(false)}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-md"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Add Faculty / Staff</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Faculty & Staff Directory</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsAddStaffOpen(false)}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+        <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+            <input
+              type="text"
+              required
+              value={newStaffForm.name}
+              onChange={(e) => setNewStaffForm({ ...newStaffForm, name: e.target.value })}
+              placeholder="Dr. Ramesh Chander"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 text-slate-900 dark:text-white"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Staff ID</label>
+              <input
+                type="text"
+                required
+                value={newStaffForm.staffId}
+                onChange={(e) => setNewStaffForm({ ...newStaffForm, staffId: e.target.value })}
+                placeholder="FAC-CS-402"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 outline-none focus:ring-2 focus:ring-amber-400 font-mono uppercase text-slate-900 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Designation</label>
+              <LiquidSelect
+                value={newStaffForm.designation}
+                onChange={(val) => setNewStaffForm({ ...newStaffForm, designation: val })}
+                options={[
+                  'Assistant Professor',
+                  'Senior Assistant Professor',
+                  'Associate Professor',
+                  'Professor',
+                  'Professor & Head',
+                  'Lecturer',
+                  'Lab Instructor',
+                  'Visiting Faculty'
+                ]}
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsAddStaffOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Save Staff
+            </button>
+          </div>
+        </form>
+      </MorphModal>
 
       {/* 10. ASSIGN ROLE MODAL */}
-      {assignRoleModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-slate-900 dark:text-white">Assign Supervisory Role</h3>
-            <p className="text-xs text-slate-500">
-              For <span className="font-bold text-slate-800 dark:text-slate-200">{assignRoleModal.staff?.name}</span>
-            </p>
-            <div className="space-y-3 text-xs font-bold">
-              <div>
-                <label className="block text-slate-600 dark:text-slate-300 mb-1">Role Title</label>
-                <LiquidSelect
-                  value={assignRoleModal.roleTitle}
-                  onChange={(val) => {
-                    let defaultTarget = '';
-                    if (val === 'Venue Coordinator') defaultTarget = venues[0]?.name || '';
-                    else if (val === 'Club Advisor') defaultTarget = clubs[0]?.name || '';
-                    else if (val === 'Principal') defaultTarget = 'College Administration';
-                    setAssignRoleModal({ ...assignRoleModal, roleTitle: val, roleTarget: defaultTarget });
-                  }}
-                  options={['Principal', 'Venue Coordinator', 'Club Advisor']}
-                  buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                />
-              </div>
-
-              {assignRoleModal.roleTitle === 'Venue Coordinator' && (
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Venue</label>
-                  <LiquidSelect
-                    value={assignRoleModal.roleTarget || venues[0]?.name}
-                    onChange={(val) => setAssignRoleModal({ ...assignRoleModal, roleTarget: val })}
-                    options={venues.map(v => ({
-                      value: v.name,
-                      label: v.name,
-                      subLabel: `${v.building} (${v.floor}) • ${v.capacity} capacity`
-                    }))}
-                    placeholder="Select a venue..."
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                  />
-                </div>
-              )}
-
-              {assignRoleModal.roleTitle === 'Club Advisor' && (
-                <div>
-                  <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Club</label>
-                  <LiquidSelect
-                    value={assignRoleModal.roleTarget || clubs[0]?.name}
-                    onChange={(val) => setAssignRoleModal({ ...assignRoleModal, roleTarget: val })}
-                    options={clubs.map(c => ({
-                      value: c.name,
-                      label: c.name,
-                      subLabel: c.category
-                    }))}
-                    placeholder="Select a club..."
-                    buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
-                  />
-                </div>
-              )}
-
-              {assignRoleModal.roleTitle === 'Principal' && (
-                <div className="p-3 rounded-xl bg-amber-400/10 border border-amber-400/20 text-xs font-semibold text-amber-700 dark:text-amber-300">
-                  Assigns College Principal governance & institutional oversight to this faculty member.
-                </div>
-              )}
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAssignRoleSubmit}
-                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
-                >
-                  Assign Role
-                </button>
-              </div>
+      <MorphModal
+        isOpen={assignRoleModal.isOpen}
+        onClose={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">Assign Supervisory Role</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                For {assignRoleModal.staff?.name}
+              </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-      )}
+
+        <div className="space-y-3 text-xs font-bold">
+          <div>
+            <label className="block text-slate-600 dark:text-slate-300 mb-1">Role Title</label>
+            <LiquidSelect
+              value={assignRoleModal.roleTitle}
+              onChange={(val) => {
+                let defaultTarget = '';
+                if (val === 'Venue Coordinator') defaultTarget = venues[0]?.name || '';
+                else if (val === 'Club Advisor') defaultTarget = clubs[0]?.name || '';
+                else if (val === 'Principal') defaultTarget = 'College Administration';
+                setAssignRoleModal({ ...assignRoleModal, roleTitle: val, roleTarget: defaultTarget });
+              }}
+              options={['Principal', 'Venue Coordinator', 'Club Advisor']}
+              buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+            />
+          </div>
+
+          {assignRoleModal.roleTitle === 'Venue Coordinator' && (
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Venue</label>
+              <LiquidSelect
+                value={assignRoleModal.roleTarget || venues[0]?.name}
+                onChange={(val) => setAssignRoleModal({ ...assignRoleModal, roleTarget: val })}
+                options={venues.map(v => ({
+                  value: v.name,
+                  label: v.name,
+                  subLabel: `${v.building} (${v.floor}) • ${v.capacity} capacity`
+                }))}
+                placeholder="Select a venue..."
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          )}
+
+          {assignRoleModal.roleTitle === 'Club Advisor' && (
+            <div>
+              <label className="block text-slate-600 dark:text-slate-300 mb-1">Target Club</label>
+              <LiquidSelect
+                value={assignRoleModal.roleTarget || clubs[0]?.name}
+                onChange={(val) => setAssignRoleModal({ ...assignRoleModal, roleTarget: val })}
+                options={clubs.map(c => ({
+                  value: c.name,
+                  label: c.name,
+                  subLabel: c.category
+                }))}
+                placeholder="Select a club..."
+                buttonClassName="py-2.5 bg-slate-100 dark:bg-black/30 border-slate-200 dark:border-white/10"
+              />
+            </div>
+          )}
+
+          {assignRoleModal.roleTitle === 'Principal' && (
+            <div className="p-3 rounded-xl bg-amber-400/10 border border-amber-400/20 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              Assigns College Principal governance & institutional oversight to this faculty member.
+            </div>
+          )}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setAssignRoleModal({ isOpen: false, staff: null, roleTitle: 'Venue Coordinator', roleTarget: '' })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleAssignRoleSubmit}
+              className="liquid-tap px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black cursor-pointer shadow-sm"
+            >
+              Assign Role
+            </button>
+          </div>
+        </div>
+      </MorphModal>
 
       {/* 11. CONFIRM REMOVE / DELETE MODAL */}
-      {deleteModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <h3 className="text-base font-black text-rose-600 dark:text-rose-400">Confirm Deletion</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Are you sure you want to permanently delete <span className="font-bold text-slate-900 dark:text-white">{deleteModal.item?.name}</span>?
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setDeleteModal({ isOpen: false, type: 'club', item: null })}
-                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black cursor-pointer shadow-sm"
-              >
-                Delete
-              </button>
-            </div>
+      <MorphModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, type: 'club', item: null })}
+        triggerRect={actionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex items-center gap-3 pb-2 border-b border-slate-200 dark:border-white/10">
+          <div className="w-10 h-10 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-base font-black text-rose-600 dark:text-rose-400 leading-tight">Confirm Deletion</h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Irreversible administrative removal</p>
           </div>
         </div>
-      )}
+
+        <p className="text-xs text-slate-600 dark:text-slate-300">
+          Are you sure you want to permanently delete <span className="font-bold text-slate-900 dark:text-white">{deleteModal.item?.name}</span>?
+        </p>
+
+        <div className="flex items-center justify-end gap-2 pt-2 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => setDeleteModal({ isOpen: false, type: 'club', item: null })}
+            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmDelete}
+            className="liquid-tap px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black cursor-pointer shadow-sm"
+          >
+            Delete
+          </button>
+        </div>
+      </MorphModal>
 
       {/* 12. CHANGE ADMIN PASSWORD MODAL */}
-      {showChangePassword && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-ios-backdrop">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 p-6 space-y-4 shadow-2xl animate-ios-pop">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-black text-base text-slate-900 dark:text-white leading-tight">Change Password</h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">Update super-admin access key</p>
-                </div>
-              </div>
+      <MorphModal
+        isOpen={showChangePassword}
+        onClose={() => {
+          setShowChangePassword(false);
+          setPasswordStatus({ type: '', message: '' });
+        }}
+        triggerRect={primaryActionTriggerRect}
+        maxWidth="max-w-sm"
+        className="glass-card rounded-3xl p-6 border border-white/60 dark:border-white/20 bg-white/95 dark:bg-[#1e2024]/95 backdrop-blur-2xl shadow-2xl space-y-4"
+      >
+        <div className="flex justify-between items-center border-b border-slate-200 dark:border-white/10 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-500">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="font-black text-base text-slate-900 dark:text-white leading-tight">Change Password</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Update super-admin access key</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowChangePassword(false);
+              setPasswordStatus({ type: '', message: '' });
+            }}
+            className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {passwordStatus.message && (
+          <div className={`p-2.5 rounded-xl text-xs font-bold ${
+            passwordStatus.type === 'success'
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+              : 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
+          }`}>
+            {passwordStatus.message}
+          </div>
+        )}
+
+        <form onSubmit={handleAdminPasswordSubmit} className="space-y-3.5 mt-2">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
+            <div className="relative">
+              <input
+                type={showCurrentPw ? 'text' : 'password'}
+                required
+                value={passwordForm.oldPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+              />
               <button
                 type="button"
-                onClick={() => {
-                  setShowChangePassword(false);
-                  setPasswordStatus({ type: '', message: '' });
-                }}
-                className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                onClick={() => setShowCurrentPw(!showCurrentPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                {showCurrentPw ? 'Hide' : 'Show'}
               </button>
             </div>
-
-            {passwordStatus.message && (
-              <div className={`p-2.5 rounded-xl text-xs font-bold ${
-                passwordStatus.type === 'success'
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
-              }`}>
-                {passwordStatus.message}
-              </div>
-            )}
-
-            <form onSubmit={handleAdminPasswordSubmit} className="space-y-3.5 mt-2">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Password</label>
-                <div className="relative">
-                  <input
-                    type={showCurrentPw ? 'text' : 'password'}
-                    required
-                    value={passwordForm.oldPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPw(!showCurrentPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
-                  >
-                    {showCurrentPw ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
-                <div className="relative">
-                  <input
-                    type={showNewPw ? 'text' : 'password'}
-                    required
-                    value={passwordForm.newPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPw(!showNewPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
-                  >
-                    {showNewPw ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Password</label>
-                <div className="relative">
-                  <input
-                    type={showConfirmPw ? 'text' : 'password'}
-                    required
-                    value={passwordForm.confirmPassword}
-                    onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPw(!showConfirmPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
-                  >
-                    {showConfirmPw ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="text-[11px] text-slate-400 pt-1">
-                Must be at least 6 characters
-              </div>
-
-              <button
-                type="submit"
-                className="liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black py-3 rounded-xl transition-all mt-2 cursor-pointer shadow-md"
-              >
-                Update Password
-              </button>
-            </form>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Password</label>
+            <div className="relative">
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                required
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw(!showNewPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
+              >
+                {showNewPw ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Password</label>
+            <div className="relative">
+              <input
+                type={showConfirmPw ? 'text' : 'password'}
+                required
+                value={passwordForm.confirmPassword}
+                onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                placeholder="••••••••"
+                className="w-full px-4 py-2.5 pr-12 rounded-xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-400 outline-none transition-shadow placeholder-slate-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPw(!showConfirmPw)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
+              >
+                {showConfirmPw ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+
+          <div className="text-[11px] text-slate-400 pt-1">
+            Must be at least 6 characters
+          </div>
+
+          <button
+            type="submit"
+            className="liquid-tap w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black py-3 rounded-xl transition-all mt-2 cursor-pointer shadow-md"
+          >
+            Update Password
+          </button>
+        </form>
+      </MorphModal>
 
     </div>
   );
