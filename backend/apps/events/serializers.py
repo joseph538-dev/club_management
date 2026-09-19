@@ -122,6 +122,23 @@ class EventRequestListSerializer(serializers.ModelSerializer):
             'rejection_reason', 'registrations_count', 'created_at', 'updated_at',
         ]
 
+
+class CampusFeedSerializer(serializers.ModelSerializer):
+    """Compact event payload for the student campus feed."""
+    club_name = serializers.CharField(source='club.name', read_only=True)
+    registrations_count = serializers.IntegerField(read_only=True)
+    is_registered = serializers.BooleanField(
+        source='is_registered_for_request', read_only=True, default=False
+    )
+
+    class Meta:
+        model = EventRequest
+        fields = [
+            'id', 'club_name', 'title', 'subtitle', 'about', 'date',
+            'venue_name', 'registrations_count', 'is_registered', 'created_at',
+        ]
+
+
 class EventRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = EventRequest

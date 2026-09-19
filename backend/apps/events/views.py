@@ -1,7 +1,7 @@
 from rest_framework import viewsets, permissions, status, generics
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.db.models import Count, Q
+from django.db.models import BooleanField, Count, Exists, OuterRef, Q, Value
 from .models import (
     EventRequest,
     ApprovalLog,
@@ -13,6 +13,7 @@ from .serializers import (
     EventRequestSerializer,
     EventRequestListSerializer,
     EventRequestCreateSerializer,
+    CampusFeedSerializer,
     ApprovalLogSerializer,
     EventRegistrationSerializer,
     ApprovalActionSerializer,
@@ -187,9 +188,34 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Public Campus Feed for officially sanctioned and approved events.
     """
-    queryset = EventRequest.objects.filter(status=EventStatusChoices.APPROVED)
-    serializer_class = EventRequestSerializer
+    serializer_class = CampusFeedSerializer
     permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        """
+        The feed only needs display and registration state, not approval logs,
+        venue tags, or full event-request details.  Keep this to one query
+        regardless of how many approved events are returned.
+        """
+        queryset = EventRequest.objects.filter(
+            status=EventStatusChoices.APPROVED
+        ).select_related('club').annotate(
+            registrations_count=Count('registrations')
+        )
+
+        user = self.request.user
+        if user.is_authenticated:
+            return queryset.annotate(
+                is_registered_for_request=Exists(
+                    EventRegistration.objects.filter(
+                        event_request_id=OuterRef('pk'), user=user
+                    )
+                )
+            )
+
+        return queryset.annotate(
+            is_registered_for_request=Value(False, output_field=BooleanField())
+        )
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def register(self, request, pk=None):
@@ -218,6 +244,8 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def my_registrations(self, request):
-        registrations = EventRegistration.objects.filter(user=request.user)
+        registrations = EventRegistration.objects.filter(user=request.user).select_related(
+            'event_request'
+        )
         serializer = EventRegistrationSerializer(registrations, many=True)
         return Response(serializer.data)

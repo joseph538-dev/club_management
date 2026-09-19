@@ -25,7 +25,12 @@ const mapBackendProposalToEvent = (event) => ({
   about: event.about || "",
   category: event.category || "Event",
   iconType: event.icon_type || "lightning",
-  status: event.status === "PENDING" ? "Pending Approval" : event.status,
+  status:
+    event.status === "PENDING"
+      ? "Pending Approval"
+      : event.status === "REJECTED"
+        ? "Rejected"
+        : event.status,
   backendStatus: event.status,
   currentStage: event.current_stage,
   venue: event.venue_name || event.venue_details?.name || "Venue pending",
@@ -3191,7 +3196,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     if (status === "Live") return 1;
     if (status === "Upcoming" || status === "Open") return 2;
     if (status === "Conducted" || status === "Completed") return 3;
-    return 4;
+    if (status === "Rejected") return 4;
+    return 5;
   };
 
   // Filter & Sort events: Live first, then upcoming, then conducted
@@ -3771,6 +3777,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               const isConducted =
                 evt.status === "Conducted" || evt.status === "Completed";
               const isPendingApproval = evt.backendStatus === "PENDING";
+              const isRejected = evt.backendStatus === "REJECTED";
               const report = getEventReport(evt);
 
               return (
@@ -3807,7 +3814,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       ? "border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.18)] hover:border-amber-400"
                       : isConducted
                         ? "border-slate-200 dark:border-white/10 hover:border-emerald-400/70 hover:shadow-md"
-                        : "border-slate-200 dark:border-white/10 hover:border-amber-400/70 hover:shadow-md"
+                        : isRejected
+                          ? "border-red-300/80 dark:border-red-500/30 hover:border-red-400/80 hover:shadow-md"
+                          : "border-slate-200 dark:border-white/10 hover:border-amber-400/70 hover:shadow-md"
                   }`}
                 >
                   <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 pr-2 sm:pr-4">
@@ -3872,7 +3881,14 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                             </span>
                           )}
 
-                          {!isLive && !isConducted && !isPendingApproval && (
+                          {isRejected && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-400/30">
+                              <span className="text-xs leading-none">×</span>
+                              Rejected
+                            </span>
+                          )}
+
+                          {!isLive && !isConducted && !isPendingApproval && !isRejected && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-400/25">
                               Upcoming
                             </span>
