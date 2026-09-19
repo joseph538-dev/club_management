@@ -1,0 +1,107 @@
+erDiagram
+    ROLE {
+        int Role_ID PK
+        string Role_Name "Club_Admin, Club_Advisor, Venue_Coordinator, HRD_Cell, Principal, College_Admin, Faculty"
+    }
+
+    USER {
+        int User_ID PK
+        string Name
+        string Email
+        string Contact
+        int Role_ID FK
+    }
+
+    CLUB {
+        int Club_ID PK
+        string Club_Name
+        int Club_Admin_ID FK "User"
+        int Advisor_ID FK "User, nullable"
+    }
+
+    VENUE {
+        int Venue_ID PK
+        string Venue_Name
+        string Location
+        int Capacity
+    }
+
+    EVENT {
+        int Event_ID PK
+        int Club_ID FK
+        int Venue_ID FK
+        int Club_Admin_ID FK "User, per-event"
+        string Event_Name
+        string Description
+        date Event_Date
+        time Event_Time
+        string Student_Coordinator_Name
+        string Student_Coordinator_Contact
+        string Overall_Status "PENDING/REJECTED/COMPLETE"
+        datetime Created_At
+    }
+
+    APPROVAL_STEP {
+        int Step_ID PK
+        int Event_ID FK
+        string Level "Advisor/Venue_Coordinator/HRD/Principal"
+        int Actor_User_ID FK "User who decided (may be a substitute advisor)"
+        string Status "APPROVED/REJECTED/PENDING"
+        datetime Decided_At
+        int Rolled_Back_By FK "User, College_Admin only, nullable"
+        datetime Rolled_Back_At
+    }
+
+    TAG {
+        int Tag_ID PK
+        int Venue_ID FK
+        int Event_ID FK
+        datetime Created_At "only on Advisor_Approval=APPROVED"
+    }
+
+    VENUE_IN_CHARGE_REQUEST {
+        int Request_ID PK
+        int Event_ID FK
+        int Faculty_User_ID FK "User"
+        string Status "PENDING/CONFIRMED"
+        datetime Confirmed_At
+    }
+
+    EVENT_REPORT {
+        int Report_ID PK
+        int Event_ID FK "prior event being reported on"
+        int Club_ID FK
+        int Advisor_ID FK "User, submitted by"
+        string File_URL
+        datetime Submitted_At
+    }
+
+    DOCUMENT_SNAPSHOT {
+        int Snapshot_ID PK
+        int Event_ID FK
+        string File_URL "generated PDF, post-Principal"
+        datetime Generated_At
+    }
+
+    ROLE ||--o{ USER : "has"
+    CLUB ||--o{ EVENT : "organizes"
+    VENUE ||--o{ EVENT : "hosts"
+    USER ||--o{ EVENT : "creates (Club_Admin)"
+    USER |o--o{ CLUB : "advises (Advisor)"
+    USER |o--o{ CLUB : "administers (Club_Admin)"
+
+    EVENT ||--o{ APPROVAL_STEP : "has decision log"
+    USER ||--o{ APPROVAL_STEP : "decides as"
+    USER |o--o{ APPROVAL_STEP : "rolls back (College_Admin)"
+
+    VENUE ||--o{ TAG : "tagged with"
+    EVENT |o--o| TAG : "generates on advisor approval"
+
+    EVENT |o--o| VENUE_IN_CHARGE_REQUEST : "may require (if Advisor NO)"
+    USER ||--o{ VENUE_IN_CHARGE_REQUEST : "assigned as in-charge"
+
+    EVENT |o--o{ EVENT_REPORT : "documented by (if not first event)"
+    CLUB ||--o{ EVENT_REPORT : "submits"
+    USER ||--o{ EVENT_REPORT : "authored by (Advisor)"
+
+    EVENT |o--o| DOCUMENT_SNAPSHOT : "finalized as (post-Principal)"

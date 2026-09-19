@@ -1,0 +1,180 @@
+from rest_framework import serializers
+from .models import EventRequest, ApprovalLog, EventRegistration, EventStatusChoices
+from apps.users.serializers import UserSerializer
+from apps.clubs.serializers import ClubSerializer
+from apps.venues.serializers import VenueSerializer
+
+class ApprovalLogSerializer(serializers.ModelSerializer):
+    actor_name = serializers.CharField(source='actor.name', read_only=True, default='System')
+    actor_role = serializers.CharField(source='actor.get_role_display', read_only=True, default='')
+
+    class Meta:
+        model = ApprovalLog
+        fields = [
+            'id',
+            'stage',
+            'actor',
+            'actor_name',
+            'actor_role',
+            'action',
+            'comments',
+            'created_at',
+        ]
+        read_only_fields = ['id', 'created_at']
+
+class EventRegistrationSerializer(serializers.ModelSerializer):
+    user_name = serializers.CharField(source='user.name', read_only=True)
+    user_registration_id = serializers.CharField(source='user.registration_id', read_only=True)
+    event_title = serializers.CharField(source='event_request.title', read_only=True)
+
+    class Meta:
+        model = EventRegistration
+        fields = [
+            'id',
+            'event_request',
+            'event_title',
+            'user',
+            'user_name',
+            'user_registration_id',
+            'status',
+            'registered_at',
+        ]
+        read_only_fields = ['id', 'registered_at']
+
+class EventRequestSerializer(serializers.ModelSerializer):
+    club_name = serializers.CharField(source='club.name', read_only=True)
+    club_code = serializers.CharField(source='club.code', read_only=True)
+    created_by_name = serializers.CharField(source='created_by.name', read_only=True)
+    venue_details = VenueSerializer(source='venue', read_only=True)
+    approval_logs = ApprovalLogSerializer(many=True, read_only=True)
+    is_registered = serializers.SerializerMethodField()
+    registrations_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EventRequest
+        fields = [
+            'id',
+            'club',
+            'club_name',
+            'club_code',
+            'created_by',
+            'created_by_name',
+            'title',
+            'subtitle',
+            'category',
+            'icon_type',
+            'about',
+            'date',
+            'time_slot',
+            'venue',
+            'venue_name',
+            'venue_details',
+            'expected_participants',
+            'budget',
+            'special_requirements',
+            'student_coordinator_name',
+            'student_coordinator_contact',
+            'status',
+            'current_stage',
+            'rejection_reason',
+            'rejected_by',
+            'is_published',
+            'banner_image',
+            'approval_logs',
+            'is_registered',
+            'registrations_count',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = [
+            'id',
+            'status',
+            'current_stage',
+            'rejection_reason',
+            'rejected_by',
+            'is_published',
+            'created_at',
+            'updated_at'
+        ]
+
+    def get_is_registered(self, obj):
+        request = self.context.get('request')
+        if request and request.user and request.user.is_authenticated:
+            return obj.registrations.filter(user=request.user).exists()
+        return False
+
+    def get_registrations_count(self, obj):
+        return obj.registrations.count()
+
+class EventRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EventRequest
+        fields = [
+            'club',
+            'title',
+            'subtitle',
+            'category',
+            'icon_type',
+            'about',
+            'date',
+            'time_slot',
+            'venue',
+            'venue_name',
+            'expected_participants',
+            'budget',
+            'special_requirements',
+            'student_coordinator_name',
+            'student_coordinator_contact',
+        ]
+
+    def validate_club(self, club):
+        user = self.context['request'].user
+        if user.is_superuser or club.lead_id == user.id:
+            return club
+        raise serializers.ValidationError('You can create requests only for your assigned club.')
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        duplicate = EventRequest.objects.filter(
+            club=attrs['club'],
+            title__iexact=attrs['title'].strip(),
+            date=attrs['date'],
+            time_slot=attrs['time_slot'],
+            status=EventStatusChoices.PENDING,
+        ).exists()
+        if duplicate:
+            raise serializers.ValidationError(
+                'A pending request for this event, date, and time already exists.'
+            )
+        return attrs
+
+    def create(self, validated_data):
+        user = self.context['request'].user
+        club = validated_data['club']
+        if club.advisor_id:
+            initial_stage = 'CLUB_ADVISOR'
+        elif club.event_in_charge_id:
+            initial_stage = 'EVENT_IN_CHARGE'
+        else:
+            raise serializers.ValidationError(
+                {'club': 'This club must have a Club Advisor or Event In-Charge assigned.'}
+            )
+        validated_data['created_by'] = user
+        validated_data['current_stage'] = initial_stage
+        event = super().create(validated_data)
+
+        # Create initial submission log
+        ApprovalLog.objects.create(
+            event_request=event,
+            stage=initial_stage,
+            actor=user,
+            action='SUBMITTED',
+            comments=f"Event proposal '{event.title}' submitted by {user.name}."
+        )
+        return event
+
+class ApprovalActionSerializer(serializers.Serializer):
+    comments = serializers.CharField(required=False, allow_blank=True, default='')
+
+class RejectionActionSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=True, min_length=3, help_text="Reason for rejection")

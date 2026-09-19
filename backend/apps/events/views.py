@@ -1,0 +1,216 @@
+from rest_framework import viewsets, permissions, status, generics
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from django.db.models import Q
+from .models import (
+    EventRequest,
+    ApprovalLog,
+    EventRegistration,
+    EventStatusChoices,
+    ApprovalStageChoices
+)
+from .serializers import (
+    EventRequestSerializer,
+    EventRequestCreateSerializer,
+    ApprovalLogSerializer,
+    EventRegistrationSerializer,
+    ApprovalActionSerializer,
+    RejectionActionSerializer
+)
+from .services import ApprovalWorkflowService
+from apps.users.models import RoleChoices
+from apps.users.permissions import IsClubAdmin, IsAnyApprover
+
+class EventRequestViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet for handling Event proposals / Document letters.
+    """
+    queryset = EventRequest.objects.all()
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return EventRequestCreateSerializer
+        return EventRequestSerializer
+
+    def get_permissions(self):
+        if self.action == 'create':
+            return [permissions.IsAuthenticated(), IsClubAdmin()]
+        return [permission() for permission in self.permission_classes]
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = EventRequest.objects.all()
+
+        # Filtering parameters
+        status_param = self.request.query_params.get('status')
+        stage_param = self.request.query_params.get('stage')
+        club_id = self.request.query_params.get('club')
+        search = self.request.query_params.get('search')
+
+        if status_param:
+            queryset = queryset.filter(status__iexact=status_param)
+        if stage_param:
+            queryset = queryset.filter(current_stage__iexact=stage_param)
+        if club_id:
+            queryset = queryset.filter(club_id=club_id)
+        if search:
+            queryset = queryset.filter(
+                Q(title__icontains=search) |
+                Q(subtitle__icontains=search) |
+                Q(club__name__icontains=search)
+            )
+
+        # Role-based scoping for non-college admins
+        if user.is_superuser or user.role == RoleChoices.COLLEGE_ADMIN:
+            return queryset
+
+        if user.role == RoleChoices.CLUB_ADMIN:
+            # Club Admins see events of their club or public events
+            return queryset.filter(Q(club__lead=user) | Q(status=EventStatusChoices.APPROVED))
+
+        if user.role == RoleChoices.STUDENT:
+            return queryset.filter(status=EventStatusChoices.APPROVED)
+
+        return queryset
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def my(self, request):
+        user = request.user
+        events = EventRequest.objects.filter(
+            Q(created_by=user) | Q(club__lead=user) | Q(club__advisor=user)
+        ).distinct()
+        serializer = EventRequestSerializer(events, many=True, context={'request': request})
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsAnyApprover])
+    def approve(self, request, pk=None):
+        event = self.get_object()
+        serializer = ApprovalActionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        comments = serializer.validated_data.get('comments', '')
+
+        try:
+            updated_event = ApprovalWorkflowService.approve_stage(
+                event_request=event,
+                user=request.user,
+                comments=comments
+            )
+            return Response({
+                "message": f"Event stage approved successfully. Current stage is now: {updated_event.get_current_stage_display()}",
+                "event": EventRequestSerializer(updated_event, context={'request': request}).data
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsAnyApprover])
+    def reject(self, request, pk=None):
+        event = self.get_object()
+        serializer = RejectionActionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reason = serializer.validated_data.get('reason')
+
+        try:
+            updated_event = ApprovalWorkflowService.reject_stage(
+                event_request=event,
+                user=request.user,
+                reason=reason
+            )
+            return Response({
+                "message": "Event request has been rejected.",
+                "event": EventRequestSerializer(updated_event, context={'request': request}).data
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def approval_history(self, request, pk=None):
+        event = self.get_object()
+        logs = event.approval_logs.all()
+        serializer = ApprovalLogSerializer(logs, many=True)
+        return Response(serializer.data)
+
+class ApprovalsViewSet(viewsets.ViewSet):
+    """
+    Dedicated viewset for approvers to query their current pending queues and history.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsAnyApprover]
+
+    @action(detail=False, methods=['get'])
+    def pending(self, request):
+        user = request.user
+        role = user.role
+
+        queryset = EventRequest.objects.filter(status=EventStatusChoices.PENDING).select_related(
+            'club', 'created_by', 'venue'
+        ).prefetch_related('approval_logs', 'registrations')
+
+        if user.is_superuser or role == RoleChoices.COLLEGE_ADMIN:
+            pass  # College Admin sees all pending
+        elif role == RoleChoices.CLUB_ADVISOR:
+            queryset = queryset.filter(current_stage=ApprovalStageChoices.CLUB_ADVISOR)
+            # If advisor is tied to specific clubs, prioritize them
+            if user.advised_clubs.exists():
+                queryset = queryset.filter(club__in=user.advised_clubs.all())
+        elif role == RoleChoices.EVENT_IN_CHARGE:
+            queryset = queryset.filter(
+                current_stage=ApprovalStageChoices.EVENT_IN_CHARGE,
+                club__event_in_charge=user,
+            )
+        elif role == RoleChoices.VENUE_COORDINATOR:
+            queryset = queryset.filter(current_stage=ApprovalStageChoices.VENUE_COORDINATOR)
+        elif role == RoleChoices.HRD_CELL:
+            queryset = queryset.filter(current_stage=ApprovalStageChoices.HRD_CELL)
+        elif role == RoleChoices.PRINCIPAL:
+            queryset = queryset.filter(current_stage=ApprovalStageChoices.PRINCIPAL)
+        else:
+            queryset = queryset.none()
+
+        serializer = EventRequestSerializer(queryset, many=True, context={'request': request})
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def history(self, request):
+        user = request.user
+        logs = ApprovalLog.objects.filter(actor=user).select_related('event_request')
+        serializer = ApprovalLogSerializer(logs, many=True)
+        return Response(serializer.data)
+
+class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Public Campus Feed for officially sanctioned and approved events.
+    """
+    queryset = EventRequest.objects.filter(status=EventStatusChoices.APPROVED)
+    serializer_class = EventRequestSerializer
+    permission_classes = [permissions.AllowAny]
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def register(self, request, pk=None):
+        if request.user.role != RoleChoices.STUDENT:
+            return Response(
+                {"error": "Only student accounts can register for campus events."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        event = self.get_object()
+        registration, created = EventRegistration.objects.get_or_create(
+            event_request=event,
+            user=request.user,
+            defaults={'status': 'Registered'}
+        )
+        return Response({
+            "message": "Successfully registered for event.",
+            "registered": True,
+            "registration": EventRegistrationSerializer(registration).data
+        }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    @action(detail=True, methods=['delete'], permission_classes=[permissions.IsAuthenticated])
+    def unregister(self, request, pk=None):
+        event = self.get_object()
+        EventRegistration.objects.filter(event_request=event, user=request.user).delete()
+        return Response({"message": "Registration cancelled.", "registered": False}, status=status.HTTP_200_OK)
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def my_registrations(self, request):
+        registrations = EventRegistration.objects.filter(user=request.user)
+        serializer = EventRegistrationSerializer(registrations, many=True)
+        return Response(serializer.data)
