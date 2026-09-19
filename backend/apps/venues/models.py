@@ -67,6 +67,11 @@ class Tag(models.Model):
         choices=TagStatusChoices.choices,
         default=TagStatusChoices.TAGGED
     )
+    hold_expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text='Temporary hold expiry after a later-stage rejection.'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

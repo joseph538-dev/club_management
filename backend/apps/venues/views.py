@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from .models import Venue, Tag
 from .serializers import VenueSerializer, TagSerializer
 from apps.users.permissions import ReadOnlyOrCollegeAdmin
+from apps.events.services import ApprovalWorkflowService
 
 class VenueViewSet(viewsets.ModelViewSet):
     queryset = Venue.objects.filter(is_active=True)
@@ -11,6 +12,7 @@ class VenueViewSet(viewsets.ModelViewSet):
     permission_classes = [ReadOnlyOrCollegeAdmin]
 
     def get_queryset(self):
+        ApprovalWorkflowService.release_expired_venue_holds()
         queryset = Venue.objects.all()
         # College Admin can see inactive venues too
         if not (self.request.user.is_authenticated and (
@@ -21,6 +23,7 @@ class VenueViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def tags(self, request, pk=None):
+        ApprovalWorkflowService.release_expired_venue_holds()
         venue = self.get_object()
         tags = venue.tags.filter(status__in=['TAGGED', 'CONFIRMED'])
         serializer = TagSerializer(tags, many=True)
@@ -28,6 +31,7 @@ class VenueViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def check_availability(self, request):
+        ApprovalWorkflowService.release_expired_venue_holds()
         venue_id = request.data.get('venue_id')
         date = request.data.get('date')
         time_slot = request.data.get('time_slot', 'Full Day')
@@ -63,6 +67,7 @@ class TagViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        ApprovalWorkflowService.release_expired_venue_holds()
         queryset = Tag.objects.filter(status__in=['TAGGED', 'CONFIRMED'])
         date = self.request.query_params.get('date')
         venue_id = self.request.query_params.get('venue_id')

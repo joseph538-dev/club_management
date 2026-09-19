@@ -38,6 +38,8 @@ class EventRequestViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action == 'create':
             return [permissions.IsAuthenticated(), IsClubAdmin()]
+        if self.action in ['update', 'partial_update', 'resubmit']:
+            return [permissions.IsAuthenticated(), IsClubAdmin()]
         return [permission() for permission in self.permission_classes]
 
     def get_queryset(self):
@@ -68,6 +70,8 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             return queryset
 
         if user.role == RoleChoices.CLUB_ADMIN:
+            if self.action in ['update', 'partial_update', 'resubmit']:
+                return queryset.filter(club__lead=user)
             # Club Admins see events of their club or public events
             return queryset.filter(Q(club__lead=user) | Q(status=EventStatusChoices.APPROVED))
 
@@ -129,6 +133,18 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             }, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
+    def resubmit(self, request, pk=None):
+        event = self.get_object()
+        try:
+            updated_event = ApprovalWorkflowService.resubmit(event, request.user)
+            return Response({
+                'message': f'Resubmitted to {updated_event.get_current_stage_display()}.',
+                'event': EventRequestSerializer(updated_event, context={'request': request}).data,
+            })
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def approval_history(self, request, pk=None):

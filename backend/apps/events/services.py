@@ -11,6 +11,8 @@ from .models import (
 from apps.venues.models import Tag, TagStatusChoices, Venue
 from apps.users.models import RoleChoices
 from datetime import datetime
+from datetime import timedelta
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 
 class ApprovalWorkflowService:
@@ -27,6 +29,15 @@ class ApprovalWorkflowService:
         ApprovalStageChoices.HRD_CELL: [RoleChoices.HRD_CELL, RoleChoices.COLLEGE_ADMIN],
         ApprovalStageChoices.PRINCIPAL: [RoleChoices.PRINCIPAL, RoleChoices.COLLEGE_ADMIN],
     }
+
+    @staticmethod
+    def release_expired_venue_holds():
+        """Release rejected-request venue holds once their 24-hour window ends."""
+        return Tag.objects.filter(
+            status__in=[TagStatusChoices.TAGGED, TagStatusChoices.CONFIRMED],
+            hold_expires_at__isnull=False,
+            hold_expires_at__lte=timezone.now(),
+        ).update(status=TagStatusChoices.RELEASED, hold_expires_at=None)
 
     @staticmethod
     def _event_date(value):
@@ -102,6 +113,7 @@ class ApprovalWorkflowService:
         Performs atomic stage approval and handoff.
         """
         with transaction.atomic():
+            cls.release_expired_venue_holds()
             # Refresh from DB with lock
             event = EventRequest.objects.select_for_update().get(pk=event_request.pk)
 
@@ -136,24 +148,33 @@ class ApprovalWorkflowService:
                         f"{event.venue.name} is already tagged for this slot by {matching_tag.club.name}."
                     )
 
-                try:
+                # A previously rejected/resubmitted request may already own
+                # this tag. Reuse it instead of attempting a duplicate insert.
+                existing_own_tag = Tag.objects.filter(event_request=event).first()
+                if existing_own_tag:
+                    existing_own_tag.hold_expires_at = None
+                    existing_own_tag.status = TagStatusChoices.TAGGED
+                    existing_own_tag.save(update_fields=['status', 'hold_expires_at'])
+                else:
+                    try:
                     # The conditional database constraint is the final guard
                     # against two advisors approving competing requests at the
                     # same time.  A nested transaction keeps this outer
                     # approval transaction usable when that guard fires.
-                    with transaction.atomic():
-                        Tag.objects.create(
-                            venue=event.venue,
-                            event_request=event,
-                            club=event.club,
-                            date=event_date,
-                            time_slot=event.time_slot or 'Full Day',
-                            status=TagStatusChoices.TAGGED,
+                        with transaction.atomic():
+                            Tag.objects.create(
+                                venue=event.venue,
+                                event_request=event,
+                                club=event.club,
+                                date=event_date,
+                                time_slot=event.time_slot or 'Full Day',
+                                status=TagStatusChoices.TAGGED,
+                                hold_expires_at=None,
+                            )
+                    except IntegrityError:
+                        raise ValidationError(
+                            f"{event.venue.name} was just tagged for this slot by another approved request."
                         )
-                except IntegrityError:
-                    raise ValidationError(
-                        f"{event.venue.name} was just tagged for this slot by another approved request."
-                    )
 
             # If Venue Coordinator approved, confirm the tag
             if current_stage == ApprovalStageChoices.VENUE_COORDINATOR and event.venue:
@@ -197,12 +218,49 @@ class ApprovalWorkflowService:
                 comments=reason
             )
 
-            # Release any venue tags
-            Tag.objects.filter(event_request=event).update(status=TagStatusChoices.RELEASED)
+            # Preserve the advisor-created venue tag for 24 hours.  This gives
+            # the Club Admin time to correct and resubmit without losing the slot.
+            deadline = timezone.now() + timedelta(days=1)
+            Tag.objects.filter(event_request=event).update(hold_expires_at=deadline)
 
             # Update event status
             event.status = EventStatusChoices.REJECTED
             event.rejection_reason = reason
             event.rejected_by = user
+            event.resubmission_deadline = deadline
             event.save()
+            return event
+
+    @classmethod
+    def resubmit(cls, event_request, user):
+        """Return an edited rejected request to the exact stage that rejected it."""
+        with transaction.atomic():
+            # Do not select_related the nullable venue FK while locking: PostgreSQL
+            # cannot apply FOR UPDATE to the nullable side of that outer join.
+            event = EventRequest.objects.select_for_update().get(pk=event_request.pk)
+            cls.release_expired_venue_holds()
+            if event.status != EventStatusChoices.REJECTED:
+                raise ValidationError('Only rejected event requests can be resubmitted.')
+            if event.resubmission_deadline and event.resubmission_deadline <= timezone.now():
+                Tag.objects.filter(event_request=event).update(
+                    status=TagStatusChoices.RELEASED, hold_expires_at=None
+                )
+                raise ValidationError('The 24-hour resubmission window has expired and the venue hold was released.')
+            if not (user.is_superuser or user.role == RoleChoices.COLLEGE_ADMIN or event.club.lead_id == user.id):
+                raise PermissionDenied('Only the Club Admin assigned to this club can resubmit this request.')
+
+            # current_stage deliberately remains the stage that rejected it.
+            event.status = EventStatusChoices.PENDING
+            event.rejection_reason = ''
+            event.rejected_by = None
+            event.resubmission_deadline = None
+            Tag.objects.filter(event_request=event).update(hold_expires_at=None)
+            event.save(update_fields=['status', 'rejection_reason', 'rejected_by', 'resubmission_deadline', 'updated_at'])
+            ApprovalLog.objects.create(
+                event_request=event,
+                stage=event.current_stage,
+                actor=user,
+                action=ApprovalActionChoices.SUBMITTED,
+                comments='Revised event request resubmitted to the previous rejecting approver.',
+            )
             return event

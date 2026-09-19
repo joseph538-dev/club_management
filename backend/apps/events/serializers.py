@@ -78,6 +78,7 @@ class EventRequestSerializer(serializers.ModelSerializer):
             'status',
             'current_stage',
             'rejection_reason',
+            'resubmission_deadline',
             'rejected_by',
             'is_published',
             'banner_image',
@@ -92,6 +93,7 @@ class EventRequestSerializer(serializers.ModelSerializer):
             'status',
             'current_stage',
             'rejection_reason',
+            'resubmission_deadline',
             'rejected_by',
             'is_published',
             'created_at',
@@ -221,4 +223,4 @@ class ApprovalActionSerializer(serializers.Serializer):
     comments = serializers.CharField(required=False, allow_blank=True, default='')
 
 class RejectionActionSerializer(serializers.Serializer):
-    reason = serializers.CharField(required=True, min_length=3, help_text="Reason for rejection")
+    reason = serializers.CharField(required=False, allow_blank=True, default='', help_text="Optional reason for rejection")

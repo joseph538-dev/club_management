@@ -278,9 +278,11 @@ export default function PrincipalHome({
 
   const handleRejectProposal = async (proposalId) => {
     try {
+      const reason = window.prompt("Reason for rejecting this event request (optional):", "");
+      if (reason === null) return;
       await approvalsApi.rejectProposal(
         proposalId,
-        "Event proposal rejected by Principal.",
+        reason,
       );
       setProposals((prev) => prev.filter((prop) => prop.id !== proposalId));
       showToast("Event proposal rejected and saved.");

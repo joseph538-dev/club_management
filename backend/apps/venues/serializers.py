@@ -20,6 +20,7 @@ class TagSerializer(serializers.ModelSerializer):
             'date',
             'time_slot',
             'status',
+            'hold_expires_at',
             'created_at',
         ]
         read_only_fields = ['id', 'created_at']

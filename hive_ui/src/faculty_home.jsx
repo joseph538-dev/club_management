@@ -533,9 +533,11 @@ const FacultyHome = ({ faculty, onLogout }) => {
 
   const handleRejectVenue = async (requestId) => {
     try {
+      const reason = window.prompt("Reason for rejecting this venue request (optional):", "");
+      if (reason === null) return;
       await approvalsApi.rejectProposal(
         requestId,
-        "Venue request rejected by Venue Coordinator.",
+        reason,
       );
       setVenueRequests((prev) => prev.filter((req) => req.id !== requestId));
       showToast("Venue request rejected and saved.");
@@ -559,9 +561,11 @@ const FacultyHome = ({ faculty, onLogout }) => {
 
   const handleRejectClubProposal = async (proposalId) => {
     try {
+      const reason = window.prompt("Reason for rejecting this event request (optional):", "");
+      if (reason === null) return;
       await approvalsApi.rejectProposal(
         proposalId,
-        "Event proposal rejected by Club Advisor.",
+        reason,
       );
       setClubProposals((prev) => prev.filter((prop) => prop.id !== proposalId));
       showToast("Event proposal rejected and saved.");
@@ -587,9 +591,11 @@ const FacultyHome = ({ faculty, onLogout }) => {
 
   const handleRejectAsInCharge = async (proposalId) => {
     try {
+      const reason = window.prompt("Reason for rejecting this event request (optional):", "");
+      if (reason === null) return;
       await approvalsApi.rejectProposal(
         proposalId,
-        "Event proposal rejected by Event In-Charge.",
+        reason,
       );
       setEventInChargeProposals((prev) =>
         prev.filter((prop) => prop.id !== proposalId),

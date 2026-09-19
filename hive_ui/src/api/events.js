@@ -16,6 +16,8 @@ export const eventsApi = {
   getMyProposals: async () => apiClient.get('/event-requests/my/'),
   getProposal: async (id) => apiClient.get(`/event-requests/${id}/`),
   createProposal: async (proposalData) => apiClient.post('/event-requests/', proposalData),
+  updateProposal: async (id, proposalData) => apiClient.patch(`/event-requests/${id}/`, proposalData),
+  resubmitProposal: async (id) => apiClient.post(`/event-requests/${id}/resubmit/`, {}),
   getApprovalHistory: async (id) => apiClient.get(`/event-requests/${id}/approval_history/`),
 };
 

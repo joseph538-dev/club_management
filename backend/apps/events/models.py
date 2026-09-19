@@ -76,6 +76,11 @@ class EventRequest(models.Model):
     )
     
     rejection_reason = models.TextField(blank=True, default='')
+    resubmission_deadline = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text='The Club Admin may revise and resubmit until this time after rejection.'
+    )
     rejected_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

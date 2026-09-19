@@ -33,10 +33,15 @@ const mapBackendProposalToEvent = (event) => ({
         : event.status,
   backendStatus: event.status,
   currentStage: event.current_stage,
+  rejectionReason: event.rejection_reason || "No reason was provided.",
+  resubmissionDeadline: event.resubmission_deadline,
   venue: event.venue_name || event.venue_details?.name || "Venue pending",
+  venueId: event.venue,
   eventDate: event.date,
   timeSlot: event.time_slot,
   expectedParticipants: event.expected_participants,
+  budget: event.budget || 0,
+  specialRequirements: event.special_requirements || "",
   participantsCount: event.registrations_count || 0,
   unreadCount: 0,
   gradient: "from-amber-900 via-orange-950 to-neutral-950",
@@ -1635,6 +1640,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
   // Quick Create Event Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingRejectedEventId, setEditingRejectedEventId] = useState(null);
   const [createModalTriggerRect, setCreateModalTriggerRect] = useState(null);
   const [newEventForm, setNewEventForm] = useState({
     title: "",
@@ -3110,7 +3116,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       (venue) => venue.name === chosenVenue,
     );
     try {
-      const savedEvent = await eventsApi.createProposal({
+      const proposalData = {
         club: backendClubId,
         title: newEventForm.title.trim(),
         subtitle: newEventForm.subtitle.trim(),
@@ -3128,7 +3134,13 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         expected_participants: Number(newEventForm.participantsCount) || 1,
         budget: 0,
         special_requirements: "",
-      });
+      };
+      const savedEvent = editingRejectedEventId
+        ? await eventsApi.updateProposal(editingRejectedEventId, proposalData)
+        : await eventsApi.createProposal(proposalData);
+      const workflowEvent = editingRejectedEventId
+        ? (await eventsApi.resubmitProposal(editingRejectedEventId)).event
+        : savedEvent;
 
       const newId = savedEvent.id;
       const aboutContent = (
@@ -3159,7 +3171,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         announcements: [],
       };
 
-      setEvents((prev) => [createdEvent, ...prev]);
+      setEvents((prev) =>
+        editingRejectedEventId
+          ? prev.map((event) =>
+              event.id === editingRejectedEventId
+                ? mapBackendProposalToEvent(workflowEvent)
+                : event,
+            )
+          : [createdEvent, ...prev],
+      );
       setSlideDirection("animate-slide-right");
       setSelectedEventId(newId);
       setMobileShowChat(true);
@@ -3169,7 +3189,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         EVENT_IN_CHARGE: "Event In-Charge",
       };
       setReservationNotice(
-        `Event request saved and sent to ${initialStageLabels[savedEvent.current_stage] || "the assigned approver"}.`,
+        `Event request ${editingRejectedEventId ? "updated and resubmitted" : "saved"} and sent to ${initialStageLabels[workflowEvent.current_stage] || approvalStageLabels[workflowEvent.current_stage] || "the assigned approver"}.`,
       );
       setNewEventForm({
         title: "",
@@ -3184,6 +3204,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         initialAnnouncement: "",
       });
       setSelectedVenueSelection(null);
+      setEditingRejectedEventId(null);
     } catch (error) {
       setReservationNotice(
         error.message || "Could not save event request to the backend.",
@@ -3778,6 +3799,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 evt.status === "Conducted" || evt.status === "Completed";
               const isPendingApproval = evt.backendStatus === "PENDING";
               const isRejected = evt.backendStatus === "REJECTED";
+              const resubmissionExpired = isRejected && evt.resubmissionDeadline && new Date(evt.resubmissionDeadline) <= new Date();
               const report = getEventReport(evt);
 
               return (
@@ -3882,10 +3904,23 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                           )}
 
                           {isRejected && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-400/30">
-                              <span className="text-xs leading-none">×</span>
-                              Rejected
-                            </span>
+                            <>
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-400/30">
+                                <span className="text-xs leading-none">×</span> Rejected
+                              </span>
+                              <button
+                                disabled={resubmissionExpired}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditingRejectedEventId(evt.id);
+                                  setNewEventForm({ title: evt.title, subtitle: evt.subtitle || "", category: evt.category || "Hackathon", iconType: evt.iconType || "lightning", venue: evt.venue || "", date: evt.eventDate || "", timeSlot: evt.timeSlot || "", participantsCount: evt.expectedParticipants || 1, about: evt.about || "", initialAnnouncement: evt.about || "" });
+                                  const venue = backendVenues.find((item) => item.id === evt.venueId || item.name === evt.venue);
+                                  setSelectedVenueSelection(venue ? { id: venue.id, name: venue.name, date: evt.eventDate, timeSlot: evt.timeSlot, building: venue.location || "Campus" } : null);
+                                  setShowCreateModal(true);
+                                }}
+                                className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 hover:bg-amber-500 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed"
+                              >{resubmissionExpired ? "Resubmission closed" : "Edit & resend"}</button>
+                            </>
                           )}
 
                           {!isLive && !isConducted && !isPendingApproval && !isRejected && (
@@ -3909,6 +3944,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       <div className="font-black text-slate-900 dark:text-white text-base sm:text-lg truncate group-hover:text-amber-500 transition-colors">
                         {evt.title}
                       </div>
+
+                      {isRejected && <p className="text-xs text-red-600 dark:text-red-300 truncate">Reason: {evt.rejectionReason}{evt.resubmissionDeadline && !resubmissionExpired ? ` · resend by ${new Date(evt.resubmissionDeadline).toLocaleString()}` : ""}</p>}
 
                       {/* Event Venue and Scheduled Date/Time Badges */}
                       {(evt.venue || evt.eventDate || evt.conductedDate) && (
@@ -6988,7 +7025,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       >
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Create Event Broadcast Channel</span>
+            <span>{editingRejectedEventId ? "Edit & Resend Event Request" : "Create Event Broadcast Channel"}</span>
           </h3>
           <button
             type="button"
@@ -7362,7 +7399,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   : "bg-amber-400 hover:bg-amber-500 text-slate-950"
               }`}
             >
-              Create Channel
+              {editingRejectedEventId ? "Save changes & resend" : "Create Channel"}
             </button>
           </div>
         </form>
