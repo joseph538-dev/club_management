@@ -71,7 +71,15 @@ class Tag(models.Model):
 
     class Meta:
         ordering = ['date', 'time_slot']
-        unique_together = ('venue', 'date', 'time_slot')
+        # A released tag is historical data, not a current reservation.  It
+        # must not prevent another request from being tagged for that slot.
+        constraints = [
+            models.UniqueConstraint(
+                fields=['venue', 'date', 'time_slot'],
+                condition=models.Q(status__in=[TagStatusChoices.TAGGED, TagStatusChoices.CONFIRMED]),
+                name='unique_active_venue_tag_per_slot',
+            ),
+        ]
 
     def __str__(self):
         return f"Tag on {self.venue.name} by {self.club.name} on {self.date} ({self.time_slot})"

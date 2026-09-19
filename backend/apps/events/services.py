@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.core.exceptions import PermissionDenied, ValidationError
 from .models import (
     EventRequest,
@@ -136,16 +136,24 @@ class ApprovalWorkflowService:
                         f"{event.venue.name} is already tagged for this slot by {matching_tag.club.name}."
                     )
 
-                Tag.objects.get_or_create(
-                    venue=event.venue,
-                    event_request=event,
-                    defaults={
-                        'club': event.club,
-                        'date': event_date,
-                        'time_slot': event.time_slot or 'Full Day',
-                        'status': TagStatusChoices.TAGGED,
-                    },
-                )
+                try:
+                    # The conditional database constraint is the final guard
+                    # against two advisors approving competing requests at the
+                    # same time.  A nested transaction keeps this outer
+                    # approval transaction usable when that guard fires.
+                    with transaction.atomic():
+                        Tag.objects.create(
+                            venue=event.venue,
+                            event_request=event,
+                            club=event.club,
+                            date=event_date,
+                            time_slot=event.time_slot or 'Full Day',
+                            status=TagStatusChoices.TAGGED,
+                        )
+                except IntegrityError:
+                    raise ValidationError(
+                        f"{event.venue.name} was just tagged for this slot by another approved request."
+                    )
 
             # If Venue Coordinator approved, confirm the tag
             if current_stage == ApprovalStageChoices.VENUE_COORDINATOR and event.venue:

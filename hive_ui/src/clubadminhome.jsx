@@ -1705,6 +1705,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [reservationPurpose, setReservationPurpose] = useState("");
   const [reservationExpectedCount, setReservationExpectedCount] = useState(50);
   const [reservationNotice, setReservationNotice] = useState(null);
+  // This is a form choice only.  It is intentionally not added to a venue's
+  // bookings list: a real backend tag is created after advisor approval.
+  const [selectedVenueSelection, setSelectedVenueSelection] = useState(null);
 
   // Redirect from Create Event modal to View Venue modal
   const handleRedirectToReserveVenue = () => {
@@ -1734,30 +1737,23 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       setReservationNotice(error.message || "Could not verify venue availability.");
       return;
     }
-    const newBooking = {
-      id: Date.now(),
-      date: venueDate,
-      timeSlot: venueTimeSlot,
-      bookedBy: "Selected for this request",
-      eventTitle: reservationPurpose.trim() || "IEEE Club Activity",
-      expectedCount: Number(reservationExpectedCount) || 50,
-      timestamp: Date.now(),
-      isSelection: true,
-    };
-    setVenuesList((prev) =>
-      prev.map((v) =>
-        v.id === venueId ? { ...v, bookings: [...v.bookings, newBooking] } : v,
-      ),
-    );
-    // Auto-select the newly reserved venue in Create Event form
+    // Selecting a venue is deliberately not a reservation.  The backend
+    // creates the first visible tag only after Club Advisor approval.
     setNewEventForm((prev) => ({
       ...prev,
       venue: targetVenue.name,
       date: venueDate,
       timeSlot: venueTimeSlot,
     }));
+    setSelectedVenueSelection({
+      id: targetVenue.id,
+      name: targetVenue.name,
+      date: venueDate,
+      timeSlot: venueTimeSlot,
+      building: targetVenue.building,
+    });
     setReservationNotice(
-      `${targetVenue.name} selected. It will be tagged only after Club Advisor approval.`,
+      `${targetVenue.name} selected for this request. It will be tagged only after Club Advisor approval.`,
     );
     setTimeout(() => setReservationNotice(null), 6000);
     setReservingVenueId(null);
@@ -1791,6 +1787,17 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         building: v.building,
       })),
   );
+  const eventVenueChoices = selectedVenueSelection
+    ? [
+        {
+          venueName: selectedVenueSelection.name,
+          venueId: selectedVenueSelection.id,
+          date: selectedVenueSelection.date,
+          timeSlot: selectedVenueSelection.timeSlot,
+          building: selectedVenueSelection.building,
+        },
+      ]
+    : [];
   const myClubReservationsCount = allBookingsForClub.length;
 
   const filteredVenues = venuesList.filter((v) => {
@@ -3086,22 +3093,13 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       return;
     }
 
-    // Pick venue from newEventForm or first club reservation
-    const chosenVenue =
-      newEventForm.venue ||
-      (allBookingsForClub.length > 0
-        ? allBookingsForClub[0].venueName
-        : "Campus Facility");
-    const chosenDate =
-      newEventForm.date ||
-      (allBookingsForClub.length > 0
-        ? allBookingsForClub[0].date
-        : "2026-09-08");
-    const chosenTimeSlot =
-      newEventForm.timeSlot ||
-      (allBookingsForClub.length > 0
-        ? allBookingsForClub[0].timeSlot
-        : "14:00 - 17:00");
+    if (!selectedVenueSelection) {
+      setReservationNotice("Select an available venue before creating the event request.");
+      return;
+    }
+    const chosenVenue = selectedVenueSelection.name;
+    const chosenDate = selectedVenueSelection.date;
+    const chosenTimeSlot = selectedVenueSelection.timeSlot;
 
     const backendVenue = backendVenues.find(
       (venue) => venue.name === chosenVenue,
@@ -3120,7 +3118,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         ).trim(),
         date: chosenDate,
         time_slot: chosenTimeSlot,
-        venue: backendVenue?.id || null,
+        venue: backendVenue?.id || selectedVenueSelection.id,
         venue_name: chosenVenue,
         expected_participants: Number(newEventForm.participantsCount) || 1,
         budget: 0,
@@ -3173,13 +3171,14 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         subtitle: "",
         category: "Hackathon",
         iconType: "lightning",
-        venue: allBookingsForClub[0]?.venueName || "CS Cloud & AI Lab 3",
-        date: allBookingsForClub[0]?.date || "2026-09-08",
-        timeSlot: allBookingsForClub[0]?.timeSlot || "14:00 - 17:00",
+        venue: "",
+        date: "2026-09-08",
+        timeSlot: "14:00 - 17:00",
         participantsCount: 50,
         about: "",
         initialAnnouncement: "",
       });
+      setSelectedVenueSelection(null);
     } catch (error) {
       setReservationNotice(
         error.message || "Could not save event request to the backend.",
@@ -7117,7 +7116,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             <div className="flex items-center justify-between">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 Assigned Venue{" "}
-                <span className="text-amber-500">* (Reserved Only)</span>
+                <span className="text-amber-500">* (Availability Checked)</span>
               </label>
               <button
                 type="button"
@@ -7141,7 +7140,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               </button>
             </div>
 
-            {allBookingsForClub.length === 0 ? (
+            {eventVenueChoices.length === 0 ? (
               <div className="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-xs text-amber-800 dark:text-amber-300">
                   <p className="font-bold flex items-center gap-1.5">
@@ -7158,11 +7157,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                       />
                     </svg>
-                    <span>No Reserved Venues Available</span>
+                    <span>No Venue Selected</span>
                   </p>
                   <p className="text-[11px] opacity-85 mt-0.5">
-                    Venues must be reserved in View Venue before they can be
-                    assigned to an event channel.
+                    Check availability in View Venue before assigning a venue
+                    to this event request.
                   </p>
                 </div>
                 <button
@@ -7170,7 +7169,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   onClick={handleRedirectToReserveVenue}
                   className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shrink-0 transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <span>Reserve Venue Now</span>
+                  <span>Select Venue</span>
                   <svg
                     className="w-3.5 h-3.5"
                     fill="none"
@@ -7190,18 +7189,18 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               <div>
                 <LiquidSelect
                   value={
-                    allBookingsForClub.some(
+                    eventVenueChoices.some(
                       (b) =>
                         b.venueName === newEventForm.venue &&
                         b.date === newEventForm.date &&
                         b.timeSlot === newEventForm.timeSlot,
                     )
                       ? `${newEventForm.venue}|||${newEventForm.date}|||${newEventForm.timeSlot}`
-                      : allBookingsForClub.some(
+                      : eventVenueChoices.some(
                             (b) => b.venueName === newEventForm.venue,
                           )
-                        ? `${newEventForm.venue}|||${allBookingsForClub.find((b) => b.venueName === newEventForm.venue).date}|||${allBookingsForClub.find((b) => b.venueName === newEventForm.venue).timeSlot}`
-                        : `${allBookingsForClub[0].venueName}|||${allBookingsForClub[0].date}|||${allBookingsForClub[0].timeSlot}`
+                        ? `${newEventForm.venue}|||${eventVenueChoices.find((b) => b.venueName === newEventForm.venue).date}|||${eventVenueChoices.find((b) => b.venueName === newEventForm.venue).timeSlot}`
+                        : `${eventVenueChoices[0].venueName}|||${eventVenueChoices[0].date}|||${eventVenueChoices[0].timeSlot}`
                   }
                   onChange={(compositeVal) => {
                     const [vName, vDate, vSlot] = compositeVal.split("|||");
@@ -7212,7 +7211,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       timeSlot: vSlot || prev.timeSlot,
                     }));
                   }}
-                  options={allBookingsForClub.map((b) => ({
+                  options={eventVenueChoices.map((b) => ({
                     value: `${b.venueName}|||${b.date}|||${b.timeSlot}`,
                     label: b.venueName,
                     subLabel: `${b.date} • ${b.timeSlot} (${b.building})`,
@@ -7242,7 +7241,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 />
 
                 <div className="mt-1.5 flex items-center justify-between text-[11px] px-1">
-                  {allBookingsForClub.some(
+                  {eventVenueChoices.some(
                     (b) =>
                       b.venueName === newEventForm.venue &&
                       b.date === newEventForm.date &&
@@ -7263,7 +7262,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                         />
                       </svg>
                       <span>
-                        Reserved slot confirmed for {newEventForm.venue}
+                        Available venue selected: {newEventForm.venue}
                       </span>
                     </span>
                   ) : (
@@ -7281,14 +7280,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                           d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                         />
                       </svg>
-                      <span>Selected date/slot differs from reservation</span>
+                      <span>Selected date/slot differs from availability check</span>
                     </span>
                   )}
                   <span className="text-slate-400 font-medium">
-                    {allBookingsForClub.length} active{" "}
-                    {allBookingsForClub.length === 1
-                      ? "reservation"
-                      : "reservations"}
+                    Availability checked
                   </span>
                 </div>
               </div>
@@ -7343,9 +7339,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
             </button>
             <button
               type="submit"
-              disabled={allBookingsForClub.length === 0}
+              disabled={eventVenueChoices.length === 0}
               className={`px-5 py-2 rounded-xl text-xs font-black shadow-md cursor-pointer transition-all ${
-                allBookingsForClub.length === 0
+                eventVenueChoices.length === 0
                   ? "bg-slate-300 dark:bg-white/10 text-slate-500 cursor-not-allowed"
                   : "bg-amber-400 hover:bg-amber-500 text-slate-950"
               }`}

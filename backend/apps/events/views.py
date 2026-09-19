@@ -1,7 +1,7 @@
 from rest_framework import viewsets, permissions, status, generics
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.db.models import Q
+from django.db.models import Count, Q
 from .models import (
     EventRequest,
     ApprovalLog,
@@ -11,6 +11,7 @@ from .models import (
 )
 from .serializers import (
     EventRequestSerializer,
+    EventRequestListSerializer,
     EventRequestCreateSerializer,
     ApprovalLogSerializer,
     EventRegistrationSerializer,
@@ -79,8 +80,13 @@ class EventRequestViewSet(viewsets.ModelViewSet):
         user = request.user
         events = EventRequest.objects.filter(
             Q(created_by=user) | Q(club__lead=user) | Q(club__advisor=user)
+        ).select_related('club').annotate(
+            registrations_count=Count('registrations')
         ).distinct()
-        serializer = EventRequestSerializer(events, many=True, context={'request': request})
+        # Do not serialize per-event approval logs, venue tags, or registration
+        # lookups on the dashboard.  Those are available from the detail and
+        # approval-history endpoints when the user opens a specific event.
+        serializer = EventRequestListSerializer(events, many=True, context={'request': request})
         return Response(serializer.data)
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsAnyApprover])

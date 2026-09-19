@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from datetime import datetime
 from .models import EventRequest, ApprovalLog, EventRegistration, EventStatusChoices
 from apps.users.serializers import UserSerializer
 from apps.clubs.serializers import ClubSerializer
@@ -106,6 +107,21 @@ class EventRequestSerializer(serializers.ModelSerializer):
     def get_registrations_count(self, obj):
         return obj.registrations.count()
 
+
+class EventRequestListSerializer(serializers.ModelSerializer):
+    """Small dashboard payload; detailed history is fetched on demand."""
+    club_name = serializers.CharField(source='club.name', read_only=True)
+    registrations_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = EventRequest
+        fields = [
+            'id', 'club', 'club_name', 'title', 'subtitle', 'category',
+            'icon_type', 'about', 'date', 'time_slot', 'venue', 'venue_name',
+            'expected_participants', 'status', 'current_stage',
+            'rejection_reason', 'registrations_count', 'created_at', 'updated_at',
+        ]
+
 class EventRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = EventRequest
@@ -132,6 +148,17 @@ class EventRequestCreateSerializer(serializers.ModelSerializer):
         if user.is_superuser or club.lead_id == user.id:
             return club
         raise serializers.ValidationError('You can create requests only for your assigned club.')
+
+    def validate_date(self, value):
+        """Store dates in the one canonical format required by venue tags."""
+        if isinstance(value, str):
+            value = value.strip()
+        for date_format in ('%Y-%m-%d', '%b %d, %Y', '%B %d, %Y'):
+            try:
+                return datetime.strptime(value, date_format).date().isoformat()
+            except (TypeError, ValueError):
+                continue
+        raise serializers.ValidationError('Use YYYY-MM-DD or a date such as Sep 15, 2026.')
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
