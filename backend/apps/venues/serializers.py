@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Venue, Tag
+from apps.users.models import RoleChoices
 
 class TagSerializer(serializers.ModelSerializer):
     venue_name = serializers.CharField(source='venue.name', read_only=True)
@@ -50,3 +51,10 @@ class VenueSerializer(serializers.ModelSerializer):
     def get_active_tags(self, obj):
         tags = obj.tags.filter(status__in=['TAGGED', 'CONFIRMED'])
         return TagSerializer(tags, many=True).data
+
+    def validate_coordinator(self, user):
+        if user is None:
+            return user
+        if user.role != RoleChoices.VENUE_COORDINATOR:
+            raise serializers.ValidationError('The coordinator must have the VENUE_COORDINATOR role.')
+        return user

@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from .models import Club, ClubMember
 from apps.users.serializers import UserSerializer
+from apps.users.models import RoleChoices
 
 class ClubMemberSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
@@ -46,3 +47,24 @@ class ClubSerializer(serializers.ModelSerializer):
 
     def get_members_count(self, obj):
         return obj.memberships.count()
+
+    def validate_lead(self, user):
+        if user is None:
+            return user
+        if user.role != RoleChoices.CLUB_ADMIN:
+            raise serializers.ValidationError('The club admin must have the CLUB_ADMIN role.')
+        return user
+
+    def validate_advisor(self, user):
+        if user is None:
+            return user
+        if user.role != RoleChoices.CLUB_ADVISOR:
+            raise serializers.ValidationError('The advisor must have the CLUB_ADVISOR role.')
+        return user
+
+    def validate_event_in_charge(self, user):
+        if user is None:
+            return user
+        if user.role != RoleChoices.EVENT_IN_CHARGE:
+            raise serializers.ValidationError('The event in-charge must have the EVENT_IN_CHARGE role.')
+        return user

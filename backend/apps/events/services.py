@@ -91,7 +91,7 @@ class ApprovalWorkflowService:
                 raise PermissionDenied('Only the event in-charge assigned to this club can approve this request.')
 
         if stage == ApprovalStageChoices.VENUE_COORDINATOR:
-            if event_request.venue and event_request.venue.coordinator_id not in (None, user.id):
+            if not event_request.venue or event_request.venue.coordinator_id != user.id:
                 raise PermissionDenied('Only the coordinator assigned to this venue can approve this request.')
 
         return True
