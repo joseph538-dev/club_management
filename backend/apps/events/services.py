@@ -145,7 +145,10 @@ class ApprovalWorkflowService:
                 ).exclude(event_request=event).first()
                 if matching_tag:
                     raise ValidationError(
-                        f"{event.venue.name} is already tagged for this slot by {matching_tag.club.name}."
+                        f"Cannot approve: {event.venue.name} is already locked for {event_date} "
+                        f"({event.time_slot}) because {matching_tag.club.name}'s event "
+                        f"'{matching_tag.event_request.title}' has already been approved by its Club Advisor. "
+                        "Reject this overlapping request or ask the Club Admin to choose another venue or time."
                     )
 
                 # A previously rejected/resubmitted request may already own
@@ -173,7 +176,9 @@ class ApprovalWorkflowService:
                             )
                     except IntegrityError:
                         raise ValidationError(
-                            f"{event.venue.name} was just tagged for this slot by another approved request."
+                            f"Cannot approve: another Club Advisor just approved an overlapping request for "
+                            f"{event.venue.name} on {event_date} ({event.time_slot}). "
+                            "Reject this request or ask the Club Admin to choose another venue or time."
                         )
 
             # If Venue Coordinator approved, confirm the tag
@@ -186,7 +191,9 @@ class ApprovalWorkflowService:
             if next_stage == ApprovalStageChoices.COMPLETED:
                 event.current_stage = ApprovalStageChoices.COMPLETED
                 event.status = EventStatusChoices.APPROVED
-                event.is_published = True
+                # Final approval authorizes the event; Club Admin broadcasts it
+                # separately once the student-facing poster and form are ready.
+                event.is_published = False
                 DocumentSnapshot.objects.get_or_create(event_request=event)
             else:
                 event.current_stage = next_stage

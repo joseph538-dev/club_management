@@ -1,6 +1,8 @@
 from rest_framework import serializers
+from django.core.validators import URLValidator
+from django.core.exceptions import ValidationError as DjangoValidationError
 from datetime import datetime
-from .models import EventRequest, ApprovalLog, EventRegistration, EventStatusChoices
+from .models import EventRequest, ApprovalLog, EventRegistration, EventBroadcastMessage, EventStatusChoices
 from apps.users.serializers import UserSerializer
 from apps.clubs.serializers import ClubSerializer
 from apps.venues.serializers import VenueSerializer
@@ -42,6 +44,13 @@ class EventRegistrationSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'registered_at']
 
+class EventBroadcastMessageSerializer(serializers.ModelSerializer):
+    author_name = serializers.CharField(source='author.name', read_only=True)
+    class Meta:
+        model = EventBroadcastMessage
+        fields = ['id', 'message', 'author_name', 'created_at']
+        read_only_fields = fields
+
 class EventRequestSerializer(serializers.ModelSerializer):
     club_name = serializers.CharField(source='club.name', read_only=True)
     club_code = serializers.CharField(source='club.code', read_only=True)
@@ -82,6 +91,7 @@ class EventRequestSerializer(serializers.ModelSerializer):
             'rejected_by',
             'is_published',
             'banner_image',
+            'registration_link',
             'approval_logs',
             'is_registered',
             'registrations_count',
@@ -121,7 +131,31 @@ class EventRequestListSerializer(serializers.ModelSerializer):
             'id', 'club', 'club_name', 'title', 'subtitle', 'category',
             'icon_type', 'about', 'date', 'time_slot', 'venue', 'venue_name',
             'expected_participants', 'status', 'current_stage',
-            'rejection_reason', 'registrations_count', 'created_at', 'updated_at',
+            'rejection_reason', 'is_published', 'registrations_count', 'created_at', 'updated_at',
+        ]
+
+
+class ApprovalQueueSerializer(serializers.ModelSerializer):
+    """Lean payload for approval dashboards; avoids nested audit/tag data."""
+    club_name = serializers.CharField(source='club.name', read_only=True)
+
+    class Meta:
+        model = EventRequest
+        fields = [
+            'id', 'club_name', 'title', 'subtitle', 'about', 'date',
+            'time_slot', 'venue_name', 'expected_participants',
+            'student_coordinator_name', 'student_coordinator_contact',
+            'special_requirements', 'status', 'current_stage', 'created_at',
+        ]
+
+
+class WorkflowActionResultSerializer(serializers.ModelSerializer):
+    """Small, constant-query response returned after approve/reject/resubmit."""
+    class Meta:
+        model = EventRequest
+        fields = [
+            'id', 'status', 'current_stage', 'rejection_reason',
+            'is_published', 'updated_at',
         ]
 
 
@@ -132,12 +166,14 @@ class CampusFeedSerializer(serializers.ModelSerializer):
     is_registered = serializers.BooleanField(
         source='is_registered_for_request', read_only=True, default=False
     )
+    broadcast_messages = EventBroadcastMessageSerializer(many=True, read_only=True)
 
     class Meta:
         model = EventRequest
         fields = [
             'id', 'club_name', 'title', 'subtitle', 'about', 'date',
-            'venue_name', 'registrations_count', 'is_registered', 'created_at',
+            'venue_name', 'banner_image', 'registration_link',
+            'registrations_count', 'is_registered', 'broadcast_messages', 'created_at',
         ]
 
 
@@ -221,6 +257,31 @@ class EventRequestCreateSerializer(serializers.ModelSerializer):
 
 class ApprovalActionSerializer(serializers.Serializer):
     comments = serializers.CharField(required=False, allow_blank=True, default='')
+
+
+class EventBroadcastSerializer(serializers.ModelSerializer):
+    """Club Admin's public student-facing event announcement."""
+    registration_link = serializers.CharField(required=True, allow_blank=False)
+
+    class Meta:
+        model = EventRequest
+        fields = ['banner_image', 'about', 'registration_link']
+
+    def validate(self, attrs):
+        registration_link = attrs.get('registration_link', self.instance.registration_link if self.instance else '')
+        if not registration_link:
+            raise serializers.ValidationError({'registration_link': 'Add the Google Form or registration link before broadcasting.'})
+        return attrs
+
+    def validate_registration_link(self, value):
+        value = value.strip()
+        if value and '://' not in value:
+            value = f'https://{value}'
+        try:
+            URLValidator(schemes=['http', 'https'])(value)
+        except DjangoValidationError:
+            raise serializers.ValidationError('Enter a valid http(s) registration link.')
+        return value
 
 class RejectionActionSerializer(serializers.Serializer):
     reason = serializers.CharField(required=False, allow_blank=True, default='', help_text="Optional reason for rejection")

@@ -18,6 +18,10 @@ export const eventsApi = {
   createProposal: async (proposalData) => apiClient.post('/event-requests/', proposalData),
   updateProposal: async (id, proposalData) => apiClient.patch(`/event-requests/${id}/`, proposalData),
   resubmitProposal: async (id) => apiClient.post(`/event-requests/${id}/resubmit/`, {}),
+  broadcastProposal: async (id, broadcastData) =>
+    apiClient.post(`/event-requests/${id}/broadcast/`, broadcastData),
+  sendBroadcastMessage: async (id, message) =>
+    apiClient.post(`/event-requests/${id}/messages/`, { message }),
   getApprovalHistory: async (id) => apiClient.get(`/event-requests/${id}/approval_history/`),
 };
 

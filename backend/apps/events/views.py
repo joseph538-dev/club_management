@@ -6,18 +6,22 @@ from .models import (
     EventRequest,
     ApprovalLog,
     EventRegistration,
+    EventBroadcastMessage,
     EventStatusChoices,
     ApprovalStageChoices
 )
 from .serializers import (
     EventRequestSerializer,
     EventRequestListSerializer,
+    ApprovalQueueSerializer,
+    WorkflowActionResultSerializer,
     EventRequestCreateSerializer,
     CampusFeedSerializer,
     ApprovalLogSerializer,
     EventRegistrationSerializer,
     ApprovalActionSerializer,
     RejectionActionSerializer
+    , EventBroadcastSerializer, EventBroadcastMessageSerializer
 )
 from .services import ApprovalWorkflowService
 from apps.users.models import RoleChoices
@@ -85,7 +89,7 @@ class EventRequestViewSet(viewsets.ModelViewSet):
         user = request.user
         events = EventRequest.objects.filter(
             Q(created_by=user) | Q(club__lead=user) | Q(club__advisor=user)
-        ).select_related('club').annotate(
+        ).select_related('club').prefetch_related('broadcast_messages__author').annotate(
             registrations_count=Count('registrations')
         ).distinct()
         # Do not serialize per-event approval logs, venue tags, or registration
@@ -109,7 +113,7 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             )
             return Response({
                 "message": f"Event stage approved successfully. Current stage is now: {updated_event.get_current_stage_display()}",
-                "event": EventRequestSerializer(updated_event, context={'request': request}).data
+                "event": WorkflowActionResultSerializer(updated_event).data
             }, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
@@ -129,7 +133,7 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             )
             return Response({
                 "message": "Event request has been rejected.",
-                "event": EventRequestSerializer(updated_event, context={'request': request}).data
+                "event": WorkflowActionResultSerializer(updated_event).data
             }, status=status.HTTP_200_OK)
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
@@ -141,10 +145,43 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             updated_event = ApprovalWorkflowService.resubmit(event, request.user)
             return Response({
                 'message': f'Resubmitted to {updated_event.get_current_stage_display()}.',
-                'event': EventRequestSerializer(updated_event, context={'request': request}).data,
+                'event': WorkflowActionResultSerializer(updated_event).data,
             })
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
+    def broadcast(self, request, pk=None):
+        event = self.get_object()
+        if event.status != EventStatusChoices.APPROVED:
+            return Response({'error': 'Only Principal-approved events can be broadcast.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not (
+            request.user.is_superuser
+            or request.user.role == RoleChoices.COLLEGE_ADMIN
+            or event.club.lead_id == request.user.id
+            or event.created_by_id == request.user.id
+        ):
+            return Response({'error': 'Only the Club Admin assigned to this event can broadcast it.'}, status=status.HTTP_403_FORBIDDEN)
+        serializer = EventBroadcastSerializer(event, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(is_published=True)
+        return Response({
+            'message': 'Event broadcast to the student campus feed.',
+            'event': WorkflowActionResultSerializer(event).data,
+        })
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
+    def messages(self, request, pk=None):
+        event = self.get_object()
+        if event.status != EventStatusChoices.APPROVED or not event.is_published:
+            return Response({'error': 'Messages open only after Principal approval and student broadcast.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not (request.user.is_superuser or request.user.role == RoleChoices.COLLEGE_ADMIN or event.club.lead_id == request.user.id or event.created_by_id == request.user.id):
+            return Response({'error': 'Only this event\'s Club Admin can send participant messages.'}, status=status.HTTP_403_FORBIDDEN)
+        message = (request.data.get('message') or '').strip()
+        if not message:
+            return Response({'error': 'Message cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
+        item = EventBroadcastMessage.objects.create(event_request=event, author=request.user, message=message)
+        return Response(EventBroadcastMessageSerializer(item).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def approval_history(self, request, pk=None):
@@ -164,9 +201,9 @@ class ApprovalsViewSet(viewsets.ViewSet):
         user = request.user
         role = user.role
 
-        queryset = EventRequest.objects.filter(status=EventStatusChoices.PENDING).select_related(
-            'club', 'created_by', 'venue'
-        ).prefetch_related('approval_logs', 'registrations')
+        queryset = EventRequest.objects.filter(
+            status=EventStatusChoices.PENDING
+        ).select_related('club', 'created_by', 'venue')
 
         if user.is_superuser or role == RoleChoices.COLLEGE_ADMIN:
             pass  # College Admin sees all pending
@@ -190,7 +227,7 @@ class ApprovalsViewSet(viewsets.ViewSet):
         else:
             queryset = queryset.none()
 
-        serializer = EventRequestSerializer(queryset, many=True, context={'request': request})
+        serializer = ApprovalQueueSerializer(queryset, many=True)
         return Response(serializer.data)
 
     @action(detail=False, methods=['get'])
@@ -214,7 +251,7 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
         regardless of how many approved events are returned.
         """
         queryset = EventRequest.objects.filter(
-            status=EventStatusChoices.APPROVED
+            status=EventStatusChoices.APPROVED, is_published=True
         ).select_related('club').annotate(
             registrations_count=Count('registrations')
         )

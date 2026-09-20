@@ -12,8 +12,11 @@ const mapApprovedEventToPost = (event) => ({
   eventDate: `${event.date} • ${event.venue_name || "Campus venue"}`,
   attachedEventId: event.id,
   publishedAt: event.created_at,
+  image: event.banner_image || "",
+  registrationLink: event.registration_link || "",
   registrationsCount: event.registrations_count,
   isRegistered: event.is_registered,
+  broadcastMessages: event.broadcast_messages || [],
 });
 
 // Silk-smooth Fading Title Component (Two-Phase Fade In/Out Animation on Option Switch)
@@ -1220,7 +1223,27 @@ const StudentHome = ({ student, onLogout }) => {
                           {post.caption || post.description}
                         </p>
 
-                        {post.attachedEventId ? (
+                        {post.broadcastMessages.length > 0 && (
+                          <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
+                            <p className="text-[10px] font-black uppercase tracking-wide text-amber-600 dark:text-amber-400">Messages from the Club Admin</p>
+                            {post.broadcastMessages.map((message) => (
+                              <div key={message.id} className="rounded-xl bg-amber-400/10 border border-amber-400/20 px-3 py-2 text-xs text-slate-700 dark:text-slate-200">
+                                <span className="font-bold">{message.author_name}: </span>{message.message}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {post.registrationLink ? (
+                          <a
+                            href={post.registrationLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="liquid-tap flex items-center justify-center gap-2 w-full text-center bg-amber-400 dark:bg-amber-500 hover:bg-amber-500 dark:hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-full shadow-md transition-all mt-3 cursor-pointer"
+                          >
+                            <span>Open Registration Form</span>
+                          </a>
+                        ) : post.attachedEventId ? (
                           post.isRegistered ||
                           registeredEvents.some(
                             (e) =>

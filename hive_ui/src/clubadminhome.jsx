@@ -32,6 +32,7 @@ const mapBackendProposalToEvent = (event) => ({
         ? "Rejected"
         : event.status,
   backendStatus: event.status,
+  isPublished: event.is_published,
   currentStage: event.current_stage,
   rejectionReason: event.rejection_reason || "No reason was provided.",
   resubmissionDeadline: event.resubmission_deadline,
@@ -47,6 +48,7 @@ const mapBackendProposalToEvent = (event) => ({
   gradient: "from-amber-900 via-orange-950 to-neutral-950",
   registrationForm: null,
   announcements: [],
+  messagesOpen: event.status === "APPROVED" && event.is_published,
 });
 
 // Clean SVG Icon Renderers
@@ -1641,6 +1643,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   // Quick Create Event Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingRejectedEventId, setEditingRejectedEventId] = useState(null);
+  const [broadcastEvent, setBroadcastEvent] = useState(null);
+  const [broadcastForm, setBroadcastForm] = useState({ poster: "", description: "", registrationLink: "" });
   const [createModalTriggerRect, setCreateModalTriggerRect] = useState(null);
   const [newEventForm, setNewEventForm] = useState({
     title: "",
@@ -1686,6 +1690,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               timeSlot: tag.time_slot,
               bookedBy: tag.club_name,
               eventTitle: tag.event_title,
+              tagStatus: tag.status,
               isBackendTag: true,
             })),
           })),
@@ -2955,36 +2960,18 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const handleSendAnnouncement = (e) => {
     if (e) e.preventDefault();
     const trimmed = announcementText.trim();
-    if (!trimmed || !selectedEventId) return;
+    if (
+      !trimmed ||
+      !selectedEventId ||
+      activeEvent?.backendStatus !== "APPROVED"
+    ) return;
 
-    const now = new Date();
-    const timeString = now.toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    const newMsg = {
-      id: Date.now(),
-      sender: "IEEE Club Admin",
-      role: "Host",
-      time: `Today, ${timeString}`,
-      date: "Today",
-      pinned: isPinned,
-      message: trimmed,
-      reactions: { like: 1 },
-    };
-
-    setEvents((prev) =>
-      prev.map((evt) => {
-        if (evt.id === selectedEventId) {
-          return {
-            ...evt,
-            announcements: [...evt.announcements, newMsg],
-          };
-        }
-        return evt;
-      }),
-    );
+    eventsApi.sendBroadcastMessage(selectedEventId, trimmed).then((saved) => {
+      setEvents((prev) => prev.map((evt) => evt.id === selectedEventId ? {
+        ...evt,
+        announcements: [...evt.announcements, { id: saved.id, sender: saved.author_name, role: "Club Admin", time: "Just now", date: "Today", message: saved.message, reactions: {} }],
+      } : evt));
+    }).catch((error) => setReservationNotice(error.message || "Could not broadcast the message."));
 
     setAnnouncementText("");
     setIsPinned(false);
@@ -3175,7 +3162,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         editingRejectedEventId
           ? prev.map((event) =>
               event.id === editingRejectedEventId
-                ? mapBackendProposalToEvent(workflowEvent)
+                ? mapBackendProposalToEvent({ ...savedEvent, ...workflowEvent })
                 : event,
             )
           : [createdEvent, ...prev],
@@ -3799,6 +3786,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 evt.status === "Conducted" || evt.status === "Completed";
               const isPendingApproval = evt.backendStatus === "PENDING";
               const isRejected = evt.backendStatus === "REJECTED";
+              const isReadyToBroadcast = evt.backendStatus === "APPROVED" && !evt.isPublished;
+              const isBroadcasted = evt.backendStatus === "APPROVED" && evt.isPublished;
               const resubmissionExpired = isRejected && evt.resubmissionDeadline && new Date(evt.resubmissionDeadline) <= new Date();
               const report = getEventReport(evt);
 
@@ -3810,6 +3799,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
                   onClick={() => {
                     if (activeTab === "report") return;
+                    if (activeTab === "announcements" && (evt.backendStatus !== "APPROVED" || !evt.isPublished)) {
+                      setReservationNotice("Participant messages open only after Principal approval and student broadcast.");
+                      return;
+                    }
                     setSlideDirection("animate-slide-right");
                     setSelectedEventId(evt.id);
                     if (activeTab === "announcements") {
@@ -3818,6 +3811,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   }}
                   onKeyDown={(e) => {
                     if (activeTab === "report") return;
+                    if (activeTab === "announcements" && (evt.backendStatus !== "APPROVED" || !evt.isPublished)) {
+                      setReservationNotice("Participant messages open only after Principal approval and student broadcast.");
+                      return;
+                    }
                     if (e.key === "Enter" || e.key === " ") {
                       setSlideDirection("animate-slide-right");
                       setSelectedEventId(evt.id);
@@ -3921,6 +3918,21 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                                 className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 hover:bg-amber-500 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed"
                               >{resubmissionExpired ? "Resubmission closed" : "Edit & resend"}</button>
                             </>
+                          )}
+
+                          {isReadyToBroadcast && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setBroadcastEvent(evt);
+                                setBroadcastForm({ poster: "", description: evt.about || "", registrationLink: "" });
+                              }}
+                              className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                            >Broadcast to students</button>
+                          )}
+
+                          {isBroadcasted && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Live to students</span>
                           )}
 
                           {!isLive && !isConducted && !isPendingApproval && !isRejected && (
@@ -5657,7 +5669,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       value={announcementText}
                       onChange={handleAnnouncementChange}
                       onKeyDown={handleKeyDown}
-                      placeholder="Type an announcement..."
+                      disabled={activeEvent?.backendStatus !== "APPROVED"}
+                      placeholder={activeEvent?.backendStatus === "APPROVED" ? "Type an announcement..." : "Broadcast messages unlock after Principal approval and student broadcast."}
                       className="flex-1 bg-transparent border-none text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none px-1 py-1.5 min-h-[36px] max-h-[160px] leading-relaxed custom-scrollbar overflow-y-auto"
                       style={{ height: "36px" }}
                     />
@@ -5681,7 +5694,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       {/* Send / Broadcast Button */}
                       <button
                         type="submit"
-                        disabled={!announcementText.trim()}
+                        disabled={!announcementText.trim() || activeEvent?.backendStatus !== "APPROVED"}
                         className={`liquid-tap h-8 sm:h-9 px-3 sm:px-4 rounded-full flex items-center justify-center gap-1.5 text-xs font-black transition-all shrink-0 cursor-pointer ${
                           announcementText.trim()
                             ? "bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-md shadow-amber-400/30"
@@ -7015,6 +7028,66 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         )}
       </main>
 
+      <MorphModal
+        isOpen={Boolean(broadcastEvent)}
+        onClose={() => setBroadcastEvent(null)}
+        triggerRect={null}
+        maxWidth="max-w-lg"
+        className="glass-card rounded-3xl p-5 sm:p-6 border border-white/60 dark:border-white/20 space-y-4"
+      >
+        <div>
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">Broadcast to Students</h3>
+          <p className="text-xs text-slate-500 mt-1">Publish {broadcastEvent?.title} with its poster, event description, and registration form.</p>
+        </div>
+        <input
+          value={broadcastForm.poster}
+          onChange={(e) => setBroadcastForm((form) => ({ ...form, poster: e.target.value }))}
+          placeholder="Poster image URL (optional)"
+          className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs"
+        />
+        <textarea
+          rows={4}
+          value={broadcastForm.description}
+          onChange={(e) => setBroadcastForm((form) => ({ ...form, description: e.target.value }))}
+          placeholder="Student-facing event description"
+          className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs resize-none"
+        />
+        <input
+          type="url"
+          required
+          value={broadcastForm.registrationLink}
+          onChange={(e) => setBroadcastForm((form) => ({ ...form, registrationLink: e.target.value }))}
+          placeholder="Google Form or registration link *"
+          className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs"
+        />
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={() => setBroadcastEvent(null)} className="px-4 py-2 rounded-xl text-xs font-bold">Cancel</button>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!broadcastForm.registrationLink.trim()) { setReservationNotice("Add the student registration form link before broadcasting."); return; }
+              try {
+                const rawRegistrationLink = broadcastForm.registrationLink.trim();
+                const registrationLink = rawRegistrationLink.includes("://")
+                  ? rawRegistrationLink
+                  : `https://${rawRegistrationLink}`;
+                const result = await eventsApi.broadcastProposal(broadcastEvent.id, {
+                  banner_image: broadcastForm.poster.trim(), about: broadcastForm.description.trim(), registration_link: registrationLink,
+                });
+                setEvents((items) => items.map((item) => item.id === broadcastEvent.id ? {
+                  ...item,
+                  isPublished: result.event.is_published,
+                  messagesOpen: result.event.status === "APPROVED" && result.event.is_published,
+                } : item));
+                setBroadcastEvent(null);
+                setReservationNotice("Event broadcast to all students.");
+              } catch (error) { setReservationNotice(error.message || "Could not broadcast the event."); }
+            }}
+            className="px-5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-500 text-slate-950"
+          >Broadcast</button>
+        </div>
+      </MorphModal>
+
       {/* CREATE BROADCAST CHANNEL / EVENT MODAL */}
       <MorphModal
         isOpen={showCreateModal}
@@ -7766,6 +7839,12 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                     const isReservedByMe =
                       bookingConflict &&
                       bookingConflict.isSelection;
+                    const isAdvisorTagged =
+                      bookingConflict?.isBackendTag &&
+                      bookingConflict.tagStatus === "TAGGED";
+                    const isLocked =
+                      bookingConflict?.isBackendTag &&
+                      bookingConflict.tagStatus === "CONFIRMED";
                     const isReserving = reservingVenueId === venue.id;
 
                     return (
@@ -7807,8 +7886,12 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                                 Available
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 shrink-0">
-                                Occupied
+                              <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold shrink-0 border ${
+                                isLocked
+                                  ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30"
+                                  : "bg-amber-400/15 text-amber-700 dark:text-amber-300 border-amber-400/30"
+                              }`}>
+                                {isLocked ? "Locked" : isAdvisorTagged ? "Tagged · Locked" : "Occupied"}
                               </span>
                             )}
                           </div>
@@ -7847,7 +7930,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                           {/* OCCUPIED DETAILS IF BOOKED */}
                           {bookingConflict && !isReservedByMe && (
                             <div className="mt-2.5 p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-700 dark:text-rose-300">
-                              <span className="font-bold">Booked: </span>
+                              <span className="font-bold">{isLocked ? "Locked: " : isAdvisorTagged ? "Tagged & locked: " : "Booked: "}</span>
                               {bookingConflict.bookedBy} — "
                               {bookingConflict.eventTitle}" (
                               {bookingConflict.timeSlot})

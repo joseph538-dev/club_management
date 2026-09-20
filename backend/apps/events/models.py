@@ -91,6 +91,7 @@ class EventRequest(models.Model):
 
     is_published = models.BooleanField(default=False)
     banner_image = models.URLField(blank=True, default='')
+    registration_link = models.URLField(blank=True, default='')
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -161,6 +162,16 @@ class EventRegistration(models.Model):
 
     def __str__(self):
         return f"{self.user.name} registered for {self.event_request.title}"
+
+
+class EventBroadcastMessage(models.Model):
+    event_request = models.ForeignKey(EventRequest, on_delete=models.CASCADE, related_name='broadcast_messages')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='event_broadcast_messages')
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
 
 class VenueInChargeRequest(models.Model):
