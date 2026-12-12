@@ -1,11 +1,39 @@
+# Virtual Environments
 venv/
 .venv/
+env/
+
+# Node / Vite
 node_modules/
-__pycache__/
-*.pyc
-*.pyo
 dist/
 dist-ssr/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django / Environment
 backend/.env
+.env
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# IDE / Editor / OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 *.log
 .DS_Store
+Thumbs.db
