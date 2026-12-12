@@ -1,0 +1,247 @@
+@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-theme-light: #f9edc1;
+  --color-theme-dark: #36393E;
+}
+
+html,
+body {
+  background-color: #f9edc1;
+  color: #0f172a;
+  transition: background-color 0.3s ease;
+  overflow-x: clip;
+}
+
+html.dark,
+body.dark {
+  background-color: #36393E;
+  color: #ffffff;
+}
+
+/* ========================================================================= */
+/* IPHONE APP OPENING POP-UP ANIMATIONS (SMARTPHONE SPRING PHYSICS)           */
+/* ========================================================================= */
+
+@keyframes iosBackdropFade {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@keyframes iosAppPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(28px);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.026) translateY(-3px);
+    filter: blur(0px);
+  }
+  82% {
+    transform: scale(0.992) translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes iosMenuPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(12px);
+    filter: blur(4px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.025) translateY(-2px);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.animate-ios-backdrop {
+  animation: iosBackdropFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-ios-pop {
+  animation: iosAppPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-ios-menu {
+  animation: iosMenuPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: bottom center;
+  will-change: transform, opacity, filter;
+}
+
+/* ========================================================================= */
+/* PAGE SWITCH ANIMATIONS (PHONE: LEFT/RIGHT, DESKTOP: UP/DOWN)              */
+/* ========================================================================= */
+
+@keyframes pageSlideInFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageSlideInFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageSlideInFromBottom {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageSlideInFromTop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-page-from-right {
+  animation: pageSlideInFromRight 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-page-from-left {
+  animation: pageSlideInFromLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-page-from-bottom {
+  animation: pageSlideInFromBottom 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-page-from-top {
+  animation: pageSlideInFromTop 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS SCROLLBARS (MATCHING HIVE AMBER & GLASS UI)            */
+/* ========================================================================= */
+
+/* Firefox support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 119, 6, 0.35) transparent;
+}
+
+html.dark *,
+body.dark *,
+.dark * {
+  scrollbar-color: rgba(245, 158, 11, 0.45) transparent;
+}
+
+/* WebKit & Chromium (Chrome, Edge, Safari, Opera) */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Completely remove Windows / browser default arrow buttons */
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Floating Apple-style rounded pill thumb */
+::-webkit-scrollbar-thumb {
+  background: rgba(180, 83, 9, 0.28);
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.75);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: rgba(217, 119, 6, 0.95);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+/* Dark mode scrollbar */
+html.dark ::-webkit-scrollbar-thumb,
+body.dark ::-webkit-scrollbar-thumb,
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover,
+body.dark ::-webkit-scrollbar-thumb:hover,
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.75);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}
+
+html.dark ::-webkit-scrollbar-thumb:active,
+body.dark ::-webkit-scrollbar-thumb:active,
+.dark ::-webkit-scrollbar-thumb:active {
+  background: rgba(245, 158, 11, 0.95);
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+}

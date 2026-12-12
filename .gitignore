@@ -1,0 +1,11 @@
+venv/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+dist/
+dist-ssr/
+backend/.env
+*.log
+.DS_Store
