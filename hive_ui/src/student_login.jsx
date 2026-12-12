@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "./context/AuthContext";
+import { getInitialDarkMode, persistDarkMode } from "./utils/theme";
 
 const StudentLogin = ({ onLoginSuccess }) => {
   const { login, signup } = useAuth();
@@ -18,17 +19,13 @@ const StudentLogin = ({ onLoginSuccess }) => {
   const [department, setDepartment] = useState("Computer Science Engineering");
   const [portal, setPortal] = useState("STUDENT");
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    persistDarkMode(isDarkMode);
   }, [isDarkMode]);
 
   const handleLogin = async (e) => {
@@ -416,8 +413,14 @@ const StudentLogin = ({ onLoginSuccess }) => {
               </div>
 
               {errorMessage && (
-                <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold text-center">
-                  {errorMessage}
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-2 text-center shadow-sm"
+                >
+                  <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1.75 1.75 0 004.3 19.5h15.4a1.75 1.75 0 001.51-2.64l-7.5-13a1.75 1.75 0 00-3.42 0z" />
+                  </svg>
+                  <span>{errorMessage}</span>
                 </div>
               )}
 
@@ -553,8 +556,14 @@ const StudentLogin = ({ onLoginSuccess }) => {
               </div>
 
               {errorMessage && (
-                <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold text-center">
-                  {errorMessage}
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-2 text-center shadow-sm"
+                >
+                  <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1.75 1.75 0 004.3 19.5h15.4a1.75 1.75 0 001.51-2.64l-7.5-13a1.75 1.75 0 00-3.42 0z" />
+                  </svg>
+                  <span>{errorMessage}</span>
                 </div>
               )}
 

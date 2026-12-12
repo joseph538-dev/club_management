@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import MorphModal from "./MorphModal";
 import LiquidSelect from "./LiquidSelect";
 import eventsApi from "./api/events";
 import clubsApi from "./api/clubs";
 import venuesApi from "./api/venues";
+import { getInitialDarkMode, persistDarkMode } from "./utils/theme";
 
 const appLogo = "/hive_logo.png";
 const clubProfilePic =
@@ -15,6 +16,26 @@ const approvalStageLabels = {
   VENUE_COORDINATOR: "Venue Coordinator",
   HRD_CELL: "HRD Cell",
   PRINCIPAL: "Principal",
+};
+
+const APPROVAL_PIPELINE_STAGES = [
+  { id: "CLUB_ADVISOR", label: "Club Advisor", role: "Faculty Advisor" },
+  { id: "EVENT_IN_CHARGE", label: "Event In-Charge", role: "Department / Event Lead" },
+  { id: "VENUE_COORDINATOR", label: "Venue Coordinator", role: "Facility & Slot Clearance" },
+  { id: "HRD_CELL", label: "HRD Cell", role: "Institutional Review" },
+  { id: "PRINCIPAL", label: "Principal Clearance", role: "Head of Institution" },
+];
+
+const formatTrackTimestamp = (isoString) => {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return String(isoString);
+  return date.toLocaleString("en-US", {
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 const mapBackendProposalToEvent = (event) => ({
@@ -33,6 +54,8 @@ const mapBackendProposalToEvent = (event) => ({
         : event.status,
   backendStatus: event.status,
   isPublished: event.is_published,
+  bannerImage: event.banner_image || "",
+  registrationLink: event.registration_link || "",
   currentStage: event.current_stage,
   rejectionReason: event.rejection_reason || "No reason was provided.",
   resubmissionDeadline: event.resubmission_deadline,
@@ -46,10 +69,140 @@ const mapBackendProposalToEvent = (event) => ({
   participantsCount: event.registrations_count || 0,
   unreadCount: 0,
   gradient: "from-amber-900 via-orange-950 to-neutral-950",
-  registrationForm: null,
-  announcements: [],
+  registrationForm: event.registration_form || null,
+  announcements: Array.isArray(event.broadcast_messages)
+    ? [...event.broadcast_messages]
+        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0))
+        .map((msg) => ({
+          id: msg.id,
+          sender: msg.author_name || event.club_name || "Club Admin",
+          role: "Club Admin",
+          time: msg.created_at ? formatTrackTimestamp(msg.created_at) : "Sent",
+          date: "Broadcast",
+          message: msg.message,
+          reactions: {},
+        }))
+    : [],
   messagesOpen: event.status === "APPROVED" && event.is_published,
+  approvalLogs: Array.isArray(event.approval_logs) ? event.approval_logs : [],
+  createdAt: event.created_at || null,
+  createdByName: event.created_by_name || "",
+  clubName: event.club_name || "",
 });
+
+const mapEventToTrackedRequest = (event) => {
+  const logs = Array.isArray(event.approvalLogs) ? event.approvalLogs : [];
+  const backendStatus = event.backendStatus || "PENDING";
+  const currentStageKey = event.currentStage || "CLUB_ADVISOR";
+  const currentStageIdx = APPROVAL_PIPELINE_STAGES.findIndex(
+    (s) => s.id === currentStageKey,
+  );
+  const overallStatus =
+    backendStatus === "APPROVED"
+      ? "approved"
+      : backendStatus === "REJECTED"
+        ? "rejected"
+        : "in_progress";
+
+  const submittedStage = {
+    id: "submitted",
+    label: "Request Submitted",
+    role: "Club Admin",
+    approver: event.createdByName || event.clubName || "Club Admin",
+    status: "approved",
+    timestamp: event.createdAt ? formatTrackTimestamp(event.createdAt) : "Submitted",
+    remark: event.subtitle || event.about || "Submitted event proposal for approval.",
+  };
+
+  const pipelineStages = APPROVAL_PIPELINE_STAGES.map((stage, idx) => {
+    const stageLogs = logs.filter((l) => l.stage === stage.id);
+    const latestLog = stageLogs[stageLogs.length - 1];
+
+    if (
+      backendStatus === "APPROVED" ||
+      currentStageKey === "COMPLETED" ||
+      (currentStageIdx !== -1 && idx < currentStageIdx) ||
+      latestLog?.action === "APPROVED"
+    ) {
+      return {
+        id: stage.id,
+        label: stage.label,
+        role: latestLog?.actor_role || stage.role,
+        approver: latestLog?.actor_name || approvalStageLabels[stage.id] || stage.label,
+        status: "approved",
+        timestamp: latestLog?.created_at ? formatTrackTimestamp(latestLog.created_at) : "Cleared",
+        remark: latestLog?.comments || "Approved at this stage.",
+      };
+    }
+
+    if (
+      backendStatus === "REJECTED" &&
+      (currentStageKey === stage.id || latestLog?.action === "REJECTED")
+    ) {
+      return {
+        id: stage.id,
+        label: stage.label,
+        role: latestLog?.actor_role || stage.role,
+        approver: latestLog?.actor_name || approvalStageLabels[stage.id] || stage.label,
+        status: "rejected",
+        timestamp: latestLog?.created_at ? formatTrackTimestamp(latestLog.created_at) : "Returned",
+        remark: latestLog?.comments || event.rejectionReason || "Returned for revision.",
+      };
+    }
+
+    if (backendStatus === "PENDING" && currentStageKey === stage.id) {
+      return {
+        id: stage.id,
+        label: stage.label,
+        role: stage.role,
+        approver: approvalStageLabels[stage.id] || stage.label,
+        status: "current",
+        timestamp: "Awaiting review",
+        remark: `Currently at ${stage.label} desk for approval.`,
+      };
+    }
+
+    return {
+      id: stage.id,
+      label: stage.label,
+      role: stage.role,
+      approver: approvalStageLabels[stage.id] || stage.label,
+      status: "pending",
+      timestamp: "Upcoming",
+      remark: "Pending earlier stage clearance.",
+    };
+  });
+
+  const liveStage = {
+    id: "live",
+    label: "Event Live",
+    role: "HIVE Portal",
+    approver: event.isPublished ? "Published" : "Auto-Published",
+    status: backendStatus === "APPROVED" ? "approved" : "pending",
+    timestamp:
+      backendStatus === "APPROVED"
+        ? event.isPublished
+          ? "Published to Campus Feed"
+          : "Cleared for Broadcast"
+        : "Pending Principal Clearance",
+    remark:
+      backendStatus === "APPROVED"
+        ? "All approvals cleared. Ready for student registration & announcements."
+        : "Will unlock public registration and student feed announcements.",
+  };
+
+  return {
+    id: `REQ-${event.id}`,
+    rawId: event.id,
+    title: event.title,
+    type: event.category || "Event Proposal",
+    submittedAt: event.createdAt ? formatTrackTimestamp(event.createdAt) : event.eventDate || "Recent",
+    venue: event.venue || "Venue pending",
+    eventDate: event.timeSlot ? `${event.eventDate} • ${event.timeSlot}` : event.eventDate || "TBD",
+    overallStatus,
+    stages: [submittedStage, ...pipelineStages, liveStage],
+  };
+};
 
 // Clean SVG Icon Renderers
 const renderEventIcon = (type, className = "w-5 h-5 text-white") => {
@@ -1539,7 +1692,7 @@ const DEFAULT_CAMPUS_POSTS = [
 ];
 
 const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState("announcements");
   const [slideDirection, setSlideDirection] = useState("animate-slide-right");
@@ -1551,6 +1704,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     "post",
     "report",
     "history",
+    "track-request",
     "profile",
   ];
 
@@ -1560,6 +1714,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     post: "Campus Feed Posts",
     report: "Event Report",
     history: "Event History",
+    "track-request": "Track Requests",
     profile: "Club Profile",
   };
 
@@ -1604,12 +1759,33 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   // Multi-Event Announcements State
   const [events, setEvents] = useState([]);
 
+  const hasLoadedInitialRequestsRef = useRef(false);
+  const prevActiveTabRef = useRef(activeTab);
+
   useEffect(() => {
+    const enteringTrackRequest =
+      activeTab === "track-request" &&
+      prevActiveTabRef.current !== "track-request";
+    prevActiveTabRef.current = activeTab;
+
+    if (hasLoadedInitialRequestsRef.current && !enteringTrackRequest) {
+      return;
+    }
+
     let cancelled = false;
     const loadMyRequests = async () => {
       try {
         const proposals = await eventsApi.getMyProposals();
-        if (!cancelled) setEvents(proposals.map(mapBackendProposalToEvent));
+        const sortedProposals = [...proposals].sort((a, b) => {
+          const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+          const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+          if (timeB !== timeA) return timeB - timeA;
+          return (Number(b.id) || 0) - (Number(a.id) || 0);
+        });
+        if (!cancelled) {
+          hasLoadedInitialRequestsRef.current = true;
+          setEvents(sortedProposals.map(mapBackendProposalToEvent));
+        }
       } catch (error) {
         if (!cancelled) console.error("Could not load event requests:", error);
       }
@@ -1618,11 +1794,20 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeTab]);
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+
+  // Track Requests (Railway-Style Approval Progress) State — derived from live backend proposals
+  const trackedRequests = useMemo(
+    () => events.map(mapEventToTrackedRequest),
+    [events],
+  );
+  const [trackSearchQuery, setTrackSearchQuery] = useState("");
+  const [trackStatusFilter, setTrackStatusFilter] = useState("All");
+  const [expandedRequestId, setExpandedRequestId] = useState(null);
 
   // Feed Features State
   const [chatSearchQuery, setChatSearchQuery] = useState("");
@@ -1636,6 +1821,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [announcementText, setAnnouncementText] = useState("");
   const [isPinned, setIsPinned] = useState(false);
   const messagesEndRef = useRef(null);
+  const chatScrollContainerRef = useRef(null);
   const chatTextareaRef = useRef(null);
   const mobileDownbarRef = useRef(null);
   const mobileNavBtnRefs = useRef([]);
@@ -1645,6 +1831,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [editingRejectedEventId, setEditingRejectedEventId] = useState(null);
   const [broadcastEvent, setBroadcastEvent] = useState(null);
   const [broadcastForm, setBroadcastForm] = useState({ poster: "", description: "", registrationLink: "" });
+  const [broadcastError, setBroadcastError] = useState("");
   const [createModalTriggerRect, setCreateModalTriggerRect] = useState(null);
   const [newEventForm, setNewEventForm] = useState({
     title: "",
@@ -1739,9 +1926,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const handleReserveVenue = async (venueId) => {
     const targetVenue = venuesList.find((v) => v.id === venueId);
     if (!targetVenue) return;
+    const matchedBackendVenue = backendVenues.find(
+      (v) =>
+        v.id === venueId ||
+        v.name?.toLowerCase() === targetVenue.name?.toLowerCase(),
+    );
+    const resolvedVenueId = matchedBackendVenue?.id ?? venueId;
     try {
       const availability = await venuesApi.checkAvailability(
-        venueId,
+        resolvedVenueId,
         venueDate,
         venueTimeSlot,
       );
@@ -1998,16 +2191,8 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [newOptionInputMap, setNewOptionInputMap] = useState({});
   const [openDropdownFieldId, setOpenDropdownFieldId] = useState(null);
 
-  // Campus Feed Posts State
-  const [campusPosts, setCampusPosts] = useState(() => {
-    try {
-      const saved = localStorage.getItem("hive_campus_posts");
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
-    }
-    return DEFAULT_CAMPUS_POSTS;
-  });
+  // Campus Feed Posts State (synced with backend-published events)
+  const [campusPosts, setCampusPosts] = useState([]);
   const [postSearchQuery, setPostSearchQuery] = useState("");
   const [showPostModal, setShowPostModal] = useState(false);
   const [postModalTriggerRect, setPostModalTriggerRect] = useState(null);
@@ -2020,34 +2205,27 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     eventDate: "",
   });
 
-  // Sync Campus Posts to localStorage
   useEffect(() => {
-    try {
-      localStorage.setItem("hive_campus_posts", JSON.stringify(campusPosts));
-      window.dispatchEvent(new Event("hive_posts_updated"));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [campusPosts]);
-
-  useEffect(() => {
-    const handlePostsSync = () => {
-      try {
-        const saved = localStorage.getItem("hive_campus_posts");
-        if (saved) {
-          setCampusPosts(JSON.parse(saved));
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    };
-    window.addEventListener("storage", handlePostsSync);
-    window.addEventListener("hive_posts_updated", handlePostsSync);
-    return () => {
-      window.removeEventListener("storage", handlePostsSync);
-      window.removeEventListener("hive_posts_updated", handlePostsSync);
-    };
-  }, []);
+    const publishedPosts = events
+      .filter((evt) => evt.backendStatus === "APPROVED" && evt.isPublished)
+      .map((evt) => ({
+        id: `event-${evt.id}`,
+        clubName: evt.clubName || "Club",
+        clubLogo: clubProfilePic,
+        timeAgo: "Published",
+        publishedAt: evt.createdAt
+          ? formatTrackTimestamp(evt.createdAt)
+          : evt.eventDate || "Published",
+        title: evt.title,
+        caption: evt.about || evt.subtitle || "Approved campus event",
+        description: evt.about || evt.subtitle || "Approved campus event",
+        image: evt.bannerImage || "",
+        attachedEventId: evt.id,
+        eventDate: `${evt.eventDate || "Upcoming"} • ${evt.venue || "Campus"}`,
+        registrationsCount: evt.participantsCount || 0,
+      }));
+    setCampusPosts(publishedPosts);
+  }, [events]);
 
   // Feed Post Handlers
   const handleOpenCreatePost = (e) => {
@@ -2061,13 +2239,18 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         borderRadius: "9999px",
       });
     }
+    const defaultApprovedEvent =
+      events.find((evt) => evt.backendStatus === "APPROVED" && !evt.isPublished) ||
+      events.find((evt) => evt.backendStatus === "APPROVED");
     setEditingPostId(null);
     setPostFormDraft({
-      title: "",
-      caption: "",
-      image: "",
-      attachedEventId: "",
-      eventDate: "",
+      title: defaultApprovedEvent?.title || "",
+      caption: defaultApprovedEvent?.about || "",
+      image: defaultApprovedEvent?.bannerImage || "",
+      attachedEventId: defaultApprovedEvent?.id || "",
+      eventDate: defaultApprovedEvent
+        ? `${defaultApprovedEvent.eventDate || "Upcoming"} • ${defaultApprovedEvent.venue || "Campus"}`
+        : "",
     });
     setShowPostModal(true);
   };
@@ -2094,19 +2277,38 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     setShowPostModal(true);
   };
 
-  const handleDeletePost = (postId) => {
+  const handleDeletePost = async (postId) => {
     if (
-      window.confirm(
+      !window.confirm(
         "Are you sure you want to remove this post from the student campus feed?",
       )
     ) {
-      setCampusPosts((prev) => prev.filter((p) => p.id !== postId));
-      setCopyLinkToast("✓ Post removed from campus feed");
-      setTimeout(() => setCopyLinkToast(null), 3000);
+      return;
     }
+    const targetPost = campusPosts.find((p) => p.id === postId);
+    if (targetPost?.attachedEventId) {
+      try {
+        await eventsApi.unpublishProposal(targetPost.attachedEventId);
+        setEvents((prev) =>
+          prev.map((evt) =>
+            evt.id === targetPost.attachedEventId
+              ? { ...evt, isPublished: false, messagesOpen: false }
+              : evt,
+          ),
+        );
+      } catch (error) {
+        setReservationNotice(
+          error.message || "Could not remove this post from the student feed.",
+        );
+        return;
+      }
+    }
+    setCampusPosts((prev) => prev.filter((p) => p.id !== postId));
+    setCopyLinkToast("✓ Post removed from student campus feed");
+    setTimeout(() => setCopyLinkToast(null), 3000);
   };
 
-  const handleSavePost = (e) => {
+  const handleSavePost = async (e) => {
     if (e) e.preventDefault();
     if (!postFormDraft.title.trim()) {
       alert("Please enter a post title.");
@@ -2118,59 +2320,58 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     }
 
     const matchedEvent = events.find(
-      (evt) => evt.id === postFormDraft.attachedEventId,
+      (evt) => String(evt.id) === String(postFormDraft.attachedEventId),
     );
-    const dateStr = matchedEvent
-      ? `${matchedEvent.date || "Upcoming"} • ${matchedEvent.venue || "Campus"}`
-      : postFormDraft.eventDate || "Campus Event";
-
-    if (editingPostId) {
-      setCampusPosts((prev) =>
-        prev.map((p) =>
-          p.id === editingPostId
-            ? {
-                ...p,
-                title: postFormDraft.title.trim(),
-                caption: postFormDraft.caption.trim(),
-                description: postFormDraft.caption.trim(),
-                image: postFormDraft.image || "",
-                attachedEventId: postFormDraft.attachedEventId || null,
-                eventDate: dateStr,
-              }
-            : p,
-        ),
+    if (!matchedEvent) {
+      alert("Please select an approved event to publish to the student feed.");
+      return;
+    }
+    if (matchedEvent.backendStatus !== "APPROVED") {
+      alert(
+        "Only Principal-approved events can be published to the student feed. Once approved, you can publish it here.",
       );
-      setCopyLinkToast("✓ Post updated successfully!");
-    } else {
-      const newPost = {
-        id: "post-" + Date.now(),
-        clubName: "IEEE Student Branch",
-        clubLogo: clubProfilePic,
-        timeAgo: "Just now",
-        publishedAt:
-          new Date().toLocaleDateString([], {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }) +
-          " • " +
-          new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        title: postFormDraft.title.trim(),
-        caption: postFormDraft.caption.trim(),
-        description: postFormDraft.caption.trim(),
-        image: postFormDraft.image || "",
-        attachedEventId: postFormDraft.attachedEventId || null,
-        eventDate: dateStr,
-      };
-      setCampusPosts((prev) => [newPost, ...prev]);
-      setCopyLinkToast("✓ Published new post to student campus feed!");
+      return;
     }
 
-    setShowPostModal(false);
-    setTimeout(() => setCopyLinkToast(null), 3000);
+    try {
+      const result = await eventsApi.broadcastProposal(matchedEvent.id, {
+        title: postFormDraft.title.trim(),
+        about: postFormDraft.caption.trim(),
+        banner_image: postFormDraft.image || "",
+        registration_link: matchedEvent.registrationLink || "",
+        registration_form: matchedEvent.registrationForm || null,
+      });
+
+      const updatedEvent = result?.event || {};
+      setEvents((prev) =>
+        prev.map((evt) =>
+          evt.id === matchedEvent.id
+            ? {
+                ...evt,
+                title: updatedEvent.title || postFormDraft.title.trim(),
+                about: updatedEvent.about || postFormDraft.caption.trim(),
+                summary: updatedEvent.about || postFormDraft.caption.trim(),
+                bannerImage:
+                  updatedEvent.banner_image ?? (postFormDraft.image || ""),
+                isPublished: true,
+                messagesOpen: true,
+              }
+            : evt,
+        ),
+      );
+
+      setCopyLinkToast(
+        editingPostId
+          ? "✓ Post updated on student campus feed!"
+          : "✓ Published post to student campus feed!",
+      );
+      setShowPostModal(false);
+      setTimeout(() => setCopyLinkToast(null), 3000);
+    } catch (error) {
+      setReservationNotice(
+        error.message || "Could not publish post to student campus feed.",
+      );
+    }
   };
 
   const handleImageFileUpload = (e) => {
@@ -2327,7 +2528,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     }));
   };
 
-  const handleSaveForm = (eventId) => {
+  const handleSaveForm = async (eventId) => {
     if (formDraft.fields.length === 0) {
       alert("Please add at least 1 field to the registration form.");
       return;
@@ -2338,44 +2539,71 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       return;
     }
 
+    const currentEvent = events.find((evt) => evt.id === eventId);
+    const existingSubmissions = currentEvent?.registrationForm?.submissions || [];
+    const nextForm = {
+      isCreated: true,
+      status: formDraft.status || "accepting",
+      capacity: Number(formDraft.capacity) || 250,
+      fields: formDraft.fields,
+      submissions: existingSubmissions,
+    };
+
+    try {
+      await eventsApi.updateProposal(eventId, {
+        registration_form: nextForm,
+      });
+    } catch (error) {
+      setReservationNotice(
+        error.message || "Could not save registration form to backend.",
+      );
+      return;
+    }
+
     setEvents((prev) =>
-      prev.map((evt) => {
-        if (evt.id === eventId) {
-          const existingSubmissions = evt.registrationForm?.submissions || [];
-          return {
-            ...evt,
-            registrationForm: {
-              isCreated: true,
-              status: formDraft.status || "accepting",
-              capacity: Number(formDraft.capacity) || 250,
-              fields: formDraft.fields,
-              submissions: existingSubmissions,
-            },
-          };
-        }
-        return evt;
-      }),
+      prev.map((evt) =>
+        evt.id === eventId
+          ? {
+              ...evt,
+              registrationForm: nextForm,
+            }
+          : evt,
+      ),
     );
     setIsEditingForm(false);
     setCopyLinkToast("Registration form configuration saved!");
     setTimeout(() => setCopyLinkToast(null), 3000);
   };
 
-  const handleToggleFormAccepting = (eventId) => {
+  const handleToggleFormAccepting = async (eventId) => {
+    const targetEvt = events.find((evt) => evt.id === eventId);
+    if (!targetEvt?.registrationForm) return;
+    const current = targetEvt.registrationForm.status;
+    const nextForm = {
+      ...targetEvt.registrationForm,
+      status: current === "accepting" ? "closed" : "accepting",
+    };
+
+    try {
+      await eventsApi.updateProposal(eventId, {
+        registration_form: nextForm,
+      });
+    } catch (error) {
+      setReservationNotice(
+        error.message || "Could not update registration form status.",
+      );
+      return;
+    }
+
     setEvents((prev) =>
-      prev.map((evt) => {
-        if (evt.id === eventId && evt.registrationForm) {
-          const current = evt.registrationForm.status;
-          return {
-            ...evt,
-            registrationForm: {
-              ...evt.registrationForm,
-              status: current === "accepting" ? "closed" : "accepting",
-            },
-          };
-        }
-        return evt;
-      }),
+      prev.map((evt) =>
+        evt.id === eventId
+          ? {
+              ...evt,
+              registrationForm: nextForm,
+            }
+          : evt,
+      ),
     );
   };
 
@@ -2390,11 +2618,35 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   };
 
   // Export Responses as Excel (.csv)
-  const handleExportExcel = (event) => {
+  const handleExportExcel = async (event) => {
     if (!event?.registrationForm) return;
     const form = event.registrationForm;
     const fields = form.fields || [];
-    const submissions = form.submissions || [];
+    let submissions = form.submissions || [];
+
+    if (Number.isInteger(event.id)) {
+      try {
+        const backendRegs = await eventsApi.getEventRegistrations(event.id);
+        if (Array.isArray(backendRegs)) {
+          submissions = backendRegs.map((reg) => ({
+            id: `REG-${reg.id}`,
+            submittedAt: reg.registered_at
+              ? new Date(reg.registered_at).toLocaleString()
+              : "",
+            studentName: reg.user_name || "Student",
+            studentId: reg.user_registration_id || "N/A",
+            email:
+              reg.user_email ||
+              `${(reg.user_registration_id || "student").toLowerCase()}@gectcr.ac.in`,
+            answers: reg.answers || {},
+          }));
+        }
+      } catch (error) {
+        setReservationNotice(
+          error.message || "Could not fetch latest registrations from server.",
+        );
+      }
+    }
 
     const headers = [
       "Submission ID",
@@ -2860,10 +3112,32 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         </svg>
       ),
     },
+    {
+      id: "track-request",
+      label: "Track Request",
+      badge: `${trackedRequests.filter((r) => r.overallStatus === "in_progress" || r.overallStatus === "rejected").length || ""}`,
+      icon: (
+        <svg
+          className="w-5 h-5 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2.2}
+            d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+          />
+        </svg>
+      ),
+    },
   ];
 
   const allNavItems = [...navItemsLeft, ...navItemsRight];
-  const mobileNavItemsRight = navItemsRight.filter((i) => i.id !== "history");
+  const mobileNavItemsRight = navItemsRight.filter(
+    (i) => i.id !== "history" && i.id !== "track-request",
+  );
   const mobileNavItems = [...navItemsLeft, ...mobileNavItemsRight];
 
   const desktopActiveIndex = allNavItems.findIndex((i) => i.id === activeTab);
@@ -2881,7 +3155,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   const [mobileIndicatorWidth, setMobileIndicatorWidth] = useState(44);
   const [mobileIndicatorHeight, setMobileIndicatorHeight] = useState(44);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updatePosition = () => {
       const idx = mobileNavItems.findIndex((i) => i.id === activeTab);
       if (idx !== -1 && idx < mobileNavItems.length) {
@@ -2911,11 +3185,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
   }, [activeTab]);
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    persistDarkMode(isDarkMode);
   }, [isDarkMode]);
 
   const activeEvent = selectedEventId
@@ -2923,7 +3193,15 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     : null;
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = chatScrollContainerRef.current;
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "smooth",
+      });
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   useEffect(() => {
@@ -2956,7 +3234,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
     textarea.style.height = `${nextHeight}px`;
   };
 
-  // Send announcement handler
+  // Send announcement handler (optimistic UI for instant feedback)
   const handleSendAnnouncement = (e) => {
     if (e) e.preventDefault();
     const trimmed = announcementText.trim();
@@ -2966,18 +3244,73 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       activeEvent?.backendStatus !== "APPROVED"
     ) return;
 
-    eventsApi.sendBroadcastMessage(selectedEventId, trimmed).then((saved) => {
-      setEvents((prev) => prev.map((evt) => evt.id === selectedEventId ? {
-        ...evt,
-        announcements: [...evt.announcements, { id: saved.id, sender: saved.author_name, role: "Club Admin", time: "Just now", date: "Today", message: saved.message, reactions: {} }],
-      } : evt));
-    }).catch((error) => setReservationNotice(error.message || "Could not broadcast the message."));
+    const targetEventId = selectedEventId;
+    const tempId = `temp-${Date.now()}`;
+    const optimisticMsg = {
+      id: tempId,
+      sender: student?.name || "Club Admin",
+      role: "Club Admin",
+      time: "Sending...",
+      date: "Today",
+      message: trimmed,
+      reactions: {},
+    };
+
+    setEvents((prev) =>
+      prev.map((evt) =>
+        evt.id === targetEventId
+          ? { ...evt, announcements: [...evt.announcements, optimisticMsg] }
+          : evt,
+      ),
+    );
 
     setAnnouncementText("");
     setIsPinned(false);
     if (chatTextareaRef.current) {
       chatTextareaRef.current.style.height = "36px";
     }
+
+    eventsApi
+      .sendBroadcastMessage(targetEventId, trimmed)
+      .then((saved) => {
+        setEvents((prev) =>
+          prev.map((evt) =>
+            evt.id === targetEventId
+              ? {
+                  ...evt,
+                  announcements: evt.announcements.map((m) =>
+                    m.id === tempId
+                      ? {
+                          ...m,
+                          id: saved.id,
+                          sender: saved.author_name || m.sender,
+                          time: "Just now",
+                          message: saved.message,
+                        }
+                      : m,
+                  ),
+                }
+              : evt,
+          ),
+        );
+      })
+      .catch((error) => {
+        setEvents((prev) =>
+          prev.map((evt) =>
+            evt.id === targetEventId
+              ? {
+                  ...evt,
+                  announcements: evt.announcements.filter(
+                    (m) => m.id !== tempId,
+                  ),
+                }
+              : evt,
+          ),
+        );
+        setReservationNotice(
+          error.message || "Could not broadcast the message.",
+        );
+      });
   };
 
   const handleKeyDown = (e) => {
@@ -3129,34 +3462,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
         ? (await eventsApi.resubmitProposal(editingRejectedEventId)).event
         : savedEvent;
 
-      const newId = savedEvent.id;
-      const aboutContent = (
-        newEventForm.about ||
-        newEventForm.initialAnnouncement ||
-        ""
-      ).trim();
-      const createdEvent = {
-        id: newId,
-        title: newEventForm.title.trim(),
-        subtitle: newEventForm.subtitle.trim() || "Club Event Channel",
-        summary:
-          aboutContent || newEventForm.subtitle.trim() || "Club Event Channel",
-        about: aboutContent,
-        category: newEventForm.category || "Hackathon",
-        iconType: newEventForm.iconType || "lightning",
-        status: "Pending Approval",
-        backendStatus: "PENDING",
-        currentStage: savedEvent.current_stage,
-        venue: chosenVenue,
-        eventDate: chosenDate,
-        timeSlot: chosenTimeSlot,
-        expectedParticipants: Number(newEventForm.participantsCount) || 1,
-        participantsCount: 0,
-        unreadCount: 0,
-        gradient: "from-amber-900 via-orange-950 to-neutral-950",
-        registrationForm: null,
-        announcements: [],
-      };
+      const createdEvent = mapBackendProposalToEvent({
+        ...savedEvent,
+        ...workflowEvent,
+      });
 
       setEvents((prev) =>
         editingRejectedEventId
@@ -3168,7 +3477,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           : [createdEvent, ...prev],
       );
       setSlideDirection("animate-slide-right");
-      setSelectedEventId(newId);
+      setSelectedEventId(createdEvent.id);
       setMobileShowChat(true);
       setShowCreateModal(false);
       const initialStageLabels = {
@@ -3224,11 +3533,25 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           matchesSearch
         );
       }
+      if (
+        (activeTab === "announcements" ||
+          activeTab === "register-form" ||
+          activeTab === "report") &&
+        (evt.backendStatus === "REJECTED" || evt.status === "Rejected")
+      ) {
+        return false;
+      }
       return matchesSearch;
     })
     .sort((a, b) => {
       if (activeTab === "history") {
         return (b.conductedTimestamp || 0) - (a.conductedTimestamp || 0);
+      }
+      if (activeTab === "announcements") {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        if (timeB !== timeA) return timeB - timeA;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
       }
       const pA = getEventStatusPriority(a.status);
       const pB = getEventStatusPriority(b.status);
@@ -3264,6 +3587,484 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       document.body.style.overflow = "";
     };
   }, [isChatOpen]);
+
+  // Track Requests View (Railway-Track Style Multi-Level Approval Progress)
+  const renderTrackRequestView = () => {
+    const filteredRequests = trackedRequests.filter((req) => {
+      if (trackStatusFilter !== "All" && req.overallStatus !== trackStatusFilter)
+        return false;
+      if (trackSearchQuery.trim()) {
+        const q = trackSearchQuery.toLowerCase();
+        return (
+          req.title.toLowerCase().includes(q) ||
+          req.id.toLowerCase().includes(q) ||
+          req.type.toLowerCase().includes(q) ||
+          req.venue.toLowerCase().includes(q) ||
+          req.stages.some(
+            (s) =>
+              s.label.toLowerCase().includes(q) ||
+              s.approver.toLowerCase().includes(q) ||
+              s.role.toLowerCase().includes(q),
+          )
+        );
+      }
+      return true;
+    });
+
+    const inProgressCount = trackedRequests.filter(
+      (r) => r.overallStatus === "in_progress",
+    ).length;
+    const approvedCount = trackedRequests.filter(
+      (r) => r.overallStatus === "approved",
+    ).length;
+    const rejectedCount = trackedRequests.filter(
+      (r) => r.overallStatus === "rejected",
+    ).length;
+
+    const filterTabs = [
+      { id: "All", label: "All", count: trackedRequests.length },
+      { id: "in_progress", label: "In Transit", count: inProgressCount },
+      { id: "approved", label: "Cleared", count: approvedCount },
+      { id: "rejected", label: "Action Needed", count: rejectedCount },
+    ];
+
+    return (
+      <div className="space-y-4">
+        {/* Header Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2.5 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start">
+            <FadingTitle title="Track Requests" count={filteredRequests.length} />
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <svg
+              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              type="text"
+              value={trackSearchQuery}
+              onChange={(e) => setTrackSearchQuery(e.target.value)}
+              placeholder="Search request, ID, approver..."
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm"
+            />
+          </div>
+        </div>
+
+        {/* Status Filter Pills */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {filterTabs.map((tab) => {
+            const isSelected = trackStatusFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setTrackStatusFilter(tab.id)}
+                className={`liquid-tap px-3.5 py-1.5 rounded-full text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer border ${
+                  isSelected
+                    ? "bg-amber-400 text-slate-950 border-amber-300 shadow-sm"
+                    : "bg-white dark:bg-[#1e2024] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-amber-400/50"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                    isSelected
+                      ? "bg-slate-950 text-white"
+                      : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tracked Requests List */}
+        {filteredRequests.length === 0 ? (
+          <div className="bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 rounded-3xl p-10 text-center space-y-2 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-500 flex items-center justify-center mx-auto">
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                />
+              </svg>
+            </div>
+            <p className="text-sm font-black text-slate-900 dark:text-white">
+              No matching requests found
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Try clearing your search or switching status filters.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {filteredRequests.map((req) => {
+              const isExpanded = expandedRequestId === req.id;
+              const currentStage =
+                req.stages.find((s) => s.status === "current") ||
+                req.stages.find((s) => s.status === "rejected") ||
+                req.stages[req.stages.length - 1];
+              const approvedStagesCount = req.stages.filter(
+                (s) => s.status === "approved",
+              ).length;
+
+              const statusBadgeConfig =
+                req.overallStatus === "approved"
+                  ? {
+                      text: "All Cleared",
+                      cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+                    }
+                  : req.overallStatus === "rejected"
+                    ? {
+                        text: "Action Needed",
+                        cls: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
+                      }
+                    : {
+                        text: `At ${currentStage?.label || "Review"}`,
+                        cls: "bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/40",
+                      };
+
+              return (
+                <div
+                  key={req.id}
+                  className={`rounded-3xl bg-white dark:bg-[#1e2024] border transition-all duration-200 overflow-hidden shadow-sm ${
+                    isExpanded
+                      ? "border-amber-400/70 dark:border-amber-400/50 shadow-[0_8px_28px_rgba(245,158,11,0.12)]"
+                      : "border-slate-200 dark:border-white/10 hover:border-amber-400/40"
+                  }`}
+                >
+                  {/* Request Summary Header (Click to Expand / Collapse Railway Track) */}
+                  <button
+                    type="button"
+                    onClick={() => setExpandedRequestId(isExpanded ? null : req.id)}
+                    className="w-full text-left p-4 sm:p-5 flex flex-col gap-3 cursor-pointer"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                            {req.type}
+                          </span>
+                          <span
+                            className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 ${statusBadgeConfig.cls}`}
+                          >
+                            {req.overallStatus === "in_progress" && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            )}
+                            {statusBadgeConfig.text}
+                          </span>
+                        </div>
+                        <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-snug truncate">
+                          {req.title}
+                        </h3>
+                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2 flex-wrap">
+                          <span>{req.venue}</span>
+                          <span>•</span>
+                          <span>{req.eventDate}</span>
+                          <span>•</span>
+                          <span>Submitted {req.submittedAt}</span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0 self-start sm:self-center">
+                        <div className="text-left sm:text-right">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Progress
+                          </p>
+                          <p className="text-xs font-black text-slate-800 dark:text-slate-200">
+                            {approvedStagesCount} / {req.stages.length} Stations
+                          </p>
+                        </div>
+                        <div
+                          className={`w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-transform duration-200 ${
+                            isExpanded
+                              ? "rotate-180 bg-amber-400/20 text-amber-600 dark:text-amber-400"
+                              : ""
+                          }`}
+                        >
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2.4}
+                              d="M19 9l-7 7-7-7"
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mini 1-Line Horizontal Railway Preview (Always Visible) */}
+                    <div className="flex items-center w-full pt-1">
+                      {req.stages.map((stage, idx) => {
+                        const isLast = idx === req.stages.length - 1;
+                        const nextStage = req.stages[idx + 1];
+                        const linePassed =
+                          stage.status === "approved" &&
+                          (nextStage?.status === "approved" ||
+                            nextStage?.status === "current");
+                        const lineRejected =
+                          stage.status === "approved" &&
+                          nextStage?.status === "rejected";
+
+                        return (
+                          <React.Fragment key={stage.id}>
+                            <div
+                              className="relative flex items-center justify-center shrink-0"
+                              title={`${stage.label} (${stage.approver})`}
+                            >
+                              {stage.status === "current" && (
+                                <span className="absolute w-4 h-4 rounded-full bg-amber-400/50 animate-ping" />
+                              )}
+                              <span
+                                className={`relative z-10 w-3 h-3 rounded-full border-2 ${
+                                  stage.status === "approved"
+                                    ? "bg-emerald-500 border-emerald-500"
+                                    : stage.status === "current"
+                                      ? "bg-amber-400 border-amber-500"
+                                      : stage.status === "rejected"
+                                        ? "bg-rose-500 border-rose-500"
+                                        : "bg-white dark:bg-[#1e2024] border-slate-300 dark:border-white/25"
+                                }`}
+                              />
+                            </div>
+                            {!isLast && (
+                              <div
+                                className={`flex-1 h-0.5 mx-1 rounded-full ${
+                                  linePassed
+                                    ? "bg-emerald-500"
+                                    : lineRejected
+                                      ? "bg-rose-500"
+                                      : "bg-slate-200 dark:bg-white/10"
+                                }`}
+                              />
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </div>
+                  </button>
+
+                  {/* Expanded Railway-Track Single-Line Vertical Timeline */}
+                  {isExpanded && (
+                    <div className="px-4 sm:px-6 pb-5 pt-2 border-t border-slate-100 dark:border-white/10 bg-slate-50/70 dark:bg-black/20">
+                      <div className="flex items-center justify-between mb-4 pt-1">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                          <svg
+                            className="w-3.5 h-3.5 text-amber-500"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2.4}
+                              d="M13 10V3L4 14h7v7l9-11h-7z"
+                            />
+                          </svg>
+                          Live Approval Route
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                          Current Stop:{" "}
+                          <span className="text-slate-900 dark:text-white font-black">
+                            {currentStage?.label} ({currentStage?.approver})
+                          </span>
+                        </span>
+                      </div>
+
+                      {/* 1 Continuous Vertical Railway Line with Station Nodes */}
+                      <div className="relative pl-1">
+                        {req.stages.map((stage, idx) => {
+                          const isLast = idx === req.stages.length - 1;
+                          const nextStage = req.stages[idx + 1];
+                          const isApproved = stage.status === "approved";
+                          const isCurrent = stage.status === "current";
+                          const isRejected = stage.status === "rejected";
+
+                          const railSegmentPassed =
+                            isApproved &&
+                            (nextStage?.status === "approved" ||
+                              nextStage?.status === "current");
+                          const railSegmentRejected =
+                            isApproved && nextStage?.status === "rejected";
+
+                          return (
+                            <div
+                              key={stage.id}
+                              className="relative flex gap-4 pb-5 last:pb-1"
+                            >
+                              {/* Vertical Track Line & Station Marker */}
+                              <div className="relative flex flex-col items-center shrink-0 w-7">
+                                {/* Station Dot / Icon */}
+                                <div className="relative z-10 flex items-center justify-center w-7 h-7">
+                                  {isCurrent && (
+                                    <span className="absolute inset-0 rounded-full bg-amber-400/45 animate-ping" />
+                                  )}
+                                  {isApproved ? (
+                                    <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm ring-4 ring-emerald-500/15">
+                                      <svg
+                                        className="w-3.5 h-3.5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={3}
+                                          d="M5 13l4 4L19 7"
+                                        />
+                                      </svg>
+                                    </div>
+                                  ) : isCurrent ? (
+                                    <div className="w-7 h-7 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-md ring-4 ring-amber-400/25">
+                                      <div className="w-2.5 h-2.5 rounded-full bg-slate-950" />
+                                    </div>
+                                  ) : isRejected ? (
+                                    <div className="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-sm ring-4 ring-rose-500/20">
+                                      <svg
+                                        className="w-3.5 h-3.5"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={3}
+                                          d="M6 18L18 6M6 6l12 12"
+                                        />
+                                      </svg>
+                                    </div>
+                                  ) : (
+                                    <div className="w-7 h-7 rounded-full bg-white dark:bg-[#1e2024] border-2 border-slate-300 dark:border-white/20 text-slate-400 dark:text-slate-500 text-[11px] font-black flex items-center justify-center">
+                                      {idx + 1}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Connecting Track Line to Next Station */}
+                                {!isLast && (
+                                  <div className="flex-1 w-0.5 my-1 relative">
+                                    {railSegmentPassed ? (
+                                      <div className="w-full h-full bg-emerald-500 rounded-full" />
+                                    ) : railSegmentRejected ? (
+                                      <div className="w-full h-full bg-rose-500 rounded-full" />
+                                    ) : (
+                                      <div className="w-full h-full border-l-2 border-dashed border-slate-300 dark:border-white/20" />
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Station Info Card */}
+                              <div
+                                className={`flex-1 rounded-2xl p-3 sm:p-3.5 border transition-all ${
+                                  isCurrent
+                                    ? "bg-amber-400/10 dark:bg-amber-400/10 border-amber-400/50 shadow-sm"
+                                    : isRejected
+                                      ? "bg-rose-500/10 border-rose-500/35"
+                                      : isApproved
+                                        ? "bg-white dark:bg-[#1e2024] border-emerald-500/25"
+                                        : "bg-white/60 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/10 opacity-75"
+                                }`}
+                              >
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                                      {stage.label}
+                                    </h4>
+                                    {isApproved && (
+                                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                        Approved
+                                      </span>
+                                    )}
+                                    {isCurrent && (
+                                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                                        Reached • Awaiting Approval
+                                      </span>
+                                    )}
+                                    {isRejected && (
+                                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500 text-white">
+                                        Returned / Action Needed
+                                      </span>
+                                    )}
+                                    {!isApproved && !isCurrent && !isRejected && (
+                                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-500 dark:text-slate-400">
+                                        Upcoming Stop
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                    {stage.timestamp}
+                                  </span>
+                                </div>
+
+                                <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                  <span>
+                                    {isApproved
+                                      ? "Approved by:"
+                                      : isCurrent
+                                        ? "Needs approval from:"
+                                        : isRejected
+                                          ? "Reviewed by:"
+                                          : "Next approver:"}
+                                  </span>
+                                  <span className="text-amber-600 dark:text-amber-400 font-black">
+                                    {stage.approver}
+                                  </span>
+                                  <span className="text-slate-400">•</span>
+                                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                    {stage.role}
+                                  </span>
+                                </div>
+
+                                {stage.remark && (
+                                  <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    {stage.remark}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // Campus Feed Posts Management View (List, Search, Create Button, Edit, Delete, Preview)
   const renderPostsManagementView = () => {
@@ -3638,7 +4439,19 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           <div className="inline-flex items-center gap-2 bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-4 py-2 rounded-full shadow-sm self-start transition-all duration-300">
             <FadingTitle
               title={title}
-              count={activeTab === "history" ? conductedCount : events.length}
+              count={
+                activeTab === "history"
+                  ? conductedCount
+                  : activeTab === "announcements" ||
+                      activeTab === "register-form" ||
+                      activeTab === "report"
+                    ? events.filter(
+                        (e) =>
+                          e.backendStatus !== "REJECTED" &&
+                          e.status !== "Rejected",
+                      ).length
+                    : events.length
+              }
             />
           </div>
 
@@ -3799,10 +4612,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
                   onClick={() => {
                     if (activeTab === "report") return;
-                    if (activeTab === "announcements" && (evt.backendStatus !== "APPROVED" || !evt.isPublished)) {
-                      setReservationNotice("Participant messages open only after Principal approval and student broadcast.");
-                      return;
-                    }
                     setSlideDirection("animate-slide-right");
                     setSelectedEventId(evt.id);
                     if (activeTab === "announcements") {
@@ -3811,13 +4620,12 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   }}
                   onKeyDown={(e) => {
                     if (activeTab === "report") return;
-                    if (activeTab === "announcements" && (evt.backendStatus !== "APPROVED" || !evt.isPublished)) {
-                      setReservationNotice("Participant messages open only after Principal approval and student broadcast.");
-                      return;
-                    }
                     if (e.key === "Enter" || e.key === " ") {
                       setSlideDirection("animate-slide-right");
                       setSelectedEventId(evt.id);
+                      if (activeTab === "announcements") {
+                        setChatSearchQuery("");
+                      }
                     }
                   }}
                   className={`group w-full text-left p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#1e2024] border transition-all duration-150 box-border ${
@@ -3918,17 +4726,6 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                                 className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 hover:bg-amber-500 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed"
                               >{resubmissionExpired ? "Resubmission closed" : "Edit & resend"}</button>
                             </>
-                          )}
-
-                          {isReadyToBroadcast && (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setBroadcastEvent(evt);
-                                setBroadcastForm({ poster: "", description: evt.about || "", registrationLink: "" });
-                              }}
-                              className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                            >Broadcast to students</button>
                           )}
 
                           {isBroadcasted && (
@@ -4469,10 +5266,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
       {/* TOP HEADER BAR */}
       <header className="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
         {/* BRAND LOGO PILL (FIXED & ROUNDED-FULL LIKE STUDENT HOME) */}
-        <div className="pointer-events-auto liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 h-11 px-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-2.5 w-max transform-gpu">
+        <div className="pointer-events-auto liquid-tap bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 h-11 px-3 md:px-2.5 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] flex items-center gap-2 md:gap-2.5 w-max transform-gpu">
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 hover:text-amber-500 cursor-pointer shrink-0"
+            className="hidden md:flex p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-all text-slate-700 dark:text-slate-200 hover:text-amber-500 cursor-pointer shrink-0"
             title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
             aria-label="Toggle Sidebar Menu"
           >
@@ -4493,7 +5290,7 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
           <div
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex items-center gap-2 pr-2 shrink-0 cursor-pointer select-none"
+            className="flex items-center gap-2 pr-1 md:pr-2 shrink-0 cursor-pointer select-none"
           >
             <img
               src={appLogo}
@@ -4606,6 +5403,42 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                 />
               </svg>
+            </button>
+
+            {/* VERTICAL DIVIDER */}
+            <div className="w-[1px] h-3.5 bg-slate-300 dark:bg-white/20" />
+
+            {/* TRACK REQUEST (MOBILE SHORTCUT) */}
+            <button
+              onClick={() => handleTabSwitch("track-request", "mobile")}
+              className={`p-1 rounded-full transition-colors relative cursor-pointer ${
+                activeTab === "track-request"
+                  ? "bg-amber-400 text-slate-950"
+                  : "text-slate-700 dark:text-slate-200 hover:text-amber-500 hover:bg-black/5 dark:hover:bg-white/10"
+              }`}
+              title="Track Request"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.2}
+                  d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                />
+              </svg>
+              {trackedRequests.some(
+                (r) =>
+                  r.overallStatus === "in_progress" ||
+                  r.overallStatus === "rejected",
+              ) &&
+                activeTab !== "track-request" && (
+                  <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500" />
+                )}
             </button>
           </div>
 
@@ -5152,6 +5985,68 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 </div>
               </button>
 
+              {/* Option 1b: Track Requests */}
+              <button
+                type="button"
+                onClick={() => handleTabSwitch("track-request")}
+                className="liquid-tap w-full bg-white dark:bg-[#1e2024] border border-slate-200 dark:border-white/10 px-6 py-4 rounded-3xl flex items-center justify-between font-semibold text-sm shadow-sm hover:border-amber-400/50 transition-all duration-300 cursor-pointer group"
+              >
+                <span className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.2}
+                        d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                      />
+                    </svg>
+                  </div>
+                  <div className="text-left">
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-slate-900 dark:text-white leading-tight">
+                        Track Requests
+                      </p>
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                        {
+                          trackedRequests.filter(
+                            (r) => r.overallStatus === "in_progress",
+                          ).length
+                        }{" "}
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+                      Live railway-style approval progress across Club Advisor,
+                      Venue & Principal
+                    </p>
+                  </div>
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-amber-500">
+                    Track Live
+                  </span>
+                  <svg
+                    className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </div>
+              </button>
+
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2">
                 Account Settings
               </h3>
@@ -5271,8 +6166,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
               )}
             </div>
           </div>
-        ) : !selectedEventId || !activeEvent || activeTab === "post" ? (
-          /* INITIAL VIEW OR POSTS TAB: SMOOTH FLUID ANIMATION FOR EVERY OPTION SWITCH */
+        ) : !selectedEventId ||
+          !activeEvent ||
+          activeTab === "post" ||
+          activeTab === "track-request" ? (
+          /* INITIAL VIEW OR POSTS/TRACK-REQUEST TAB: SMOOTH FLUID ANIMATION FOR EVERY OPTION SWITCH */
           <div
             key={`tab-content-${activeTab}`}
             className={`flex-1 flex flex-col w-full max-w-5xl mx-auto space-y-4 ${
@@ -5281,7 +6179,9 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           >
             {activeTab === "post"
               ? renderPostsManagementView()
-              : renderEventsListView(TAB_TITLES[activeTab] || "Announcement")}
+              : activeTab === "track-request"
+                ? renderTrackRequestView()
+                : renderEventsListView(TAB_TITLES[activeTab] || "Announcement")}
           </div>
         ) : (
           /* OPENED EVENT VIEW: TAILORED FOR THE SELECTED OPTION WITH BACK NAVIGATION */
@@ -5390,7 +6290,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 </div>
 
                 {/* CLEAN CHAT STREAM (SCROLLABLE, NO LIQUID GLASS IN CHAT!) */}
-                <div className="flex-1 overflow-y-auto space-y-3 w-full pr-1 pt-1 pb-24 sm:pb-28 custom-scrollbar">
+                <div
+                  ref={chatScrollContainerRef}
+                  className="flex-1 min-h-0 overflow-y-auto space-y-3 w-full pr-1 pt-1 pb-28 sm:pb-32 custom-scrollbar overscroll-contain"
+                >
                   {displayedAnnouncements.length === 0 ? (
                     <div className="p-12 text-center text-slate-400 bg-white dark:bg-[#202328] rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm">
                       <div className="w-12 h-12 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto mb-3">
@@ -5670,7 +6573,11 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                       onChange={handleAnnouncementChange}
                       onKeyDown={handleKeyDown}
                       disabled={activeEvent?.backendStatus !== "APPROVED"}
-                      placeholder={activeEvent?.backendStatus === "APPROVED" ? "Type an announcement..." : "Broadcast messages unlock after Principal approval and student broadcast."}
+                      placeholder={
+                        activeEvent?.backendStatus === "APPROVED"
+                          ? "Send a message to registered students..."
+                          : "Messaging unlocks after Principal approval."
+                      }
                       className="flex-1 bg-transparent border-none text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none px-1 py-1.5 min-h-[36px] max-h-[160px] leading-relaxed custom-scrollbar overflow-y-auto"
                       style={{ height: "36px" }}
                     />
@@ -7030,7 +7937,10 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
 
       <MorphModal
         isOpen={Boolean(broadcastEvent)}
-        onClose={() => setBroadcastEvent(null)}
+        onClose={() => {
+          setBroadcastEvent(null);
+          setBroadcastError("");
+        }}
         triggerRect={null}
         maxWidth="max-w-lg"
         className="glass-card rounded-3xl p-5 sm:p-6 border border-white/60 dark:border-white/20 space-y-4"
@@ -7039,16 +7949,27 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           <h3 className="text-lg font-black text-slate-900 dark:text-white">Broadcast to Students</h3>
           <p className="text-xs text-slate-500 mt-1">Publish {broadcastEvent?.title} with its poster, event description, and registration form.</p>
         </div>
+        {broadcastError && (
+          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+            {broadcastError}
+          </div>
+        )}
         <input
           value={broadcastForm.poster}
-          onChange={(e) => setBroadcastForm((form) => ({ ...form, poster: e.target.value }))}
-          placeholder="Poster image URL (optional)"
+          onChange={(e) => {
+            setBroadcastError("");
+            setBroadcastForm((form) => ({ ...form, poster: e.target.value }));
+          }}
+          placeholder="Poster image URL (optional, e.g. https://...)"
           className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs"
         />
         <textarea
           rows={4}
           value={broadcastForm.description}
-          onChange={(e) => setBroadcastForm((form) => ({ ...form, description: e.target.value }))}
+          onChange={(e) => {
+            setBroadcastError("");
+            setBroadcastForm((form) => ({ ...form, description: e.target.value }));
+          }}
           placeholder="Student-facing event description"
           className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs resize-none"
         />
@@ -7056,23 +7977,46 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
           type="url"
           required
           value={broadcastForm.registrationLink}
-          onChange={(e) => setBroadcastForm((form) => ({ ...form, registrationLink: e.target.value }))}
-          placeholder="Google Form or registration link *"
+          onChange={(e) => {
+            setBroadcastError("");
+            setBroadcastForm((form) => ({ ...form, registrationLink: e.target.value }));
+          }}
+          placeholder="Google Form or registration link * (e.g. https://forms.gle/...)"
           className="w-full p-2.5 rounded-xl bg-white/70 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs"
         />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => setBroadcastEvent(null)} className="px-4 py-2 rounded-xl text-xs font-bold">Cancel</button>
+          <button
+            type="button"
+            onClick={() => {
+              setBroadcastEvent(null);
+              setBroadcastError("");
+            }}
+            className="px-4 py-2 rounded-xl text-xs font-bold"
+          >
+            Cancel
+          </button>
           <button
             type="button"
             onClick={async () => {
-              if (!broadcastForm.registrationLink.trim()) { setReservationNotice("Add the student registration form link before broadcasting."); return; }
+              const rawRegistrationLink = broadcastForm.registrationLink.trim();
+              if (!rawRegistrationLink) {
+                setBroadcastError("Add the student registration form link before broadcasting.");
+                return;
+              }
               try {
-                const rawRegistrationLink = broadcastForm.registrationLink.trim();
+                const rawPoster = broadcastForm.poster.trim();
+                const bannerImage = !rawPoster
+                  ? ""
+                  : rawPoster.includes("://")
+                    ? rawPoster
+                    : `https://${rawPoster}`;
                 const registrationLink = rawRegistrationLink.includes("://")
                   ? rawRegistrationLink
                   : `https://${rawRegistrationLink}`;
                 const result = await eventsApi.broadcastProposal(broadcastEvent.id, {
-                  banner_image: broadcastForm.poster.trim(), about: broadcastForm.description.trim(), registration_link: registrationLink,
+                  banner_image: bannerImage,
+                  about: broadcastForm.description.trim(),
+                  registration_link: registrationLink,
                 });
                 setEvents((items) => items.map((item) => item.id === broadcastEvent.id ? {
                   ...item,
@@ -7080,8 +8024,12 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                   messagesOpen: result.event.status === "APPROVED" && result.event.is_published,
                 } : item));
                 setBroadcastEvent(null);
+                setBroadcastError("");
                 setReservationNotice("Event broadcast to all students.");
-              } catch (error) { setReservationNotice(error.message || "Could not broadcast the event."); }
+              } catch (error) {
+                setBroadcastError(error.message || "Could not broadcast the event.");
+                setReservationNotice(error.message || "Could not broadcast the event.");
+              }
             }}
             className="px-5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-500 text-slate-950"
           >Broadcast</button>
@@ -8644,20 +9592,20 @@ const ClubAdminHome = ({ onCreateEvent, student, onLogout }) => {
                 });
               }}
               options={[
-                {
-                  value: "",
-                  label: "No Registration Form (Announcement Only)",
-                  subLabel: "Regular post with no registration action",
-                },
-                ...events.map((e) => ({
-                  value: e.id,
-                  label: `${e.title} (Registration Form)`,
-                  subLabel: `${e.category} • ${e.registrationForm?.fields?.length || 0} Questions • ${e.status}`,
-                  icon: renderEventIcon(
-                    e.iconType || e.category,
-                    "w-4 h-4 text-amber-500",
-                  ),
-                })),
+                ...events
+                  .filter((e) => e.backendStatus !== "REJECTED" && e.status !== "Rejected")
+                  .map((e) => ({
+                    value: e.id,
+                    label: `${e.title}`,
+                    subLabel:
+                      e.backendStatus === "APPROVED"
+                        ? `${e.category} • Approved (Ready for Student Feed)`
+                        : `${e.category} • ${e.status}`,
+                    icon: renderEventIcon(
+                      e.iconType || e.category,
+                      "w-4 h-4 text-amber-500",
+                    ),
+                  })),
               ]}
               placeholder="Select Registration Form to Attach..."
             />

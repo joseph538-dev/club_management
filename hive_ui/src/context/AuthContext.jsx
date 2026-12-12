@@ -44,27 +44,17 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (identifier, password, portal) => {
-    setIsLoading(true);
-    try {
-      const data = await authApi.login(identifier, password, portal);
-      setUser(data.user);
-      setAccessToken(data.access);
-      return data;
-    } finally {
-      setIsLoading(false);
-    }
+    const data = await authApi.login(identifier, password, portal);
+    setUser(data.user);
+    setAccessToken(data.access);
+    return data;
   };
 
   const signup = async (userData) => {
-    setIsLoading(true);
-    try {
-      const data = await authApi.register(userData);
-      setUser(data.user);
-      setAccessToken(data.access);
-      return data;
-    } finally {
-      setIsLoading(false);
-    }
+    const data = await authApi.register(userData);
+    setUser(data.user);
+    setAccessToken(data.access);
+    return data;
   };
 
   const logout = async () => {

@@ -4,7 +4,8 @@ export const eventsApi = {
   // Public Feed
   getCampusFeed: async () => apiClient.get('/events/'),
   getEvent: async (id) => apiClient.get(`/events/${id}/`),
-  registerForEvent: async (id) => apiClient.post(`/events/${id}/register/`),
+  registerForEvent: async (id, answers = {}) =>
+    apiClient.post(`/events/${id}/register/`, { answers }),
   unregisterFromEvent: async (id) => apiClient.delete(`/events/${id}/register/`),
   getMyRegistrations: async () => apiClient.get('/events/my_registrations/'),
 
@@ -20,9 +21,13 @@ export const eventsApi = {
   resubmitProposal: async (id) => apiClient.post(`/event-requests/${id}/resubmit/`, {}),
   broadcastProposal: async (id, broadcastData) =>
     apiClient.post(`/event-requests/${id}/broadcast/`, broadcastData),
+  unpublishProposal: async (id) =>
+    apiClient.delete(`/event-requests/${id}/broadcast/`),
   sendBroadcastMessage: async (id, message) =>
     apiClient.post(`/event-requests/${id}/messages/`, { message }),
   getApprovalHistory: async (id) => apiClient.get(`/event-requests/${id}/approval_history/`),
+  getEventRegistrations: async (id) =>
+    apiClient.get(`/event-requests/${id}/registrations/`),
 };
 
 export default eventsApi;

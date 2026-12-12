@@ -50,7 +50,11 @@ class VenueSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at']
 
     def get_active_tags(self, obj):
-        tags = obj.tags.filter(status__in=['TAGGED', 'CONFIRMED'])
+        tags = getattr(obj, 'prefetched_active_tags', None)
+        if tags is None:
+            tags = obj.tags.filter(status__in=['TAGGED', 'CONFIRMED']).select_related(
+                'venue', 'club', 'event_request'
+            )
         return TagSerializer(tags, many=True).data
 
     def validate_coordinator(self, user):

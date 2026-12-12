@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import MorphModal from "./MorphModal";
 import approvalsApi from "./api/approvals";
+import { getInitialDarkMode, persistDarkMode } from "./utils/theme";
 
 const mapPrincipalProposal = (event) => ({
   id: event.id,
@@ -73,16 +75,10 @@ export default function PrincipalHome({
   const [toastMessage, setToastMessage] = useState(null);
 
   // Theme support
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return document.documentElement.classList.contains("dark");
-  });
+  const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    persistDarkMode(isDarkMode);
   }, [isDarkMode]);
 
   const showToast = (message) => {
@@ -276,18 +272,29 @@ export default function PrincipalHome({
     }
   };
 
-  const handleRejectProposal = async (proposalId) => {
+  const [rejectModalId, setRejectModalId] = useState(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+
+  const handleRejectProposal = (proposalId) => {
+    setRejectReason("");
+    setRejectModalId(proposalId);
+  };
+
+  const handleConfirmReject = async (e) => {
+    if (e) e.preventDefault();
+    if (!rejectModalId || isSubmittingReject) return;
+    setIsSubmittingReject(true);
     try {
-      const reason = window.prompt("Reason for rejecting this event request (optional):", "");
-      if (reason === null) return;
-      await approvalsApi.rejectProposal(
-        proposalId,
-        reason,
-      );
-      setProposals((prev) => prev.filter((prop) => prop.id !== proposalId));
+      await approvalsApi.rejectProposal(rejectModalId, rejectReason.trim());
+      setProposals((prev) => prev.filter((prop) => prop.id !== rejectModalId));
+      setRejectModalId(null);
+      setRejectReason("");
       showToast("Event proposal rejected and saved.");
     } catch (error) {
       showToast(error.message || "Principal rejection failed.");
+    } finally {
+      setIsSubmittingReject(false);
     }
   };
 
@@ -326,19 +333,19 @@ export default function PrincipalHome({
         .animate-slide-left { animation: slideInFromLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
         @keyframes liquidDeform {
-          0% { transform: scale(1, 1); }
-          30% { transform: scale(1.1, 0.9); }
-          60% { transform: scale(0.94, 1.06); }
-          100% { transform: scale(1, 1); }
+          0% { transform: scale(1); }
+          40% { transform: scale(0.985); }
+          75% { transform: scale(1.008); }
+          100% { transform: scale(1); }
         }
         .liquid-tap {
-          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+          transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .liquid-tap:active {
-          animation: liquidDeform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+          animation: liquidDeform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .liquid-pill-slide {
-          transition: top 0.35s cubic-bezier(0.5, 1.75, 0.3, 0.85), left 0.35s cubic-bezier(0.5, 1.75, 0.3, 0.85);
+          transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
       `}</style>
 
@@ -831,7 +838,7 @@ export default function PrincipalHome({
                       filteredProposals.map((prop) => (
                         <div
                           key={prop.id}
-                          className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
+                          className="p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
                         >
                           {/* Format Header: Club Name -- Event Name */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -1002,7 +1009,7 @@ export default function PrincipalHome({
                   {notifications.map((n) => (
                     <div
                       key={n.id}
-                      className="liquid-tap p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3"
+                      className="p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -1061,7 +1068,7 @@ export default function PrincipalHome({
                   {eventHistory.map((item) => (
                     <div
                       key={item.id}
-                      className="liquid-tap p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -1108,7 +1115,7 @@ export default function PrincipalHome({
                   <FadingTitle title="Principal Profile" />
                 </div>
 
-                <div className="liquid-tap flex flex-col items-center bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 p-8 rounded-3xl shadow-sm text-center relative w-full">
+                <div className="flex flex-col items-center bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 p-8 rounded-3xl shadow-sm text-center relative w-full">
                   <div className="relative mb-4">
                     <img
                       src={principalInfo.avatar}
@@ -1310,6 +1317,55 @@ export default function PrincipalHome({
           </svg>
         </button>
       </nav>
+
+      {/* REJECTION REASON POPUP MODAL */}
+      <MorphModal
+        isOpen={Boolean(rejectModalId)}
+        onClose={() => {
+          if (!isSubmittingReject) setRejectModalId(null);
+        }}
+        triggerRect={null}
+        maxWidth="max-w-md"
+        className="rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 space-y-4"
+      >
+        <div>
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">
+            Reject Event Proposal
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Add an optional reason so the Club Admin can revise and resubmit.
+          </p>
+        </div>
+
+        <form onSubmit={handleConfirmReject} className="space-y-4">
+          <textarea
+            rows={4}
+            autoFocus
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="Enter reason for rejection (optional)..."
+            className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
+          />
+
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              disabled={isSubmittingReject}
+              onClick={() => setRejectModalId(null)}
+              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmittingReject}
+              className="px-5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-600 text-white shadow-md transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {isSubmittingReject ? "Rejecting..." : "Confirm Reject"}
+            </button>
+          </div>
+        </form>
+      </MorphModal>
     </div>
   );
 }

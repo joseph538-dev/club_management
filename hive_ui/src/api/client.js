@@ -4,7 +4,7 @@
  * and standardizes error responses.
  */
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export class ApiError extends Error {
   constructor(message, status, data) {
@@ -103,9 +103,30 @@ export async function request(endpoint, options = {}) {
   const data = contentType && contentType.includes('application/json') ? await response.json() : await response.text();
 
   if (!response.ok) {
-    const errorMsg =
-      (typeof data === 'object' && data !== null && (data.error || data.detail || data.message || JSON.stringify(data))) ||
-      `Request failed with status ${response.status}`;
+    let errorMsg = "Something went wrong. Please try again.";
+    if (response.status >= 500) {
+      errorMsg =
+        response.status === 502 || response.status === 503 || response.status === 504
+          ? "Unable to reach the server right now. Please try again in a moment."
+          : "Something went wrong. Please try again.";
+    } else if (typeof data === "object" && data !== null) {
+      if (data.error || data.detail || data.message) {
+        errorMsg = data.error || data.detail || data.message;
+      } else {
+        const fieldMessages = Object.values(data)
+          .flat()
+          .filter((item) => typeof item === "string" && item.trim());
+        if (fieldMessages.length > 0) {
+          errorMsg = fieldMessages.join(" ");
+        }
+      }
+    } else if (response.status === 401) {
+      errorMsg = "Invalid credentials or session expired. Please try again.";
+    } else if (response.status === 403) {
+      errorMsg = "You don't have permission to perform this action.";
+    } else if (response.status === 404) {
+      errorMsg = "The requested item could not be found.";
+    }
     throw new ApiError(errorMsg, response.status, data);
   }
 

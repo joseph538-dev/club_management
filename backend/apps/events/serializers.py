@@ -28,6 +28,8 @@ class ApprovalLogSerializer(serializers.ModelSerializer):
 class EventRegistrationSerializer(serializers.ModelSerializer):
     user_name = serializers.CharField(source='user.name', read_only=True)
     user_registration_id = serializers.CharField(source='user.registration_id', read_only=True)
+    user_email = serializers.CharField(source='user.email', read_only=True)
+    user_department = serializers.CharField(source='user.department', read_only=True)
     event_title = serializers.CharField(source='event_request.title', read_only=True)
 
     class Meta:
@@ -39,7 +41,10 @@ class EventRegistrationSerializer(serializers.ModelSerializer):
             'user',
             'user_name',
             'user_registration_id',
+            'user_email',
+            'user_department',
             'status',
+            'answers',
             'registered_at',
         ]
         read_only_fields = ['id', 'registered_at']
@@ -57,6 +62,7 @@ class EventRequestSerializer(serializers.ModelSerializer):
     created_by_name = serializers.CharField(source='created_by.name', read_only=True)
     venue_details = VenueSerializer(source='venue', read_only=True)
     approval_logs = ApprovalLogSerializer(many=True, read_only=True)
+    broadcast_messages = EventBroadcastMessageSerializer(many=True, read_only=True)
     is_registered = serializers.SerializerMethodField()
     registrations_count = serializers.SerializerMethodField()
 
@@ -92,7 +98,9 @@ class EventRequestSerializer(serializers.ModelSerializer):
             'is_published',
             'banner_image',
             'registration_link',
+            'registration_form',
             'approval_logs',
+            'broadcast_messages',
             'is_registered',
             'registrations_count',
             'created_at',
@@ -124,6 +132,8 @@ class EventRequestListSerializer(serializers.ModelSerializer):
     """Small dashboard payload; detailed history is fetched on demand."""
     club_name = serializers.CharField(source='club.name', read_only=True)
     registrations_count = serializers.IntegerField(read_only=True)
+    broadcast_messages = EventBroadcastMessageSerializer(many=True, read_only=True)
+    approval_logs = ApprovalLogSerializer(many=True, read_only=True)
 
     class Meta:
         model = EventRequest
@@ -131,7 +141,9 @@ class EventRequestListSerializer(serializers.ModelSerializer):
             'id', 'club', 'club_name', 'title', 'subtitle', 'category',
             'icon_type', 'about', 'date', 'time_slot', 'venue', 'venue_name',
             'expected_participants', 'status', 'current_stage',
-            'rejection_reason', 'is_published', 'registrations_count', 'created_at', 'updated_at',
+            'rejection_reason', 'is_published', 'banner_image',
+            'registration_link', 'registration_form', 'broadcast_messages',
+            'approval_logs', 'registrations_count', 'created_at', 'updated_at',
         ]
 
 
@@ -172,7 +184,7 @@ class CampusFeedSerializer(serializers.ModelSerializer):
         model = EventRequest
         fields = [
             'id', 'club_name', 'title', 'subtitle', 'about', 'date',
-            'venue_name', 'banner_image', 'registration_link',
+            'venue_name', 'banner_image', 'registration_link', 'registration_form',
             'registrations_count', 'is_registered', 'broadcast_messages', 'created_at',
         ]
 
@@ -261,21 +273,33 @@ class ApprovalActionSerializer(serializers.Serializer):
 
 class EventBroadcastSerializer(serializers.ModelSerializer):
     """Club Admin's public student-facing event announcement."""
-    registration_link = serializers.CharField(required=True, allow_blank=False)
+    title = serializers.CharField(required=False, allow_blank=False)
+    banner_image = serializers.CharField(required=False, allow_blank=True, default='')
+    registration_link = serializers.CharField(required=False, allow_blank=True, default='')
 
     class Meta:
         model = EventRequest
-        fields = ['banner_image', 'about', 'registration_link']
+        fields = ['title', 'banner_image', 'about', 'registration_link', 'registration_form']
 
-    def validate(self, attrs):
-        registration_link = attrs.get('registration_link', self.instance.registration_link if self.instance else '')
-        if not registration_link:
-            raise serializers.ValidationError({'registration_link': 'Add the Google Form or registration link before broadcasting.'})
-        return attrs
+    def validate_banner_image(self, value):
+        value = (value or '').strip()
+        if not value:
+            return ''
+        if value.startswith('data:image/'):
+            return value
+        if '://' not in value:
+            value = f'https://{value}'
+        try:
+            URLValidator(schemes=['http', 'https'])(value)
+        except DjangoValidationError:
+            raise serializers.ValidationError('Enter a valid http(s) poster image URL.')
+        return value
 
     def validate_registration_link(self, value):
-        value = value.strip()
-        if value and '://' not in value:
+        value = (value or '').strip()
+        if not value:
+            return ''
+        if '://' not in value:
             value = f'https://{value}'
         try:
             URLValidator(schemes=['http', 'https'])(value)

@@ -90,8 +90,9 @@ class EventRequest(models.Model):
     )
 
     is_published = models.BooleanField(default=False)
-    banner_image = models.URLField(blank=True, default='')
+    banner_image = models.TextField(blank=True, default='')
     registration_link = models.URLField(blank=True, default='')
+    registration_form = models.JSONField(null=True, blank=True, default=None)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -154,6 +155,7 @@ class EventRegistration(models.Model):
         max_length=30,
         default='Registered'
     )
+    answers = models.JSONField(default=dict, blank=True)
     registered_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

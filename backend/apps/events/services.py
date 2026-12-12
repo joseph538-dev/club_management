@@ -1,3 +1,4 @@
+import time
 from django.db import IntegrityError, transaction
 from django.core.exceptions import PermissionDenied, ValidationError
 from .models import (
@@ -30,9 +31,15 @@ class ApprovalWorkflowService:
         ApprovalStageChoices.PRINCIPAL: [RoleChoices.PRINCIPAL, RoleChoices.COLLEGE_ADMIN],
     }
 
-    @staticmethod
-    def release_expired_venue_holds():
+    _last_hold_release_ts = 0.0
+
+    @classmethod
+    def release_expired_venue_holds(cls, force=False):
         """Release rejected-request venue holds once their 24-hour window ends."""
+        now_ts = time.monotonic()
+        if not force and (now_ts - cls._last_hold_release_ts) < 60.0:
+            return 0
+        cls._last_hold_release_ts = now_ts
         return Tag.objects.filter(
             status__in=[TagStatusChoices.TAGGED, TagStatusChoices.CONFIRMED],
             hold_expires_at__isnull=False,

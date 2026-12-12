@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -13,7 +14,12 @@ class VenueViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         ApprovalWorkflowService.release_expired_venue_holds()
-        queryset = Venue.objects.all()
+        active_tags_qs = Tag.objects.filter(
+            status__in=['TAGGED', 'CONFIRMED']
+        ).select_related('venue', 'club', 'event_request')
+        queryset = Venue.objects.select_related('coordinator').prefetch_related(
+            Prefetch('tags', queryset=active_tags_qs, to_attr='prefetched_active_tags')
+        )
         # College Admin can see inactive venues too
         if not (self.request.user.is_authenticated and (
             self.request.user.role == 'COLLEGE_ADMIN' or self.request.user.is_superuser
@@ -42,8 +48,20 @@ class VenueViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        try:
+            resolved_venue_id = int(venue_id)
+        except (TypeError, ValueError):
+            slug_name = str(venue_id).replace('-', ' ').strip()
+            matched_venue = Venue.objects.filter(name__iexact=slug_name).first()
+            if not matched_venue:
+                return Response(
+                    {"error": "Invalid venue_id. Please select a valid venue."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            resolved_venue_id = matched_venue.id
+
         existing_tag = Tag.objects.filter(
-            venue_id=venue_id,
+            venue_id=resolved_venue_id,
             date=date,
             time_slot=time_slot,
             status__in=['TAGGED', 'CONFIRMED']
@@ -68,7 +86,9 @@ class TagViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         ApprovalWorkflowService.release_expired_venue_holds()
-        queryset = Tag.objects.filter(status__in=['TAGGED', 'CONFIRMED'])
+        queryset = Tag.objects.filter(status__in=['TAGGED', 'CONFIRMED']).select_related(
+            'venue', 'club', 'event_request'
+        )
         date = self.request.query_params.get('date')
         venue_id = self.request.query_params.get('venue_id')
         if date:

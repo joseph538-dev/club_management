@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import MorphModal from "./MorphModal";
 import approvalsApi from "./api/approvals";
+import { getInitialDarkMode, persistDarkMode } from "./utils/theme";
 
 const mapBackendProposal = (event) => ({
   id: event.id,
@@ -102,7 +103,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
   const [activeTab, setActiveTab] = useState(assignedRoleTab);
   const [slideDirection, setSlideDirection] = useState("animate-slide-right");
   const [pageAnimation, setPageAnimation] = useState("animate-page-from-right");
-  const [isDarkMode, setIsDarkMode] = useState(false); // Default to Light Mode matching user screenshot
+  const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
 
   // Faculty Roles State:
@@ -164,11 +165,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
 
   // Sync Dark Mode with document
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    persistDarkMode(isDarkMode);
   }, [isDarkMode]);
 
   const handleTabSwitch = (newTab, context) => {
@@ -531,19 +528,18 @@ const FacultyHome = ({ faculty, onLogout }) => {
     }
   };
 
-  const handleRejectVenue = async (requestId) => {
-    try {
-      const reason = window.prompt("Reason for rejecting this venue request (optional):", "");
-      if (reason === null) return;
-      await approvalsApi.rejectProposal(
-        requestId,
-        reason,
-      );
-      setVenueRequests((prev) => prev.filter((req) => req.id !== requestId));
-      showToast("Venue request rejected and saved.");
-    } catch (error) {
-      showToast(error.message || "Venue rejection failed.");
-    }
+  const [rejectModal, setRejectModal] = useState(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+
+  const handleRejectVenue = (requestId) => {
+    setRejectReason("");
+    setRejectModal({
+      id: requestId,
+      type: "venue",
+      title: "Decline Venue Request",
+      subtitle: "Add an optional reason for declining this venue booking.",
+    });
   };
 
   // Club Advisor Actions
@@ -559,19 +555,14 @@ const FacultyHome = ({ faculty, onLogout }) => {
     }
   };
 
-  const handleRejectClubProposal = async (proposalId) => {
-    try {
-      const reason = window.prompt("Reason for rejecting this event request (optional):", "");
-      if (reason === null) return;
-      await approvalsApi.rejectProposal(
-        proposalId,
-        reason,
-      );
-      setClubProposals((prev) => prev.filter((prop) => prop.id !== proposalId));
-      showToast("Event proposal rejected and saved.");
-    } catch (error) {
-      showToast(error.message || "Event rejection failed.");
-    }
+  const handleRejectClubProposal = (proposalId) => {
+    setRejectReason("");
+    setRejectModal({
+      id: proposalId,
+      type: "advisor",
+      title: "Reject Event Proposal",
+      subtitle: "Add an optional reason so the Club Admin can revise and resubmit.",
+    });
   };
 
   // Event In-Charge Actions
@@ -589,20 +580,40 @@ const FacultyHome = ({ faculty, onLogout }) => {
     }
   };
 
-  const handleRejectAsInCharge = async (proposalId) => {
+  const handleRejectAsInCharge = (proposalId) => {
+    setRejectReason("");
+    setRejectModal({
+      id: proposalId,
+      type: "in_charge",
+      title: "Reject Event Proposal",
+      subtitle: "Add an optional reason for rejecting this event request.",
+    });
+  };
+
+  const handleConfirmReject = async (e) => {
+    if (e) e.preventDefault();
+    if (!rejectModal || isSubmittingReject) return;
+    setIsSubmittingReject(true);
     try {
-      const reason = window.prompt("Reason for rejecting this event request (optional):", "");
-      if (reason === null) return;
-      await approvalsApi.rejectProposal(
-        proposalId,
-        reason,
-      );
-      setEventInChargeProposals((prev) =>
-        prev.filter((prop) => prop.id !== proposalId),
-      );
-      showToast("Event In-Charge rejection saved.");
+      await approvalsApi.rejectProposal(rejectModal.id, rejectReason.trim());
+      if (rejectModal.type === "venue") {
+        setVenueRequests((prev) => prev.filter((req) => req.id !== rejectModal.id));
+        showToast("Venue request rejected and saved.");
+      } else if (rejectModal.type === "advisor") {
+        setClubProposals((prev) => prev.filter((prop) => prop.id !== rejectModal.id));
+        showToast("Event proposal rejected and saved.");
+      } else {
+        setEventInChargeProposals((prev) =>
+          prev.filter((prop) => prop.id !== rejectModal.id),
+        );
+        showToast("Event In-Charge rejection saved.");
+      }
+      setRejectModal(null);
+      setRejectReason("");
     } catch (error) {
-      showToast(error.message || "Event In-Charge rejection failed.");
+      showToast(error.message || "Rejection failed.");
+    } finally {
+      setIsSubmittingReject(false);
     }
   };
 
@@ -637,19 +648,19 @@ const FacultyHome = ({ faculty, onLogout }) => {
         .animate-slide-left { animation: slideInFromLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
         @keyframes liquidDeform {
-          0% { transform: scale(1, 1); }
-          30% { transform: scale(1.1, 0.9); }
-          60% { transform: scale(0.94, 1.06); }
-          100% { transform: scale(1, 1); }
+          0% { transform: scale(1); }
+          40% { transform: scale(0.985); }
+          75% { transform: scale(1.008); }
+          100% { transform: scale(1); }
         }
         .liquid-tap {
-          transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+          transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .liquid-tap:active {
-          animation: liquidDeform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+          animation: liquidDeform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .liquid-pill-slide {
-          transition: top 0.35s cubic-bezier(0.5, 1.75, 0.3, 0.85), left 0.35s cubic-bezier(0.5, 1.75, 0.3, 0.85);
+          transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
       `}</style>
 
@@ -1194,7 +1205,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
                   {notifications.map((n) => (
                     <div
                       key={n.id}
-                      className="liquid-tap p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3"
+                      className="p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -1247,7 +1258,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
                   {eventHistory.map((h) => (
                     <div
                       key={h.id}
-                      className="liquid-tap p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
+                      className="p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all w-full"
                     >
                       <div className="space-y-1">
                         <h4 className="font-bold text-lg text-slate-900 dark:text-white">
@@ -1313,7 +1324,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
                   {venueRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4 transition-all"
+                      className="p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4 transition-all"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
                         <div>
@@ -1511,7 +1522,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
                         .map((prop) => (
                           <div
                             key={prop.id}
-                            className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
+                            className="p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
                           >
                             {/* Format Header: Club Name -- Event Name */}
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -1688,7 +1699,7 @@ const FacultyHome = ({ faculty, onLogout }) => {
                   {eventInChargeProposals.map((prop) => (
                     <div
                       key={prop.id}
-                      className="liquid-tap p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
+                      className="p-5 rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-sm space-y-4"
                     >
                       {/* Format Header: Club Name -- Event Name */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
@@ -2393,6 +2404,55 @@ const FacultyHome = ({ faculty, onLogout }) => {
           </button>
         </nav>
       </div>
+
+      {/* REJECTION REASON POPUP MODAL */}
+      <MorphModal
+        isOpen={Boolean(rejectModal)}
+        onClose={() => {
+          if (!isSubmittingReject) setRejectModal(null);
+        }}
+        triggerRect={null}
+        maxWidth="max-w-md"
+        className="rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 space-y-4"
+      >
+        <div>
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">
+            {rejectModal?.title || "Reject Request"}
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {rejectModal?.subtitle || "Reason for rejecting this request (optional)."}
+          </p>
+        </div>
+
+        <form onSubmit={handleConfirmReject} className="space-y-4">
+          <textarea
+            rows={4}
+            autoFocus
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="Enter reason for rejection (optional)..."
+            className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
+          />
+
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              disabled={isSubmittingReject}
+              onClick={() => setRejectModal(null)}
+              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmittingReject}
+              className="px-5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-600 text-white shadow-md transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {isSubmittingReject ? "Rejecting..." : "Confirm Reject"}
+            </button>
+          </div>
+        </form>
+      </MorphModal>
     </div>
   );
 };

@@ -12,7 +12,7 @@ class ClubViewSet(viewsets.ModelViewSet):
     permission_classes = [ReadOnlyOrCollegeAdmin]
 
     def get_queryset(self):
-        queryset = Club.objects.all()
+        queryset = Club.objects.select_related('lead', 'advisor', 'event_in_charge').all()
         # Non-college admins only see active clubs
         if not (self.request.user.is_authenticated and (
             self.request.user.role == 'COLLEGE_ADMIN' or self.request.user.is_superuser
@@ -25,7 +25,7 @@ class ClubViewSet(viewsets.ModelViewSet):
         user = request.user
         clubs = Club.objects.filter(
             Q(lead=user) | Q(advisor=user) | Q(event_in_charge=user) | Q(memberships__user=user)
-        ).distinct()
+        ).select_related('lead', 'advisor', 'event_in_charge').distinct()
         serializer = self.get_serializer(clubs, many=True)
         return Response(serializer.data)
 

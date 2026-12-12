@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import MorphModal from './MorphModal';
 import LiquidSelect from './LiquidSelect';
+import { getInitialDarkMode, persistDarkMode } from './utils/theme';
 
 const appLogo = '/hive_logo.png';
 const defaultAdminPic = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200';
@@ -501,16 +502,10 @@ export default function CollegeAdminHome({ onLogout }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Dark Mode
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
-  });
+  const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    persistDarkMode(isDarkMode);
   }, [isDarkMode]);
 
   // Toast

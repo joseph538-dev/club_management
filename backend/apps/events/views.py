@@ -48,7 +48,7 @@ class EventRequestViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        queryset = EventRequest.objects.all()
+        queryset = EventRequest.objects.select_related('club', 'venue', 'created_by').all()
 
         # Filtering parameters
         status_param = self.request.query_params.get('status')
@@ -89,7 +89,7 @@ class EventRequestViewSet(viewsets.ModelViewSet):
         user = request.user
         events = EventRequest.objects.filter(
             Q(created_by=user) | Q(club__lead=user) | Q(club__advisor=user)
-        ).select_related('club').prefetch_related('broadcast_messages__author').annotate(
+        ).select_related('club').prefetch_related('broadcast_messages__author', 'approval_logs__actor').annotate(
             registrations_count=Count('registrations')
         ).distinct()
         # Do not serialize per-event approval logs, venue tags, or registration
@@ -150,11 +150,9 @@ class EventRequestViewSet(viewsets.ModelViewSet):
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
+    @action(detail=True, methods=['post', 'delete'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
     def broadcast(self, request, pk=None):
         event = self.get_object()
-        if event.status != EventStatusChoices.APPROVED:
-            return Response({'error': 'Only Principal-approved events can be broadcast.'}, status=status.HTTP_400_BAD_REQUEST)
         if not (
             request.user.is_superuser
             or request.user.role == RoleChoices.COLLEGE_ADMIN
@@ -162,19 +160,28 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             or event.created_by_id == request.user.id
         ):
             return Response({'error': 'Only the Club Admin assigned to this event can broadcast it.'}, status=status.HTTP_403_FORBIDDEN)
+        if request.method == 'DELETE':
+            event.is_published = False
+            event.save(update_fields=['is_published', 'updated_at'])
+            return Response({
+                'message': 'Event removed from the student campus feed.',
+                'event': WorkflowActionResultSerializer(event).data,
+            })
+        if event.status != EventStatusChoices.APPROVED:
+            return Response({'error': 'Only Principal-approved events can be published to the student feed.'}, status=status.HTTP_400_BAD_REQUEST)
         serializer = EventBroadcastSerializer(event, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save(is_published=True)
         return Response({
-            'message': 'Event broadcast to the student campus feed.',
+            'message': 'Event published to the student campus feed.',
             'event': WorkflowActionResultSerializer(event).data,
         })
 
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
     def messages(self, request, pk=None):
         event = self.get_object()
-        if event.status != EventStatusChoices.APPROVED or not event.is_published:
-            return Response({'error': 'Messages open only after Principal approval and student broadcast.'}, status=status.HTTP_400_BAD_REQUEST)
+        if event.status != EventStatusChoices.APPROVED:
+            return Response({'error': 'Messages open only after Principal approval.'}, status=status.HTTP_400_BAD_REQUEST)
         if not (request.user.is_superuser or request.user.role == RoleChoices.COLLEGE_ADMIN or event.club.lead_id == request.user.id or event.created_by_id == request.user.id):
             return Response({'error': 'Only this event\'s Club Admin can send participant messages.'}, status=status.HTTP_403_FORBIDDEN)
         message = (request.data.get('message') or '').strip()
@@ -182,6 +189,19 @@ class EventRequestViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Message cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
         item = EventBroadcastMessage.objects.create(event_request=event, author=request.user, message=message)
         return Response(EventBroadcastMessageSerializer(item).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated, IsClubAdmin])
+    def registrations(self, request, pk=None):
+        event = self.get_object()
+        if not (
+            request.user.is_superuser
+            or request.user.role == RoleChoices.COLLEGE_ADMIN
+            or event.club.lead_id == request.user.id
+            or event.created_by_id == request.user.id
+        ):
+            return Response({'error': 'Only this event\'s Club Admin can view registrations.'}, status=status.HTTP_403_FORBIDDEN)
+        regs = event.registrations.select_related('user').all()
+        return Response(EventRegistrationSerializer(regs, many=True).data)
 
     @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def approval_history(self, request, pk=None):
@@ -252,7 +272,9 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
         """
         queryset = EventRequest.objects.filter(
             status=EventStatusChoices.APPROVED, is_published=True
-        ).select_related('club').annotate(
+        ).select_related('club').prefetch_related(
+            'broadcast_messages__author'
+        ).annotate(
             registrations_count=Count('registrations')
         )
 
@@ -278,11 +300,17 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
         event = self.get_object()
+        answers = request.data.get('answers') or {}
+        if not isinstance(answers, dict):
+            answers = {}
         registration, created = EventRegistration.objects.get_or_create(
             event_request=event,
             user=request.user,
-            defaults={'status': 'Registered'}
+            defaults={'status': 'Registered', 'answers': answers}
         )
+        if not created and answers:
+            registration.answers = answers
+            registration.save(update_fields=['answers'])
         return Response({
             "message": "Successfully registered for event.",
             "registered": True,
