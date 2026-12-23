@@ -44,20 +44,33 @@ class Venue(models.Model):
     def __str__(self):
         return f"{self.name} ({self.capacity} seats)"
 
+
+class VenueBlock(models.Model):
+    venue = models.ForeignKey(Venue, on_delete=models.PROTECT, related_name='blocked_periods')
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    reason = models.TextField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='venue_blocks_created')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['starts_at']
+        constraints = [models.CheckConstraint(condition=models.Q(ends_at__gt=models.F('starts_at')), name='venue_block_end_after_start')]
+
 class Tag(models.Model):
     """
     Venue Tag created ONLY after Club Advisor approves an EventRequest.
     (Enforcing Venue Tagging Rule - Requirement 11 of SKILL.md)
     """
-    venue = models.ForeignKey(Venue, on_delete=models.CASCADE, related_name='tags')
+    venue = models.ForeignKey(Venue, on_delete=models.PROTECT, related_name='tags')
     event_request = models.ForeignKey(
         'events.EventRequest',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='venue_tags'
     )
     club = models.ForeignKey(
         'clubs.Club',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='venue_tags'
     )
     date = models.DateField()

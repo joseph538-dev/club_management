@@ -21,6 +21,9 @@ class ApprovalActionChoices(models.TextChoices):
     APPROVED = 'APPROVED', 'Approved'
     REJECTED = 'REJECTED', 'Rejected'
     COMMENTED = 'COMMENTED', 'Commented'
+    ROLLBACK = 'ROLLBACK', 'Rolled back'
+    WITHDRAWN = 'WITHDRAWN', 'Withdrawn'
+    CANCEL = 'CANCEL', 'Cancelled'
 
 class EventRequest(models.Model):
     """
@@ -88,6 +91,9 @@ class EventRequest(models.Model):
         blank=True,
         related_name='rejected_events'
     )
+    cancelled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='cancelled_events')
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.TextField(blank=True, default='')
 
     is_published = models.BooleanField(default=False)
     banner_image = models.TextField(blank=True, default='')
@@ -221,3 +227,7 @@ class DocumentSnapshot(models.Model):
     )
     file_url = models.URLField(blank=True, default='')
     generated_at = models.DateTimeField(auto_now_add=True)
+    is_void = models.BooleanField(default=False)
+    voided_at = models.DateTimeField(null=True, blank=True)
+    voided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='voided_event_documents')
+    void_reason = models.TextField(blank=True, default='')

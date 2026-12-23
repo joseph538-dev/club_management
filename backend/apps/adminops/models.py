@@ -1,0 +1,64 @@
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+
+class AdminActionLog(models.Model):
+    admin_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='admin_actions')
+    action_type = models.CharField(max_length=60)
+    request = models.ForeignKey('events.EventRequest', null=True, blank=True, on_delete=models.PROTECT, related_name='admin_actions')
+    target_type = models.CharField(max_length=80, blank=True, default='')
+    target_id = models.CharField(max_length=80, blank=True, default='')
+    reason = models.TextField(blank=True, default='')
+    previous_state = models.JSONField(default=dict, blank=True)
+    new_state = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ValueError('Admin audit records are immutable.')
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValueError('Admin audit records are immutable.')
+
+
+class AcademicYear(models.Model):
+    name = models.CharField(max_length=40, unique=True)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    is_active = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-starts_on']
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_on__gte=models.F('starts_on')), name='academic_year_valid_dates'),
+            models.UniqueConstraint(fields=['is_active'], condition=Q(is_active=True), name='only_one_active_academic_year'),
+        ]
+
+
+class PlatformSetting(models.Model):
+    key = models.CharField(max_length=100, unique=True)
+    value = models.JSONField(default=dict)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class RoleAssignment(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='role_assignments')
+    previous_role = models.CharField(max_length=30, blank=True, default='')
+    role = models.CharField(max_length=30)
+    scope_type = models.CharField(max_length=10, choices=[('club', 'Club'), ('venue', 'Venue'), ('none', 'Global')])
+    scope_id = models.PositiveBigIntegerField(null=True, blank=True)
+    effective_from = models.DateTimeField(default=timezone.now)
+    effective_to = models.DateTimeField(null=True, blank=True)
+    ended_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='role_assignments_ended')
+    end_reason = models.TextField(blank=True, default='')
+
+    class Meta:
+        ordering = ['-effective_from']
+        constraints = [models.UniqueConstraint(fields=['user', 'role', 'scope_type', 'scope_id'], condition=Q(effective_to__isnull=True), name='one_open_role_assignment')]

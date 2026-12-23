@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'apps.venues.apps.VenuesConfig',
     'apps.events.apps.EventsConfig',
     'apps.notifications.apps.NotificationsConfig',
+    'apps.adminops.apps.AdminOpsConfig',
 ]
 
 MIDDLEWARE = [
@@ -133,6 +134,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_THROTTLE_RATES': {'admin_write': '30/hour'},
 }
 
 # SimpleJWT Configuration

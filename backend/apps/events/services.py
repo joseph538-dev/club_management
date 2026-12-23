@@ -15,6 +15,10 @@ from datetime import datetime
 from datetime import timedelta
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from apps.adminops.models import AdminActionLog
+
+class WorkflowConflict(Exception):
+    """A locked event changed before the requested admin action could apply."""
 
 class ApprovalWorkflowService:
     """
@@ -278,3 +282,85 @@ class ApprovalWorkflowService:
                 comments='Revised event request resubmitted to the previous rejecting approver.',
             )
             return event
+
+    @classmethod
+    def rollback(cls, event_request, admin, stage, reason):
+        if admin.role != RoleChoices.COLLEGE_ADMIN and not admin.is_superuser:
+            raise PermissionDenied('College Admin permission required.')
+        if not reason or not reason.strip():
+            raise ValidationError({'reason': 'A reason is required.'})
+        with transaction.atomic():
+            event = EventRequest.objects.select_for_update().get(pk=event_request.pk)
+            if ApprovalLog.objects.filter(event_request=event, stage=ApprovalStageChoices.PRINCIPAL, action=ApprovalActionChoices.APPROVED).exists():
+                raise ValidationError('A request with a final permission document cannot be rolled back.')
+            stages = [value for value, _ in ApprovalStageChoices.choices if value != ApprovalStageChoices.COMPLETED]
+            if stage not in stages:
+                raise ValidationError({'stage': 'Unknown approval stage.'})
+            if event.status == EventStatusChoices.CANCELLED:
+                raise WorkflowConflict('Cancelled requests cannot be rolled back.')
+            decision = ApprovalLog.objects.filter(event_request=event, stage=stage, action=ApprovalActionChoices.APPROVED).order_by('-created_at').first()
+            latest = ApprovalLog.objects.filter(event_request=event, stage=stage).order_by('-created_at', '-pk').first()
+            if not decision or (latest and latest.action == ApprovalActionChoices.ROLLBACK):
+                raise WorkflowConflict('The selected approval is no longer active.')
+            if event.status == EventStatusChoices.REJECTED and event.current_stage == stage:
+                raise ValidationError('A rejected decision cannot be rolled back.')
+            previous = {'status': event.status, 'current_stage': event.current_stage, 'is_published': event.is_published}
+            idx = stages.index(stage)
+            for later in stages[idx + 1:]:
+                if ApprovalLog.objects.filter(event_request=event, stage=later, action=ApprovalActionChoices.APPROVED).exists():
+                    ApprovalLog.objects.create(event_request=event, stage=later, actor=admin, action=ApprovalActionChoices.WITHDRAWN, comments=f'Withdrawn by rollback at {stage}: {reason.strip()}')
+            ApprovalLog.objects.create(event_request=event, stage=stage, actor=admin, action=ApprovalActionChoices.ROLLBACK, comments=reason.strip())
+            if stage == ApprovalStageChoices.CLUB_ADVISOR:
+                Tag.objects.filter(event_request=event, status__in=[TagStatusChoices.TAGGED, TagStatusChoices.CONFIRMED]).update(status=TagStatusChoices.RELEASED, hold_expires_at=None)
+            event.status, event.current_stage = EventStatusChoices.PENDING, stage
+            event.rejection_reason, event.rejected_by, event.resubmission_deadline = '', None, None
+            event.is_published = False
+            event.save(update_fields=['status', 'current_stage', 'rejection_reason', 'rejected_by', 'resubmission_deadline', 'is_published', 'updated_at'])
+            AdminActionLog.objects.create(admin_user=admin, action_type='ROLLBACK', request=event, target_type='approval', target_id=stage, reason=reason.strip(), previous_state=previous, new_state={'status': event.status, 'current_stage': event.current_stage, 'is_published': event.is_published})
+            return event
+
+    @classmethod
+    def cancel(cls, event_request, admin, reason):
+        if admin.role != RoleChoices.COLLEGE_ADMIN and not admin.is_superuser:
+            raise PermissionDenied('College Admin permission required.')
+        if not reason or not reason.strip():
+            raise ValidationError({'reason': 'A reason is required.'})
+        with transaction.atomic():
+            event = EventRequest.objects.select_for_update().get(pk=event_request.pk)
+            if event.status in [EventStatusChoices.REJECTED, EventStatusChoices.CANCELLED]:
+                raise WorkflowConflict(f'A {event.status.lower()} request cannot be cancelled.')
+            previous = {'status': event.status, 'current_stage': event.current_stage, 'is_published': event.is_published}
+            event.status = EventStatusChoices.CANCELLED
+            event.cancelled_by, event.cancelled_at, event.cancel_reason = admin, timezone.now(), reason.strip()
+            event.is_published = False
+            event.save(update_fields=['status', 'cancelled_by', 'cancelled_at', 'cancel_reason', 'is_published', 'updated_at'])
+            Tag.objects.filter(event_request=event, status__in=[TagStatusChoices.TAGGED, TagStatusChoices.CONFIRMED]).update(status=TagStatusChoices.RELEASED, hold_expires_at=None)
+            ApprovalLog.objects.create(event_request=event, stage=event.current_stage, actor=admin, action=ApprovalActionChoices.CANCEL, comments=reason.strip())
+            AdminActionLog.objects.create(admin_user=admin, action_type='CANCEL', request=event, target_type='event_request', target_id=str(event.pk), reason=reason.strip(), previous_state=previous, new_state={'status': event.status, 'current_stage': event.current_stage, 'is_published': event.is_published})
+            try:
+                snapshot = event.document_snapshot
+            except DocumentSnapshot.DoesNotExist:
+                snapshot = None
+            if snapshot:
+                snapshot.is_void = True
+                snapshot.voided_at = event.cancelled_at
+                snapshot.voided_by = admin
+                snapshot.void_reason = reason.strip()
+                snapshot.save(update_fields=['is_void', 'voided_at', 'voided_by', 'void_reason'])
+            cls._notify_cancellation_recipients(event, admin, reason.strip())
+            return event
+
+    @staticmethod
+    def _notify_cancellation_recipients(event, admin, reason):
+        from apps.users.models import User, RoleChoices
+        from apps.notifications.models import Notification
+        recipient_ids = {event.club.lead_id, event.club.advisor_id, event.club.event_in_charge_id}
+        if event.venue_id:
+            recipient_ids.add(event.venue.coordinator_id)
+        recipient_ids.update(ApprovalLog.objects.filter(event_request=event, actor__isnull=False).values_list('actor_id', flat=True))
+        recipient_ids.update(User.objects.filter(role__in=[RoleChoices.HRD_CELL, RoleChoices.PRINCIPAL], is_active=True).values_list('id', flat=True))
+        recipient_ids.discard(None)
+        Notification.objects.bulk_create([
+            Notification(recipient_id=recipient_id, title='Event request cancelled', message=f'{event.title} was cancelled by College Admin {admin.name}: {reason}', category='workflow', link=f'/event-requests/{event.pk}')
+            for recipient_id in recipient_ids
+        ])

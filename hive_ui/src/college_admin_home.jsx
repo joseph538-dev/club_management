@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import MorphModal from './MorphModal';
 import LiquidSelect from './LiquidSelect';
 import { getInitialDarkMode, persistDarkMode } from './utils/theme';
+import adminApi from './api/admin';
+import CollegeAdminOperations from './CollegeAdminOperations';
 
 const appLogo = '/hive_logo.png';
 const defaultAdminPic = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200';
@@ -497,7 +499,7 @@ const INITIAL_STAFF = [
 
 export default function CollegeAdminHome({ onLogout }) {
   // Navigation active tab: 'clubs' | 'venues' | 'students' | 'staff'
-  const [activeTab, setActiveTab] = useState('clubs');
+  const [activeTab, setActiveTab] = useState('admin');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -751,16 +753,25 @@ export default function CollegeAdminHome({ onLogout }) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
       )
+    },
+    {
+      id: 'admin',
+      label: 'Admin Operations',
+      icon: (
+        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.1} d="M12 3l7 3v5c0 5-3.1 8.5-7 10-3.9-1.5-7-5-7-10V6l7-3zm-3 9l2 2 4-4" />
+        </svg>
+      )
     }
-  ];
+  ].filter((item) => item.id === 'admin');
 
   const desktopActiveIndex = navItems.findIndex(i => i.id === activeTab);
 
   // Mobile Downbar split & dynamic refs for pixel-perfect alignment
   const mobileDownbarRef = useRef(null);
   const mobileNavBtnRefs = useRef([]);
-  const mobileNavLeft = [navItems[0], navItems[1]];
-  const mobileNavRight = [navItems[2], navItems[3]];
+  const mobileNavLeft = navItems.slice(0, 2);
+  const mobileNavRight = navItems.slice(2);
   const mobileActiveIndex = navItems.findIndex(i => i.id === activeTab);
 
   const [mobileIndicatorLeft, setMobileIndicatorLeft] = useState(7);
@@ -812,6 +823,7 @@ export default function CollegeAdminHome({ onLogout }) {
     if (activeTab === 'venues') return 'Add Venue';
     if (activeTab === 'students') return 'Add Student';
     if (activeTab === 'staff') return 'Add Staff';
+    if (activeTab === 'admin') return 'Admin Operations';
     return 'Change Password';
   };
 
@@ -852,8 +864,15 @@ export default function CollegeAdminHome({ onLogout }) {
     setEditPasswordModal({ isOpen: false, entityType: 'club', id: null, name: '', identifier: '', newPassword: '' });
   };
 
-  const handleConfirmCancelEvent = () => {
+  const handleConfirmCancelEvent = async () => {
     const { clubId, eventId, eventTitle, reason } = cancelEventModal;
+    if (!reason.trim()) return showToast('A cancellation reason is required.');
+    try {
+      await adminApi.cancel(eventId, reason.trim());
+    } catch (error) {
+      showToast(error.message || 'Could not cancel this event request.');
+      return;
+    }
     setClubs(clubs.map(c => {
       if (c.id === clubId) {
         return { ...c, scheduledEvents: c.scheduledEvents.filter(ev => ev.id !== eventId) };
@@ -1426,6 +1445,7 @@ export default function CollegeAdminHome({ onLogout }) {
         {/* CENTER FLOATING (+) BUTTON */}
         <button
           onClick={handlePrimaryActionClick}
+          disabled={activeTab === 'admin'}
           className="relative z-30 w-14 h-14 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0 cursor-pointer border border-amber-300/60 transition-all active:scale-95 group"
           title={getPrimaryActionLabel()}
         >
@@ -1435,7 +1455,7 @@ export default function CollegeAdminHome({ onLogout }) {
         </button>
 
         {/* RIGHT DOWNBAR GLASS PILL */}
-        <div className="w-[114px] sm:w-[126px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
+        <div className="w-[138px] sm:w-[150px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
 
         {/* SINGLE UNIFIED AMBER SLIDING INDICATOR */}
         {mobileActiveIndex !== -1 && (
@@ -1465,7 +1485,7 @@ export default function CollegeAdminHome({ onLogout }) {
                     setActiveTab(item.id);
                     setSearchQuery('');
                   }}
-                  className={`liquid-tap relative z-20 w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                  className={`liquid-tap relative z-20 w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title={item.label}
@@ -1481,8 +1501,8 @@ export default function CollegeAdminHome({ onLogout }) {
           {/* Center Spacer for Action Button: matches gap-2.5 (10px) + button (56px) + gap-2.5 (10px) = 76px */}
           <div className="w-[76px] shrink-0 pointer-events-none" />
 
-          {/* Right 2 Buttons */}
-          <div className="w-[114px] sm:w-[126px] h-14 flex items-center justify-around px-1.5 sm:px-2 pointer-events-auto">
+          {/* Right 3 Buttons */}
+          <div className="w-[138px] sm:w-[150px] h-14 flex items-center justify-around px-1 sm:px-1.5 pointer-events-auto">
             {mobileNavRight.map((item, idx) => {
               const isActive = activeTab === item.id;
               return (
@@ -1493,7 +1513,7 @@ export default function CollegeAdminHome({ onLogout }) {
                     setActiveTab(item.id);
                     setSearchQuery('');
                   }}
-                  className={`liquid-tap relative z-20 w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                  className={`liquid-tap relative z-20 w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title={item.label}
@@ -1512,7 +1532,9 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* MAIN CONTENT AREA (MATCHES CLUB ADMIN MARGINS, PADDING, HEADERS)      */}
       {/* ===================================================================== */}
       <main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 pb-28 md:pb-6 min-h-screen flex flex-col px-4 sm:px-6`}>
-        {activeTab === 'profile' ? (
+        {activeTab === 'admin' ? (
+          <CollegeAdminOperations />
+        ) : activeTab === 'profile' ? (
           /* DEDICATED COLLEGE ADMIN PROFILE VIEW (EXACT MATCH TO CLUB ADMIN) */
           <div key="profile-tab" className="w-full flex-1 flex flex-col space-y-4 max-w-3xl mx-auto pb-8 animate-card-cascade">
             {/* Header Pill & Back Action */}
@@ -1523,7 +1545,7 @@ export default function CollegeAdminHome({ onLogout }) {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('clubs');
+                  setActiveTab('admin');
                   setSearchQuery('');
                 }}
                 className="liquid-tap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] border border-white/60 dark:border-white/20 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer shadow-sm"
@@ -1709,7 +1731,9 @@ export default function CollegeAdminHome({ onLogout }) {
                       ? 'Venue Management'
                       : activeTab === 'students'
                       ? 'Student Directory'
-                      : 'Staff Management'
+                      : activeTab === 'staff'
+                      ? 'Staff Management'
+                      : 'Admin Operations'
                   }
                   count={
                     activeTab === 'clubs'
@@ -1718,14 +1742,16 @@ export default function CollegeAdminHome({ onLogout }) {
                       ? filteredVenues.length
                       : activeTab === 'students'
                       ? filteredStudents.length
-                      : filteredStaff.length
+                      : activeTab === 'staff'
+                      ? filteredStaff.length
+                      : 'Live API'
                   }
                 />
               )}
             </div>
 
             {/* SEARCH BAR */}
-            <div className="relative w-full sm:w-64">
+            {activeTab !== 'admin' && <div className="relative w-full sm:w-64">
               <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -1754,7 +1780,7 @@ export default function CollegeAdminHome({ onLogout }) {
                   </svg>
                 </button>
               )}
-            </div>
+            </div>}
           </div>
 
           {/* ================================================================= */}
@@ -2454,7 +2480,7 @@ export default function CollegeAdminHome({ onLogout }) {
         </div>
 
         <p className="text-xs text-slate-600 dark:text-slate-300">
-          Are you sure you want to cancel <strong className="text-slate-900 dark:text-white">"{cancelEventModal.eventTitle}"</strong>? This will release reserved venue slots and notify registered students.
+          Are you sure you want to cancel <strong className="text-slate-900 dark:text-white">"{cancelEventModal.eventTitle}"</strong>? The request and approval history remain. Any final permission document is retained and marked void.
         </p>
 
         <div className="space-y-3 text-xs font-bold">
