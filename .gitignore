@@ -20,6 +20,7 @@ htmlcov/
 
 # Django / Environment
 backend/.env
+backend/backups/
 .env
 db.sqlite3
 db.sqlite3-journal

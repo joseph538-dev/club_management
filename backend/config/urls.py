@@ -29,4 +29,5 @@ urlpatterns = [
     path('api/events/', include('apps.events.urls')),
     path('api/approvals/', include('apps.events.urls_approvals')),
     path('api/notifications/', include('apps.notifications.urls')),
+    path('api/admin/', include('apps.adminops.urls')),
 ]
