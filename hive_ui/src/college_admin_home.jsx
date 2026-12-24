@@ -499,9 +499,10 @@ const INITIAL_STAFF = [
 
 export default function CollegeAdminHome({ onLogout }) {
   // Navigation active tab: 'clubs' | 'venues' | 'students' | 'staff'
-  const [activeTab, setActiveTab] = useState('admin');
+  const [activeTab, setActiveTab] = useState('overview');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   // Dark Mode
   const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
@@ -714,64 +715,24 @@ export default function CollegeAdminHome({ onLogout }) {
   });
 
   // --------------------------------------------------------------------------
-  // NAVIGATION ITEMS (MATCHING CLUB ADMIN SIDEBAR STYLE)
-  // --------------------------------------------------------------------------
+  // College Admin sections extend the shared sidebar and split mobile navigation pattern.
   const navItems = [
-    {
-      id: 'clubs',
-      label: 'Club Manage',
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-        </svg>
-      )
-    },
-    {
-      id: 'venues',
-      label: 'Venue Manage',
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      )
-    },
-    {
-      id: 'students',
-      label: 'Student Manage',
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-        </svg>
-      )
-    },
-    {
-      id: 'staff',
-      label: 'Staff Manage',
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-      )
-    },
-    {
-      id: 'admin',
-      label: 'Admin Operations',
-      icon: (
-        <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.1} d="M12 3l7 3v5c0 5-3.1 8.5-7 10-3.9-1.5-7-5-7-10V6l7-3zm-3 9l2 2 4-4" />
-        </svg>
-      )
-    }
-  ].filter((item) => item.id === 'admin');
-
+    { id: 'overview', label: 'Overview', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M3 12h8V4H3v8zm10 8h8V10h-8v10zM3 20h8v-6H3v6zm10-12h8V4h-8v4z" /></svg> },
+    { id: 'clubs', label: 'Club Manage', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V6l7-3 7 3v15M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></svg> },
+    { id: 'venues', label: 'Venue Manage', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 21s7-5.1 7-12a7 7 0 10-14 0c0 6.9 7 12 7 12z" /><circle cx="12" cy="9" r="2.5" /></svg> },
+    { id: 'students', label: 'Student Manage', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3 2 8l10 5 10-5-10-5zm-7 8v5c4.7 3.4 9.3 3.4 14 0v-5M22 8v7" /></svg> },
+    { id: 'staff', label: 'Staff Manage', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm12 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></svg> },
+    { id: 'roles', label: 'Role Assignment', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m8-10a4 4 0 100-8 4 4 0 000 8zm8-3v6m-3-3h6" /></svg> },
+    { id: 'years', label: 'Academic Years', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2" /><path strokeLinecap="round" d="M16 3v4M8 3v4M3 10h18m-13 4h3m-3 4h6" /></svg> },
+    { id: 'settings', label: 'Settings', icon: <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 00-1.8.3 1.7 1.7 0 00-.7 1.5v.2h-3.4v-.2a1.7 1.7 0 00-1.1-1.6 1.7 1.7 0 00-1.8.3l-.2.1-1.7-2.9.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.4-1H6v-3.4h.2a1.7 1.7 0 001.6-1.1 1.7 1.7 0 00-.3-1.8l-.1-.2 2.9-1.7.1.1a1.7 1.7 0 001.9.3 1.7 1.7 0 001-1.4V4h3.4v.2a1.7 1.7 0 001.1 1.6 1.7 1.7 0 001.8-.3l.2-.1 1.7 2.9-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.4 1h.2v3.4h-.2a1.7 1.7 0 00-1.6 1.1z" /></svg> },
+  ];
   const desktopActiveIndex = navItems.findIndex(i => i.id === activeTab);
 
   // Mobile Downbar split & dynamic refs for pixel-perfect alignment
   const mobileDownbarRef = useRef(null);
   const mobileNavBtnRefs = useRef([]);
   const mobileNavLeft = navItems.slice(0, 2);
-  const mobileNavRight = navItems.slice(2);
+  const mobileNavRight = navItems.slice(2, 4);
   const mobileActiveIndex = navItems.findIndex(i => i.id === activeTab);
 
   const [mobileIndicatorLeft, setMobileIndicatorLeft] = useState(7);
@@ -800,7 +761,7 @@ export default function CollegeAdminHome({ onLogout }) {
       clearTimeout(timer);
       window.removeEventListener('resize', updatePosition);
     };
-  }, [activeTab]);
+  }, [activeTab, mobileMoreOpen]);
 
   // Primary action button handler
   const handlePrimaryActionClick = (e) => {
@@ -1321,21 +1282,6 @@ export default function CollegeAdminHome({ onLogout }) {
       {/* ===================================================================== */}
       <aside className={`hidden md:flex fixed left-4 top-20 z-30 flex-col gap-3 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-14' : 'w-60'}`}>
         
-        {/* PRIMARY ACTION BUTTON (AMBER PILL BUTTON) */}
-        <button
-          onClick={handlePrimaryActionClick}
-          className={`w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-full p-3 border border-amber-300/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2.5 transition-all duration-300 cursor-pointer ${
-            isCollapsed ? 'h-11 px-0' : 'h-11 px-4'
-          }`}
-          title={getPrimaryActionLabel()}
-        >
-          <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
-          </svg>
-          {!isCollapsed && <span className="text-xs font-black tracking-wide truncate">{getPrimaryActionLabel()}</span>}
-        </button>
-
-
         {/* MENU SIDEBAR (LIQUID GLASS PILL WITH VERTICAL SLIDING AMBER INDICATOR) */}
         <div className="bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] backdrop-saturate-150 border border-white/60 dark:border-white/20 rounded-3xl p-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_28px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_8px_28px_rgba(0,0,0,0.35)] relative flex flex-col transform-gpu">
           {desktopActiveIndex !== -1 && (
@@ -1354,6 +1300,7 @@ export default function CollegeAdminHome({ onLogout }) {
                   onClick={() => {
                     setActiveTab(item.id);
                     setSearchQuery('');
+                    setMobileMoreOpen(false);
                   }}
                   className={`liquid-tap h-10 px-2.5 rounded-full flex items-center transition-colors cursor-pointer ${
                     isCollapsed ? 'justify-center' : 'justify-start'
@@ -1442,20 +1389,21 @@ export default function CollegeAdminHome({ onLogout }) {
         {/* LEFT DOWNBAR GLASS PILL */}
         <div className="w-[114px] sm:w-[126px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
 
-        {/* CENTER FLOATING (+) BUTTON */}
+        {/* CENTER MORE SECTIONS BUTTON */}
         <button
-          onClick={handlePrimaryActionClick}
-          disabled={activeTab === 'admin'}
+          onClick={() => setMobileMoreOpen((open) => !open)}
+          aria-expanded={mobileMoreOpen}
+          aria-label="More College Admin sections"
           className="relative z-30 w-14 h-14 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_24px_rgba(245,158,11,0.5)] flex items-center justify-center shrink-0 cursor-pointer border border-amber-300/60 transition-all active:scale-95 group"
-          title={getPrimaryActionLabel()}
+          title="More sections"
         >
-          <svg className="w-7 h-7 transition-transform duration-200 group-hover:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.8} d="M12 4v16m8-8H4" />
+          <svg className={`w-6 h-6 transition-transform duration-200 ${mobileMoreOpen ? 'rotate-45' : ''}`} fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
           </svg>
         </button>
 
         {/* RIGHT DOWNBAR GLASS PILL */}
-        <div className="w-[138px] sm:w-[150px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
+        <div className="w-[114px] sm:w-[126px] h-14 bg-white/40 dark:bg-white/[0.12] backdrop-blur-2xl backdrop-saturate-200 border border-white/60 dark:border-white/20 rounded-full shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_10px_32px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_10px_32px_rgba(0,0,0,0.4)] shrink-0" />
 
         {/* SINGLE UNIFIED AMBER SLIDING INDICATOR */}
         {mobileActiveIndex !== -1 && (
@@ -1484,6 +1432,7 @@ export default function CollegeAdminHome({ onLogout }) {
                   onClick={() => {
                     setActiveTab(item.id);
                     setSearchQuery('');
+                    setMobileMoreOpen(false);
                   }}
                   className={`liquid-tap relative z-20 w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -1501,8 +1450,8 @@ export default function CollegeAdminHome({ onLogout }) {
           {/* Center Spacer for Action Button: matches gap-2.5 (10px) + button (56px) + gap-2.5 (10px) = 76px */}
           <div className="w-[76px] shrink-0 pointer-events-none" />
 
-          {/* Right 3 Buttons */}
-          <div className="w-[138px] sm:w-[150px] h-14 flex items-center justify-around px-1 sm:px-1.5 pointer-events-auto">
+          {/* Right 2 Buttons */}
+          <div className="w-[114px] sm:w-[126px] h-14 flex items-center justify-around px-1.5 sm:px-2 pointer-events-auto">
             {mobileNavRight.map((item, idx) => {
               const isActive = activeTab === item.id;
               return (
@@ -1512,6 +1461,7 @@ export default function CollegeAdminHome({ onLogout }) {
                   onClick={() => {
                     setActiveTab(item.id);
                     setSearchQuery('');
+                    setMobileMoreOpen(false);
                   }}
                   className={`liquid-tap relative z-20 w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     isActive ? 'text-slate-950 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -1528,12 +1478,16 @@ export default function CollegeAdminHome({ onLogout }) {
         </div>
       </div>
 
+      {mobileMoreOpen && <div className="md:hidden fixed bottom-24 left-1/2 z-50 w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl border border-white/60 bg-white/85 p-2 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-[#1e2024]/90">
+        <div className="grid grid-cols-2 gap-1">{navItems.slice(4).map((item) => <button key={item.id} type="button" onClick={() => { setActiveTab(item.id); setSearchQuery(''); setMobileMoreOpen(false); }} className={`liquid-tap flex min-w-0 items-center gap-2 rounded-2xl px-3 py-3 text-left text-[11px] font-bold ${activeTab === item.id ? 'bg-amber-400 text-slate-950' : 'text-slate-700 hover:bg-amber-400/15 dark:text-slate-200'}`}><span className="shrink-0">{item.icon}</span><span className="truncate">{item.label}</span></button>)}</div>
+      </div>}
+
       {/* ===================================================================== */}
       {/* MAIN CONTENT AREA (MATCHES CLUB ADMIN MARGINS, PADDING, HEADERS)      */}
       {/* ===================================================================== */}
       <main className={`relative z-10 transition-all duration-300 ${isCollapsed ? 'md:ml-20' : 'md:ml-64'} pt-20 md:pt-4 pb-28 md:pb-6 min-h-screen flex flex-col px-4 sm:px-6`}>
-        {activeTab === 'admin' ? (
-          <CollegeAdminOperations />
+        {activeTab !== 'profile' ? (
+          <CollegeAdminOperations activeTab={activeTab} />
         ) : activeTab === 'profile' ? (
           /* DEDICATED COLLEGE ADMIN PROFILE VIEW (EXACT MATCH TO CLUB ADMIN) */
           <div key="profile-tab" className="w-full flex-1 flex flex-col space-y-4 max-w-3xl mx-auto pb-8 animate-card-cascade">
@@ -1545,7 +1499,7 @@ export default function CollegeAdminHome({ onLogout }) {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('admin');
+                  setActiveTab('overview');
                   setSearchQuery('');
                 }}
                 className="liquid-tap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/40 dark:bg-white/[0.12] backdrop-blur-[8px] border border-white/60 dark:border-white/20 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-amber-500 transition-colors cursor-pointer shadow-sm"
