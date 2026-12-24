@@ -1,12 +1,18 @@
 import apiClient from './client';
 
 const adminApi = {
-  getRequests: (params = {}) => apiClient.get(`/admin/requests/${new URLSearchParams(params)}`),
+  getRequests: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return apiClient.get(`/admin/requests/${query ? `?${query}` : ''}`);
+  },
   rollback: (id, stage, reason) => apiClient.post(`/admin/${id}/rollback/`, { stage, reason }),
   cancel: (id, reason) => apiClient.post(`/admin/${id}/cancel/`, { reason }),
   getRoleAssignments: () => apiClient.get('/admin/role-assignments/'),
   assignRole: (data) => apiClient.post('/admin/role-assignments/', data),
   endRoleAssignment: (id, reason) => apiClient.post(`/admin/${id}/end/`, { reason }),
+  getRoleDelegations: () => apiClient.get('/admin/role-delegations/'),
+  createRoleDelegation: (data) => apiClient.post('/admin/role-delegations/', data),
+  revokeRoleDelegation: (id, reason) => apiClient.post(`/admin/${id}/revoke-delegation/`, { reason }),
   getAcademicYears: () => apiClient.get('/admin/academic-years/'),
   createAcademicYear: (data) => apiClient.post('/admin/academic-years/', data),
   getSettings: () => apiClient.get('/admin/settings/'),

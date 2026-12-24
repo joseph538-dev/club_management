@@ -218,34 +218,10 @@ class ApprovalsViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get'])
     def pending(self, request):
-        user = request.user
-        role = user.role
-
         queryset = EventRequest.objects.filter(
             status=EventStatusChoices.PENDING
         ).select_related('club', 'created_by', 'venue')
-
-        if user.is_superuser or role == RoleChoices.COLLEGE_ADMIN:
-            pass  # College Admin sees all pending
-        elif role == RoleChoices.CLUB_ADVISOR:
-            queryset = queryset.filter(current_stage=ApprovalStageChoices.CLUB_ADVISOR)
-            queryset = queryset.filter(club__advisor=user)
-        elif role == RoleChoices.EVENT_IN_CHARGE:
-            queryset = queryset.filter(
-                current_stage=ApprovalStageChoices.EVENT_IN_CHARGE,
-                club__event_in_charge=user,
-            )
-        elif role == RoleChoices.VENUE_COORDINATOR:
-            queryset = queryset.filter(
-                current_stage=ApprovalStageChoices.VENUE_COORDINATOR,
-                venue__coordinator=user,
-            )
-        elif role == RoleChoices.HRD_CELL:
-            queryset = queryset.filter(current_stage=ApprovalStageChoices.HRD_CELL)
-        elif role == RoleChoices.PRINCIPAL:
-            queryset = queryset.filter(current_stage=ApprovalStageChoices.PRINCIPAL)
-        else:
-            queryset = queryset.none()
+        queryset = ApprovalWorkflowService.pending_for_user(queryset, request.user)
 
         serializer = ApprovalQueueSerializer(queryset, many=True)
         return Response(serializer.data)

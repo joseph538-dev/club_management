@@ -10,6 +10,7 @@ from apps.venues.serializers import VenueSerializer
 class ApprovalLogSerializer(serializers.ModelSerializer):
     actor_name = serializers.CharField(source='actor.name', read_only=True, default='System')
     actor_role = serializers.CharField(source='actor.get_role_display', read_only=True, default='')
+    delegated_for_name = serializers.CharField(source='delegated_for.delegator.name', read_only=True, default=None)
 
     class Meta:
         model = ApprovalLog
@@ -19,6 +20,8 @@ class ApprovalLogSerializer(serializers.ModelSerializer):
             'actor',
             'actor_name',
             'actor_role',
+            'delegated_for',
+            'delegated_for_name',
             'action',
             'comments',
             'created_at',

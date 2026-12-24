@@ -16,7 +16,7 @@ from apps.clubs.models import Club
 from apps.venues.models import Venue
 from apps.users.models import RoleChoices, User
 from apps.users.permissions import IsCollegeAdmin
-from .models import AcademicYear, AdminActionLog, PlatformSetting, RoleAssignment
+from .models import AcademicYear, AdminActionLog, PlatformSetting, RoleAssignment, RoleDelegation
 
 
 class AdminWriteThrottle(UserRateThrottle):
@@ -36,7 +36,7 @@ class AdminViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated, IsCollegeAdmin]
 
     def get_throttles(self):
-        if self.action in ['rollback', 'cancel', 'role_assignments', 'end_role_assignment', 'academic_years', 'platform_settings'] and self.request.method not in ['GET', 'HEAD', 'OPTIONS']:
+        if self.action in ['rollback', 'cancel', 'role_assignments', 'end_role_assignment', 'academic_years', 'platform_settings', 'role_delegations', 'revoke_role_delegation'] and self.request.method not in ['GET', 'HEAD', 'OPTIONS']:
             return [AdminWriteThrottle()]
         return []
 
@@ -62,6 +62,94 @@ class AdminViewSet(viewsets.ViewSet):
 
     def get_paginated_response(self, data):
         return self._paginator.get_paginated_response(data)
+
+    @staticmethod
+    def _delegation_data(item, admin):
+        return {
+            'id': item.pk, 'role': item.role, 'scope_type': item.scope_type,
+            'scope_id': item.scope_id, 'delegator_id': item.delegator_id,
+            'delegator_name': item.delegator.name, 'delegate_id': item.delegate_id,
+            'delegate_name': item.delegate.name, 'created_by_id': item.created_by_id,
+            'reason': item.reason, 'starts_at': item.starts_at, 'ends_at': item.ends_at,
+            'revoked_at': item.revoked_at, 'can_revoke': item.created_by_id == admin.pk and item.revoked_at is None,
+        }
+
+    @action(detail=False, methods=['get', 'post'], url_path='role-delegations')
+    def role_delegations(self, request):
+        if request.method == 'GET':
+            qs = RoleDelegation.objects.select_related('delegator', 'delegate', 'created_by')
+            page = self.paginate_queryset(qs, request)
+            return self.get_paginated_response([self._delegation_data(item, request.user) for item in page])
+        data = request.data
+        role, scope_type, scope_id = data.get('role'), data.get('scope_type'), data.get('scope_id')
+        reason = str(data.get('reason', '')).strip()
+        if not reason:
+            raise ValidationError({'reason': 'A reason is required.'})
+        if role not in RoleDelegation.APPROVER_ROLES:
+            raise ValidationError({'role': 'Choose an approval role.'})
+        if scope_type not in ['club', 'venue', 'none'] or ((scope_type == 'none') != (scope_id is None)):
+            raise ValidationError({'scope_type': 'Choose a valid role scope.'})
+        expected_scope = 'club' if role in [RoleChoices.CLUB_ADVISOR, RoleChoices.EVENT_IN_CHARGE] else ('venue' if role == RoleChoices.VENUE_COORDINATOR else 'none')
+        if scope_type != expected_scope:
+            raise ValidationError({'scope_type': 'The scope does not match this approval role.'})
+        try:
+            starts_at = serializers.DateTimeField().run_validation(data.get('starts_at'))
+            ends_at = serializers.DateTimeField().run_validation(data.get('ends_at'))
+        except Exception as exc:
+            raise ValidationError({'starts_at': 'Provide valid start and end timestamps.'}) from exc
+        if ends_at <= starts_at:
+            raise ValidationError({'ends_at': 'End must be after start; delegations cannot be open-ended.'})
+        holder = None
+        if scope_type == 'club':
+            club = Club.objects.filter(pk=scope_id).first()
+            holder_id = getattr(club, {RoleChoices.CLUB_ADVISOR: 'advisor_id', RoleChoices.EVENT_IN_CHARGE: 'event_in_charge_id'}[role], None) if club else None
+            holder = User.objects.filter(pk=holder_id, is_active=True).first()
+        elif scope_type == 'venue':
+            venue = Venue.objects.filter(pk=scope_id).first()
+            holder = User.objects.filter(pk=venue.coordinator_id if venue else None, is_active=True).first()
+        else:
+            holder = User.objects.filter(pk=data.get('delegator_id'), role=role, is_active=True).first() if data.get('delegator_id') else User.objects.filter(role=role, is_active=True).order_by('id').first()
+        if not holder:
+            raise ValidationError({'delegator_id': 'There is no active assigned role holder in this scope.'})
+        if data.get('delegator_id') and str(data.get('delegator_id')) != str(holder.pk):
+            raise ValidationError({'delegator_id': 'The delegator must be the current assigned holder.'})
+        delegate = User.objects.filter(pk=data.get('delegate_id'), is_active=True).first()
+        staff_roles = [RoleChoices.CLUB_ADVISOR, RoleChoices.EVENT_IN_CHARGE, RoleChoices.VENUE_COORDINATOR, RoleChoices.HRD_CELL, RoleChoices.PRINCIPAL]
+        if not delegate or (not delegate.staff_id and delegate.role not in staff_roles):
+            raise ValidationError({'delegate_id': 'Choose an active staff or faculty account.'})
+        if delegate.pk == holder.pk:
+            raise ValidationError({'delegate_id': 'The holder cannot delegate to themselves.'})
+        now = timezone.now()
+        if RoleDelegation.objects.filter(delegate=holder, revoked_at__isnull=True, starts_at__lte=now, ends_at__gt=now).exists():
+            raise ValidationError({'delegator_id': 'A current delegate cannot delegate onward.'})
+        with transaction.atomic():
+            if RoleDelegation.objects.select_for_update().filter(role=role, scope_type=scope_type, scope_id=scope_id, revoked_at__isnull=True, starts_at__lt=ends_at, ends_at__gt=starts_at).exists():
+                return Response({'detail': 'An active delegation already overlaps this role and scope.'}, status=status.HTTP_409_CONFLICT)
+            item = RoleDelegation.objects.create(role=role, scope_type=scope_type, scope_id=scope_id, delegator=holder, delegate=delegate, created_by=request.user, reason=reason, starts_at=starts_at, ends_at=ends_at)
+            AdminActionLog.objects.create(admin_user=request.user, action_type='CREATE_ROLE_DELEGATION', target_type='role_delegation', target_id=str(item.pk), reason=reason, new_state={'role': role, 'scope_type': scope_type, 'scope_id': scope_id, 'delegator_id': holder.pk, 'delegate_id': delegate.pk, 'starts_at': starts_at.isoformat(), 'ends_at': ends_at.isoformat()})
+            from apps.notifications.models import Notification
+            Notification.objects.bulk_create([
+                Notification(recipient=recipient, title='Approval duty delegated', message=f'{holder.name} is covered by {delegate.name} for {role.replace("_", " ")} until {ends_at.isoformat()}. Reason: {reason}', category='workflow', link='/approvals')
+                for recipient in [holder, delegate]
+            ])
+        item = RoleDelegation.objects.select_related('delegator', 'delegate', 'created_by').get(pk=item.pk)
+        return Response(self._delegation_data(item, request.user), status=201)
+
+    @action(detail=True, methods=['post'], url_path='revoke-delegation')
+    def revoke_role_delegation(self, request, pk=None):
+        reason = str(request.data.get('reason', '')).strip()
+        if not reason:
+            raise ValidationError({'reason': 'A reason is required.'})
+        with transaction.atomic():
+            item = RoleDelegation.objects.select_for_update().filter(pk=pk, created_by=request.user).first()
+            if not item:
+                raise ValidationError('Delegation not found or it was created by another administrator.')
+            if item.revoked_at:
+                return Response({'detail': 'Delegation has already been revoked.'}, status=status.HTTP_409_CONFLICT)
+            item.revoked_by, item.revoked_at = request.user, timezone.now()
+            item.save(update_fields=['revoked_by', 'revoked_at'])
+            AdminActionLog.objects.create(admin_user=request.user, action_type='REVOKE_ROLE_DELEGATION', target_type='role_delegation', target_id=str(item.pk), reason=reason, previous_state={'revoked_at': None}, new_state={'revoked_at': item.revoked_at.isoformat()})
+        return Response({'id': item.pk, 'revoked_at': item.revoked_at})
 
     @action(detail=True, methods=['post'], url_path='rollback')
     def rollback(self, request, pk=None):

@@ -128,6 +128,10 @@ class ApprovalLog(models.Model):
         null=True,
         related_name='approval_actions'
     )
+    delegated_for = models.ForeignKey(
+        'adminops.RoleDelegation', null=True, blank=True,
+        on_delete=models.PROTECT, related_name='approval_decisions',
+    )
     action = models.CharField(
         max_length=30,
         choices=ApprovalActionChoices.choices
