@@ -17,8 +17,7 @@ const tabs = {
   clubs: { title: 'Club Manage', description: 'Live college club directory' },
   venues: { title: 'Venue Manage', description: 'Facilities, availability, and maintenance windows' },
   students: { title: 'Student Manage', description: 'Student directory from the users API' },
-  staff: { title: 'Staff Manage', description: 'Staff directory and assigned institutional roles' },
-  roles: { title: 'Role Assignment', description: 'Assign roles and close assignments with a recorded reason' },
+  staff: { title: 'Staff Manage', description: 'Staff directory, role changes, and assignment history' },
   years: { title: 'Academic Years', description: 'Configure academic calendar ranges' },
   settings: { title: 'Settings', description: 'Platform JSON settings with an audit reason' },
 };
@@ -107,6 +106,11 @@ export default function CollegeAdminOperations({ activeTab = 'overview' }) {
     }
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    setModal(null);
+    setConfirm(null);
+    setFeedback({ type: '', message: '' });
+  }, [activeTab]);
 
   const openModal = (kind, event) => {
     if (event?.currentTarget) setTriggerRect(event.currentTarget.getBoundingClientRect());
@@ -150,7 +154,7 @@ export default function CollegeAdminOperations({ activeTab = 'overview' }) {
   };
 
   const primaryAction = {
-    clubs: ['Add Club', 'club'], venues: ['Add Venue', 'venue'], roles: ['Assign Role', 'role'],
+    clubs: ['Add Club', 'club'], venues: ['Add Venue', 'venue'], staff: ['Assign Role', 'role'],
     years: ['Add Academic Year', 'year'], settings: ['Add Setting', 'setting'],
   }[activeTab];
   const page = tabs[activeTab] || tabs.overview;
@@ -189,14 +193,19 @@ export default function CollegeAdminOperations({ activeTab = 'overview' }) {
       {data.venues.length ? <div className="grid gap-3 sm:grid-cols-2">{data.venues.map((venue) => <article key={venue.id} className="rounded-2xl border border-slate-200/80 bg-white/60 p-4 dark:border-white/10 dark:bg-black/10"><div className="flex items-start justify-between gap-2"><div><h3 className="font-black text-slate-900 dark:text-white">{venue.name}</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{venue.code} · {venue.location || 'Location not set'}</p></div><span className="rounded-full bg-amber-400/20 px-2.5 py-1 text-[10px] font-black text-amber-900 dark:text-amber-200">{venue.is_active ? 'Active' : 'Inactive'}</span></div><p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Capacity {venue.capacity} · {venue.venue_type}</p><div className="mt-3 border-t border-slate-200/70 pt-3 dark:border-white/10">{(data.blocks[venue.id] || []).length ? data.blocks[venue.id].map((item) => <p key={item.id} className="py-1 text-[11px] text-slate-500 dark:text-slate-400">Maintenance · {new Date(item.starts_at).toLocaleString()} — {new Date(item.ends_at).toLocaleString()} · {item.reason}</p>) : <p className="text-[11px] text-slate-500 dark:text-slate-400">No maintenance blocks.</p>}</div></article>)}</div> : <EmptyState title="No venues returned by the API" />}
     </Card></div>}
 
-    {loadState.status === 'ready' && ['students', 'staff'].includes(activeTab) && <Card title={activeTab === 'students' ? 'Student directory' : 'Staff directory'}>
-      {visibleUsers.length ? <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-xs"><thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Identifier</th><th className="px-3 py-2">Department</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Status</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id} className="border-t border-slate-200/70 dark:border-white/10"><td className="px-3 py-3 font-bold text-slate-900 dark:text-white">{user.name}<span className="mt-0.5 block font-normal text-slate-500">{user.email}</span></td><td className="px-3 py-3">{user.registration_id || user.staff_id || '—'}</td><td className="px-3 py-3">{user.department || '—'}</td><td className="px-3 py-3">{user.role}</td><td className="px-3 py-3">{user.is_active ? 'Active' : 'Inactive'}</td></tr>)}</tbody></table></div> : <EmptyState title={activeTab === 'students' ? 'No students returned by the API' : 'No staff returned by the API'} />}
-      <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">Directory view uses the existing role-filterable users API. Role changes are managed in Role Assignment.</p>
+    {loadState.status === 'ready' && activeTab === 'students' && <Card title="Student directory">
+      {visibleUsers.length ? <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-xs"><thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Identifier</th><th className="px-3 py-2">Department</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Status</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id} className="border-t border-slate-200/70 dark:border-white/10"><td className="px-3 py-3 font-bold text-slate-900 dark:text-white">{user.name}<span className="mt-0.5 block font-normal text-slate-500">{user.email}</span></td><td className="px-3 py-3">{user.registration_id || user.staff_id || '—'}</td><td className="px-3 py-3">{user.department || '—'}</td><td className="px-3 py-3">{user.role}</td><td className="px-3 py-3">{user.is_active ? 'Active' : 'Inactive'}</td></tr>)}</tbody></table></div> : <EmptyState title="No students returned by the API" />}
+      <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">Directory view uses the existing role-filterable users API.</p>
     </Card>}
 
-    {loadState.status === 'ready' && activeTab === 'roles' && <Card title="Role assignment lifecycle">
-      {data.assignments.length ? <div className="space-y-2">{data.assignments.map((item) => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/60 p-3 dark:border-white/10 dark:bg-black/10"><div><p className="text-sm font-black text-slate-900 dark:text-white">{item.user_name || `User #${item.user}`} · {item.role}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.scope_type}{item.scope_id ? `:${item.scope_id}` : ' · Global'} · {item.effective_to ? `Ended ${new Date(item.effective_to).toLocaleString()}` : 'Active'}</p>{item.end_reason && <p className="mt-1 text-xs text-slate-500">Reason: {item.end_reason}</p>}</div>{!item.effective_to && <button className={secondaryButtonClass} onClick={(e) => openConfirm({ kind: 'end-role', assignment: item }, e)}>End assignment…</button>}</article>)}</div> : <EmptyState title="No role assignments recorded" detail="Create an assignment to begin tracking role history." />}
-    </Card>}
+    {loadState.status === 'ready' && activeTab === 'staff' && <div className="space-y-4">
+      <Card title="Staff directory">
+        {visibleUsers.length ? <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400"><tr><th className="px-3 py-2">Name</th><th className="px-3 py-2">Identifier</th><th className="px-3 py-2">Department</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Status</th><th className="px-3 py-2 text-right">Action</th></tr></thead><tbody>{visibleUsers.map((user) => <tr key={user.id} className="border-t border-slate-200/70 dark:border-white/10"><td className="px-3 py-3 font-bold text-slate-900 dark:text-white">{user.name}<span className="mt-0.5 block font-normal text-slate-500">{user.email}</span></td><td className="px-3 py-3">{user.staff_id || user.registration_id || '—'}</td><td className="px-3 py-3">{user.department || '—'}</td><td className="px-3 py-3"><span className="rounded-full bg-amber-400/20 px-2.5 py-1 text-[10px] font-black text-amber-800 dark:text-amber-200">{user.role}</span></td><td className="px-3 py-3">{user.is_active ? 'Active' : 'Inactive'}</td><td className="px-3 py-3 text-right"><button type="button" className={secondaryButtonClass} onClick={(e) => { const nextRole = roleChoices.includes(user.role) ? user.role : 'CLUB_ADVISOR'; const scope_type = nextRole === 'VENUE_COORDINATOR' ? 'venue' : ['CLUB_ADMIN', 'CLUB_ADVISOR', 'EVENT_IN_CHARGE'].includes(nextRole) ? 'club' : 'none'; setAssignment({ user_id: String(user.id), role: nextRole, scope_type, scope_id: '', reason: '' }); openModal('role', e); }}>Change Role</button></td></tr>)}</tbody></table></div> : <EmptyState title="No staff returned by the API" />}
+      </Card>
+      <Card title="Role assignment lifecycle">
+        {data.assignments.length ? <div className="space-y-2">{data.assignments.map((item) => <article key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/60 p-3 dark:border-white/10 dark:bg-black/10"><div><p className="text-sm font-black text-slate-900 dark:text-white">{item.user_name || `User #${item.user}`} · {item.role}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.scope_type}{item.scope_id ? `:${item.scope_id}` : ' · Global'} · {item.effective_to ? `Ended ${new Date(item.effective_to).toLocaleString()}` : 'Active'}</p>{item.end_reason && <p className="mt-1 text-xs text-slate-500">Reason: {item.end_reason}</p>}</div>{!item.effective_to && <button className={secondaryButtonClass} onClick={(e) => openConfirm({ kind: 'end-role', assignment: item }, e)}>End assignment…</button>}</article>)}</div> : <EmptyState title="No role assignments recorded" detail="Create an assignment to begin tracking role history." />}
+      </Card>
+    </div>}
 
     {loadState.status === 'ready' && activeTab === 'years' && <Card title="Academic year calendar">
       {data.years.length ? <div className="grid gap-3 sm:grid-cols-2">{data.years.map((item) => <article key={item.id} className="rounded-2xl border border-slate-200/80 bg-white/60 p-4 dark:border-white/10 dark:bg-black/10"><div className="flex items-center justify-between gap-2"><h3 className="font-black text-slate-900 dark:text-white">{item.name}</h3>{item.is_active && <span className="rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-black text-slate-950">Active</span>}</div><p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{item.starts_on} to {item.ends_on}</p></article>)}</div> : <EmptyState title="No academic years configured" detail="Add a date range to establish the academic calendar." />}

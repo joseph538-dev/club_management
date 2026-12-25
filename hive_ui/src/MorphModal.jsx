@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 /**
  * MorphModal - Apple iOS-style fluid expanding/contracting modal.
@@ -200,11 +201,11 @@ export default function MorphModal({
     };
   }, [isClosing]);
 
-  if (!isMounted) return null;
+  if (!isMounted || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-auto overscroll-contain"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 pointer-events-auto overscroll-contain"
       onWheel={(e) => {
         if (!e.target.closest('.overflow-y-auto, .overflow-auto')) {
           e.preventDefault();
@@ -244,7 +245,8 @@ export default function MorphModal({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
