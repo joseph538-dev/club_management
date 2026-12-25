@@ -62,6 +62,43 @@ class LogoutView(APIView):
         except Exception:
             return Response({"message": "Logged out."}, status=status.HTTP_200_OK)
 
+
+class ChangePasswordView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        old_password = str(request.data.get('old_password') or '')
+        new_password = str(request.data.get('new_password') or '')
+        confirm_password = str(request.data.get('confirm_password') or '')
+
+        if not old_password:
+            return Response({'old_password': 'Current password is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not request.user.check_password(old_password):
+            return Response({'old_password': 'Current password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(new_password) < 6:
+            return Response({'new_password': 'New password must be at least 6 characters.'}, status=status.HTTP_400_BAD_REQUEST)
+        if confirm_password and new_password != confirm_password:
+            return Response({'confirm_password': 'New passwords do not match.'}, status=status.HTTP_400_BAD_REQUEST)
+        if old_password == new_password:
+            return Response({'new_password': 'New password must be different from the current password.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        request.user.set_password(new_password)
+        request.user.save(update_fields=['password', 'updated_at'])
+
+        if request.user.role == RoleChoices.COLLEGE_ADMIN:
+            from apps.adminops.models import AdminActionLog
+            AdminActionLog.objects.create(
+                admin_user=request.user,
+                action_type='CHANGE_OWN_PASSWORD',
+                target_type='user',
+                target_id=str(request.user.pk),
+                reason='College Admin changed own password.',
+                previous_state={},
+                new_state={'password_changed': True},
+            )
+
+        return Response({'message': 'Password updated successfully.'}, status=status.HTTP_200_OK)
+
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer

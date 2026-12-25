@@ -13,11 +13,15 @@ const adminApi = {
   getRoleDelegations: () => apiClient.get('/admin/role-delegations/'),
   createRoleDelegation: (data) => apiClient.post('/admin/role-delegations/', data),
   revokeRoleDelegation: (id, reason) => apiClient.post(`/admin/${id}/revoke-delegation/`, { reason }),
+  getMyDelegations: () => apiClient.get('/admin/my-delegations/'),
+  respondDelegation: (id, decision, reason = '') =>
+    apiClient.post(`/admin/${id}/respond-delegation/`, { decision, reason }),
   getAcademicYears: () => apiClient.get('/admin/academic-years/'),
   createAcademicYear: (data) => apiClient.post('/admin/academic-years/', data),
   getSettings: () => apiClient.get('/admin/settings/'),
   updateSetting: (key, value, reason) => apiClient.post('/admin/settings/', { key, value, reason }),
   getAuditLog: () => apiClient.get('/admin/audit-log/'),
+  updateUserCredentials: (userId, data) => apiClient.post(`/admin/${userId}/update-credentials/`, data),
   getVenueBlocks: (venueId) => apiClient.get(`/venues/${venueId}/blocked-periods/`),
   createVenueBlock: (venueId, data) => apiClient.post(`/venues/${venueId}/blocked-periods/`, data),
 };

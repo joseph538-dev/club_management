@@ -29,6 +29,14 @@ export const authApi = {
     return apiClient.get('/auth/me/');
   },
 
+  changePassword: async (oldPassword, newPassword, confirmPassword) => {
+    return apiClient.post('/auth/change-password/', {
+      old_password: oldPassword,
+      new_password: newPassword,
+      confirm_password: confirmPassword,
+    });
+  },
+
   logout: async () => {
     try {
       const refresh = localStorage.getItem('hive_refresh_token');

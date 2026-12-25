@@ -121,7 +121,7 @@ class ApprovalWorkflowService:
         delegation = RoleDelegation.objects.select_related('delegator').filter(
             role=role, scope_type=scope_type, scope_id=scope_id,
             delegate_id=user.pk, delegate__is_active=True, starts_at__lte=now, ends_at__gt=now,
-            revoked_at__isnull=True,
+            revoked_at__isnull=True, status='ACCEPTED',
         ).first()
         if delegation:
             valid_holder = delegation.delegator.is_active and ((delegation.delegator_id == holder_id) if scope_type != 'none' else (
@@ -148,14 +148,14 @@ class ApprovalWorkflowService:
                 direct = Q(**{f'club__{holder_field}': user})
                 scope_ids = RoleDelegation.objects.filter(
                     role=role, scope_type='club', delegate=user, delegate__is_active=True,
-                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True,
+                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True, status='ACCEPTED',
                 ).filter(delegator_id=OuterRef(f'club__{holder_field}_id'), delegator__is_active=True).values('scope_id')
                 delegated = Q(club_id__in=scope_ids)
             elif scope_type == 'venue':
                 direct = Q(venue__coordinator=user)
                 scope_ids = RoleDelegation.objects.filter(
                     role=role, scope_type='venue', delegate=user, delegate__is_active=True,
-                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True,
+                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True, status='ACCEPTED',
                 ).filter(delegator_id=OuterRef('venue__coordinator_id'), delegator__is_active=True).values('scope_id')
                 delegated = Q(venue_id__in=scope_ids)
             else:
@@ -163,7 +163,7 @@ class ApprovalWorkflowService:
                 delegated = Q() if RoleDelegation.objects.filter(
                     role=role, scope_type='none', scope_id__isnull=True,
                     delegate=user, delegate__is_active=True, delegator__role=role, delegator__is_active=True,
-                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True,
+                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True, status='ACCEPTED',
                 ).exists() else Q(pk__in=[])
             allowed |= stage_q & (direct | delegated)
         return queryset.filter(allowed).distinct()
@@ -185,12 +185,17 @@ class ApprovalWorkflowService:
             delegation = cls.validate_user_for_stage(user, event, current_stage)
 
             # Record in append-only ApprovalLog
+            if delegation:
+                delegate_note = f"Approved by {user.name} (acting as delegate for {delegation.delegator.name})"
+                log_comments = f"{comments.strip()} — {delegate_note}" if comments and comments.strip() else delegate_note
+            else:
+                log_comments = comments or f"Approved by {user.name} ({user.get_role_display()})"
             ApprovalLog.objects.create(
                 event_request=event,
                 stage=current_stage,
                 actor=user,
                 action=ApprovalActionChoices.APPROVED,
-                comments=comments or f"Approved by {user.name} ({user.get_role_display()})",
+                comments=log_comments,
                 delegated_for=delegation,
             )
 
@@ -262,6 +267,8 @@ class ApprovalWorkflowService:
                 event.status = EventStatusChoices.PENDING
 
             event.save()
+            if next_stage != ApprovalStageChoices.COMPLETED:
+                cls._notify_next_stage_recipients(event, next_stage)
             return event
 
     @classmethod
@@ -279,12 +286,17 @@ class ApprovalWorkflowService:
             delegation = cls.validate_user_for_stage(user, event, current_stage)
 
             # Record in append-only ApprovalLog
+            if delegation:
+                delegate_note = f"Rejected by {user.name} (acting as delegate for {delegation.delegator.name})"
+                log_comments = f"{reason.strip()} — {delegate_note}" if reason and reason.strip() else delegate_note
+            else:
+                log_comments = reason
             ApprovalLog.objects.create(
                 event_request=event,
                 stage=current_stage,
                 actor=user,
                 action=ApprovalActionChoices.REJECTED,
-                comments=reason,
+                comments=log_comments,
                 delegated_for=delegation,
             )
 
@@ -299,6 +311,8 @@ class ApprovalWorkflowService:
             event.rejected_by = user
             event.resubmission_deadline = deadline
             event.save()
+            if next_stage != ApprovalStageChoices.COMPLETED:
+                cls._notify_next_stage_recipients(event, next_stage)
             return event
 
     @classmethod
@@ -402,15 +416,90 @@ class ApprovalWorkflowService:
             cls._notify_cancellation_recipients(event, admin, reason.strip())
             return event
 
+    @classmethod
+    def _effective_recipients_for_stage(cls, event, stage):
+        """Return active delegate user IDs if delegated, otherwise the assigned role holder(s)."""
+        from apps.users.models import User
+        mapping = cls.STAGE_ROLE_MAP.get(stage)
+        if not mapping:
+            return set()
+        role, scope_type = mapping
+        now = timezone.now()
+        if scope_type == 'club':
+            holder_id = event.club.advisor_id if stage == ApprovalStageChoices.CLUB_ADVISOR else event.club.event_in_charge_id
+            scope_id = event.club_id
+        elif scope_type == 'venue':
+            holder_id = event.venue.coordinator_id if event.venue_id else None
+            scope_id = event.venue_id
+        else:
+            holder_id = None
+            scope_id = None
+
+        deleg_qs = RoleDelegation.objects.filter(
+            role=role,
+            scope_type=scope_type,
+            scope_id=scope_id,
+            status='ACCEPTED',
+            revoked_at__isnull=True,
+            starts_at__lte=now,
+            ends_at__gt=now,
+            delegate__is_active=True,
+            delegator__is_active=True,
+        )
+        if scope_type != 'none':
+            deleg_qs = deleg_qs.filter(delegator_id=holder_id)
+        else:
+            deleg_qs = deleg_qs.filter(delegator__role=role)
+
+        delegate_ids = set(deleg_qs.values_list('delegate_id', flat=True))
+        if delegate_ids:
+            return delegate_ids
+        if scope_type != 'none':
+            return {holder_id} if holder_id else set()
+        return set(User.objects.filter(role=role, is_active=True).values_list('id', flat=True))
+
+    @classmethod
+    def _notify_next_stage_recipients(cls, event, next_stage):
+        from apps.notifications.models import Notification
+        recipient_ids = cls._effective_recipients_for_stage(event, next_stage)
+        recipient_ids.discard(None)
+        if not recipient_ids:
+            return
+        stage_label = next_stage.replace('_', ' ').title()
+        Notification.objects.bulk_create([
+            Notification(
+                recipient_id=recipient_id,
+                title=f'Approval Required: {stage_label}',
+                message=f'{event.title} ({event.club.name}) is awaiting your {stage_label} approval.',
+                category='approval',
+                link=f'/event-requests/{event.pk}',
+            )
+            for recipient_id in recipient_ids
+        ])
+
     @staticmethod
     def _notify_cancellation_recipients(event, admin, reason):
         from apps.users.models import User, RoleChoices
         from apps.notifications.models import Notification
+        now = timezone.now()
         recipient_ids = {event.club.lead_id, event.club.advisor_id, event.club.event_in_charge_id}
         if event.venue_id:
             recipient_ids.add(event.venue.coordinator_id)
         recipient_ids.update(ApprovalLog.objects.filter(event_request=event, actor__isnull=False).values_list('actor_id', flat=True))
         recipient_ids.update(User.objects.filter(role__in=[RoleChoices.HRD_CELL, RoleChoices.PRINCIPAL], is_active=True).values_list('id', flat=True))
+        recipient_ids.update(
+            RoleDelegation.objects.filter(
+                status='ACCEPTED',
+                revoked_at__isnull=True,
+                starts_at__lte=now,
+                ends_at__gt=now,
+                delegate__is_active=True,
+            ).filter(
+                Q(scope_type='club', scope_id=event.club_id)
+                | Q(scope_type='venue', scope_id=event.venue_id)
+                | Q(scope_type='none')
+            ).values_list('delegate_id', flat=True)
+        )
         recipient_ids.discard(None)
         Notification.objects.bulk_create([
             Notification(recipient_id=recipient_id, title='Event request cancelled', message=f'{event.title} was cancelled by College Admin {admin.name}: {reason}', category='workflow', link=f'/event-requests/{event.pk}')

@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import MorphModal from "./MorphModal";
 import approvalsApi from "./api/approvals";
+import adminApi from "./api/admin";
+import notificationsApi from "./api/notifications";
 import { getInitialDarkMode, persistDarkMode } from "./utils/theme";
 
 const mapBackendProposal = (event) => ({
@@ -106,14 +108,35 @@ const FacultyHome = ({ faculty, onLogout }) => {
   const [isDarkMode, setIsDarkMode] = useState(getInitialDarkMode);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
 
-  // Faculty Roles State:
-  // Defaulting to Club Advisor: ON (matching user's screenshot), with Venue Coordinator & Event In-Charge toggles
-  const [roles] = useState({
-    isVenueCoordinator: faculty?.role === "VENUE_COORDINATOR",
-    isClubAdvisor: faculty?.role === "CLUB_ADVISOR",
-    isEventInCharge: faculty?.role === "EVENT_IN_CHARGE",
-    isHrdCell: faculty?.role === "HRD_CELL",
-  });
+  const [myDelegations, setMyDelegations] = useState([]);
+
+  // Faculty Roles State: combines permanently assigned role with active accepted delegations
+  const roles = useMemo(() => {
+    const nowMs = Date.now();
+    const activeDelegatedRoles = new Set(
+      myDelegations
+        .filter((d) => {
+          if (d.status !== "ACCEPTED" || d.revoked_at) return false;
+          const startMs = d.starts_at ? new Date(d.starts_at).getTime() : 0;
+          const endMs = d.ends_at ? new Date(d.ends_at).getTime() : Infinity;
+          return startMs <= nowMs && nowMs < endMs;
+        })
+        .map((d) => d.role),
+    );
+    return {
+      isVenueCoordinator:
+        faculty?.role === "VENUE_COORDINATOR" ||
+        activeDelegatedRoles.has("VENUE_COORDINATOR"),
+      isClubAdvisor:
+        faculty?.role === "CLUB_ADVISOR" ||
+        activeDelegatedRoles.has("CLUB_ADVISOR"),
+      isEventInCharge:
+        faculty?.role === "EVENT_IN_CHARGE" ||
+        activeDelegatedRoles.has("EVENT_IN_CHARGE"),
+      isHrdCell:
+        faculty?.role === "HRD_CELL" || activeDelegatedRoles.has("HRD_CELL"),
+    };
+  }, [faculty?.role, myDelegations]);
 
   // Modal & Detail States
   const [showRoleConfigModal, setShowRoleConfigModal] = useState(false);
@@ -392,37 +415,113 @@ const FacultyHome = ({ faculty, onLogout }) => {
     },
   ]);
 
-  // Mock Data: Notifications (matching screenshot)
-  const [notifications] = useState([
-    {
-      id: 1,
-      title: "Registration Approved",
-      desc: "Your registration for HackHive 2026 has been confirmed.",
-      time: "1h ago",
-      category: "event",
-    },
-    {
-      id: 2,
-      title: "New Announcement",
-      desc: "IEEE Club posted an update in HackHive 2026.",
-      time: "2h ago",
-      category: "announcement",
-    },
-    {
-      id: 3,
-      title: "Event Permission Granted",
-      desc: "FOSS Cell workshop venue confirmed.",
-      time: "1d ago",
-      category: "approval",
-    },
-    {
-      id: 4,
-      title: "Certificate Released",
-      desc: "Your certificate for Web3 Summit is available.",
-      time: "2d ago",
-      category: "certificate",
-    },
-  ]);
+  // Real Notifications & Incoming Delegation Requests
+  const [notifications, setNotifications] = useState([]);
+  const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
+  const [delegationModal, setDelegationModal] = useState(null);
+  const [delegationRejectMode, setDelegationRejectMode] = useState(false);
+  const [delegationRejectReason, setDelegationRejectReason] = useState("");
+  const [delegationBusy, setDelegationBusy] = useState(false);
+
+  const loadNotificationsAndDelegations = useCallback(async () => {
+    setIsLoadingNotifications(true);
+    try {
+      const [notifRes, delegRes] = await Promise.all([
+        notificationsApi.getNotifications().catch(() => []),
+        adminApi.getMyDelegations().catch(() => []),
+      ]);
+      const notifRows = Array.isArray(notifRes)
+        ? notifRes
+        : notifRes?.results || [];
+      const delegRows = Array.isArray(delegRes)
+        ? delegRes
+        : delegRes?.results || [];
+      setNotifications(
+        notifRows.map((n) => ({
+          id: n.id,
+          title: n.title,
+          desc: n.message || n.desc || "",
+          time: n.created_at
+            ? new Date(n.created_at).toLocaleString()
+            : "",
+          category: n.category || "general",
+          is_read: Boolean(n.is_read),
+          link: n.link || "",
+        })),
+      );
+      setMyDelegations(delegRows);
+    } finally {
+      setIsLoadingNotifications(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotificationsAndDelegations();
+  }, [loadNotificationsAndDelegations]);
+
+  const getLinkedDelegation = (notification) => {
+    if (!notification?.link) return null;
+    const match = notification.link.match(/\/delegations\/(\d+)/);
+    if (!match) return null;
+    const delegId = Number(match[1]);
+    return myDelegations.find((d) => d.id === delegId) || null;
+  };
+
+  const handleOpenNotification = async (n) => {
+    const linked = getLinkedDelegation(n);
+    if (!n.is_read && n.id) {
+      try {
+        await notificationsApi.markRead(n.id);
+        setNotifications((prev) =>
+          prev.map((item) =>
+            item.id === n.id ? { ...item, is_read: true } : item,
+          ),
+        );
+      } catch {
+        // ignore read-mark errors
+      }
+    }
+    if (linked) {
+      setDelegationModal(linked);
+      setDelegationRejectMode(false);
+      setDelegationRejectReason("");
+    } else if (n.category === "delegation_request") {
+      showToast("Loading delegation request details...");
+      await loadNotificationsAndDelegations();
+    }
+  };
+
+  const handleRespondDelegation = async (decision) => {
+    if (!delegationModal) return;
+    if (decision === "reject" && !delegationRejectReason.trim()) {
+      showToast("Please provide a reason before rejecting.");
+      return;
+    }
+    setDelegationBusy(true);
+    try {
+      await adminApi.respondDelegation(
+        delegationModal.id,
+        decision,
+        decision === "reject" ? delegationRejectReason.trim() : "",
+      );
+      showToast(
+        decision === "accept"
+          ? "Delegation accepted. College Admin has been notified."
+          : "Delegation rejected. Your reason was sent to College Admin.",
+      );
+      setDelegationModal(null);
+      setDelegationRejectMode(false);
+      setDelegationRejectReason("");
+      await loadNotificationsAndDelegations();
+      if (decision === "accept") {
+        await loadPendingApprovals();
+      }
+    } catch (err) {
+      showToast(err?.message || "Could not submit your response.");
+    } finally {
+      setDelegationBusy(false);
+    }
+  };
 
   // Mock Data: Event History
   const [eventHistory] = useState([
@@ -455,65 +554,53 @@ const FacultyHome = ({ faculty, onLogout }) => {
     },
   ]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const loadPendingApprovals = async () => {
-      setIsLoadingApprovals(true);
+  const loadPendingApprovals = useCallback(async () => {
+    setIsLoadingApprovals(true);
+    try {
+      const pending = await Promise.race([
+        approvalsApi.getPendingApprovals(),
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Approval request timed out.")),
+            30000,
+          ),
+        ),
+      ]);
+      const rows = Array.isArray(pending) ? pending : pending?.results || [];
+      setClubProposals(
+        rows
+          .filter(
+            (event) =>
+              event.current_stage === "CLUB_ADVISOR" ||
+              event.current_stage === "HRD_CELL",
+          )
+          .map(mapBackendProposal),
+      );
+      setVenueRequests(
+        rows
+          .filter((event) => event.current_stage === "VENUE_COORDINATOR")
+          .map(mapBackendVenueRequest),
+      );
+      setEventInChargeProposals(
+        rows
+          .filter((event) => event.current_stage === "EVENT_IN_CHARGE")
+          .map(mapBackendProposal),
+      );
+    } catch (error) {
       setClubProposals([]);
       setVenueRequests([]);
       setEventInChargeProposals([]);
-      try {
-        const pending = await Promise.race([
-          approvalsApi.getPendingApprovals(),
-          new Promise((_, reject) =>
-            setTimeout(
-              () => reject(new Error("Approval request timed out.")),
-              30000,
-            ),
-          ),
-        ]);
-        if (cancelled) return;
-        setClubProposals(
-          pending
-            .filter(
-              (event) =>
-                event.current_stage ===
-                (faculty?.role === "HRD_CELL"
-                  ? "HRD_CELL"
-                  : faculty?.role === "EVENT_IN_CHARGE"
-                    ? "EVENT_IN_CHARGE"
-                    : "CLUB_ADVISOR"),
-            )
-            .map(mapBackendProposal),
-        );
-        setVenueRequests(
-          pending
-            .filter((event) => event.current_stage === "VENUE_COORDINATOR")
-            .map(mapBackendVenueRequest),
-        );
-        setEventInChargeProposals(
-          pending
-            .filter((event) => event.current_stage === "EVENT_IN_CHARGE")
-            .map(mapBackendProposal),
-        );
-      } catch (error) {
-        if (!cancelled) {
-          setClubProposals([]);
-          setVenueRequests([]);
-          setEventInChargeProposals([]);
-          showToast(
-            error.message || "Could not load approvals from the backend.",
-          );
-        }
-      } finally {
-        if (!cancelled) setIsLoadingApprovals(false);
-      }
-    };
+      showToast(
+        error.message || "Could not load approvals from the backend.",
+      );
+    } finally {
+      setIsLoadingApprovals(false);
+    }
+  }, []);
+
+  useEffect(() => {
     loadPendingApprovals();
-    return () => {
-      cancelled = true;
-    };
-  }, [faculty?.role]);
+  }, [loadPendingApprovals]);
 
   // Venue Coordinator Actions
   const handleApproveVenue = async (requestId) => {
@@ -1202,29 +1289,81 @@ const FacultyHome = ({ faculty, onLogout }) => {
                 </div>
 
                 <div className="space-y-3">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className="p-5 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-base text-slate-900 dark:text-slate-100">
-                            {n.title}
-                          </span>
-                          <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-500 dark:text-amber-400 border border-amber-400/30">
-                            {n.category}
+                  {isLoadingNotifications ? (
+                    <div className="p-6 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Loading notifications...
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <div className="p-8 bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 rounded-3xl text-center space-y-1">
+                      <p className="font-bold text-sm text-slate-900 dark:text-slate-100">
+                        No notifications yet
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Delegation requests and workflow updates will appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    notifications.map((n) => {
+                      const linked = getLinkedDelegation(n);
+                      const isPendingDelegation =
+                        linked && linked.status === "PENDING";
+                      return (
+                        <div
+                          key={n.id}
+                          onClick={() => handleOpenNotification(n)}
+                          className={`p-5 bg-white dark:bg-[#202225] border rounded-3xl shadow-sm transition-all w-full flex items-start justify-between gap-3 ${
+                            linked
+                              ? "cursor-pointer hover:border-amber-400"
+                              : ""
+                          } ${
+                            isPendingDelegation
+                              ? "border-amber-400/70 ring-1 ring-amber-400/30"
+                              : !n.is_read
+                                ? "border-amber-400/40"
+                                : "border-slate-200 dark:border-white/10"
+                          }`}
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {!n.is_read && (
+                                <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                              )}
+                              <span className="font-bold text-base text-slate-900 dark:text-slate-100">
+                                {n.title}
+                              </span>
+                              <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30">
+                                {n.category.replace(/_/g, " ")}
+                              </span>
+                              {linked && (
+                                <span
+                                  className={`text-[10px] uppercase font-black px-2 py-0.5 rounded-full border ${
+                                    linked.status === "PENDING"
+                                      ? "bg-amber-400/20 text-amber-600 dark:text-amber-300 border-amber-400/40"
+                                      : linked.status === "ACCEPTED"
+                                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30"
+                                        : "bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30"
+                                  }`}
+                                >
+                                  {linked.status}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                              {n.desc}
+                            </p>
+                            {isPendingDelegation && (
+                              <p className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                                Tap to Accept or Reject this delegation request →
+                              </p>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-bold text-amber-500 shrink-0 text-right">
+                            {n.time}
                           </span>
                         </div>
-                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {n.desc}
-                        </p>
-                      </div>
-                      <span className="text-xs font-bold text-amber-500 shrink-0">
-                        {n.time}
-                      </span>
-                    </div>
-                  ))}
+                      );
+                    })
+                  )}
                 </div>
               </div>
             )}
@@ -1982,41 +2121,55 @@ const FacultyHome = ({ faculty, onLogout }) => {
           </h3>
 
           <div className="space-y-3">
-            <div className="liquid-tap p-4 rounded-3xl bg-white/40 dark:bg-white/5 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.04),0_4px_16px_rgba(0,0,0,0.2)] text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
-              <div className="font-bold text-slate-900 dark:text-slate-100">
-                Registration Approved
+            {notifications.length === 0 ? (
+              <div className="p-4 rounded-3xl bg-white/40 dark:bg-white/5 border border-white/55 dark:border-white/10 text-xs text-slate-500 dark:text-slate-400">
+                No recent notifications.
               </div>
-              <div className="text-slate-500 dark:text-slate-400">
-                Your registration for HackHive 2026 has been confirmed.
-              </div>
-            </div>
-
-            <div className="liquid-tap p-4 rounded-3xl bg-white/40 dark:bg-white/5 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.04),0_4px_16px_rgba(0,0,0,0.2)] text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
-              <div className="font-bold text-slate-900 dark:text-slate-100">
-                New Announcement
-              </div>
-              <div className="text-slate-500 dark:text-slate-400">
-                IEEE Club posted an update in HackHive 2026.
-              </div>
-            </div>
-
-            <div className="liquid-tap p-4 rounded-3xl bg-white/40 dark:bg-white/5 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.04),0_4px_16px_rgba(0,0,0,0.2)] text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
-              <div className="font-bold text-slate-900 dark:text-slate-100">
-                Event Permission Granted
-              </div>
-              <div className="text-slate-500 dark:text-slate-400">
-                FOSS Cell workshop venue confirmed.
-              </div>
-            </div>
-
-            <div className="liquid-tap p-4 rounded-3xl bg-white/40 dark:bg-white/5 backdrop-blur-[7px] backdrop-saturate-150 border border-white/55 dark:border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.04),0_4px_16px_rgba(0,0,0,0.2)] text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors">
-              <div className="font-bold text-slate-900 dark:text-slate-100">
-                Certificate Released
-              </div>
-              <div className="text-slate-500 dark:text-slate-400">
-                Your certificate for Web3 Summit is available.
-              </div>
-            </div>
+            ) : (
+              notifications.slice(0, 6).map((n) => {
+                const linked = getLinkedDelegation(n);
+                const isPendingDelegation =
+                  linked && linked.status === "PENDING";
+                return (
+                  <div
+                    key={n.id}
+                    onClick={() => handleOpenNotification(n)}
+                    className={`liquid-tap p-4 rounded-3xl bg-white/40 dark:bg-white/5 backdrop-blur-[7px] backdrop-saturate-150 border shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.04),0_4px_16px_rgba(0,0,0,0.2)] text-xs space-y-1 cursor-pointer hover:border-amber-500 transition-colors ${
+                      isPendingDelegation
+                        ? "border-amber-400 ring-1 ring-amber-400/40"
+                        : "border-white/55 dark:border-white/10"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                        {n.title}
+                      </div>
+                      {linked && (
+                        <span
+                          className={`text-[9px] uppercase font-black px-1.5 py-0.5 rounded-full shrink-0 ${
+                            linked.status === "PENDING"
+                              ? "bg-amber-400 text-slate-950"
+                              : linked.status === "ACCEPTED"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-rose-500/20 text-rose-300"
+                          }`}
+                        >
+                          {linked.status}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-slate-500 dark:text-slate-400 line-clamp-3">
+                      {n.desc}
+                    </div>
+                    {isPendingDelegation && (
+                      <div className="pt-1 text-[10px] font-black text-amber-500 dark:text-amber-400">
+                        Tap to respond (Accept / Reject)
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
 
@@ -2404,6 +2557,166 @@ const FacultyHome = ({ faculty, onLogout }) => {
           </button>
         </nav>
       </div>
+
+      {/* DELEGATION REQUEST ACCEPT / REJECT MODAL */}
+      <MorphModal
+        isOpen={Boolean(delegationModal)}
+        onClose={() => {
+          if (!delegationBusy) {
+            setDelegationModal(null);
+            setDelegationRejectMode(false);
+            setDelegationRejectReason("");
+          }
+        }}
+        triggerRect={null}
+        maxWidth="max-w-md"
+        className="rounded-3xl bg-white dark:bg-[#202225] border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 space-y-4"
+      >
+        {delegationModal && (
+          <>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  Delegation Request
+                </h3>
+                <span
+                  className={`text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full border ${
+                    delegationModal.status === "PENDING"
+                      ? "bg-amber-400/20 text-amber-600 dark:text-amber-300 border-amber-400/40"
+                      : delegationModal.status === "ACCEPTED"
+                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30"
+                        : "bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30"
+                  }`}
+                >
+                  {delegationModal.status}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Review the temporary approval duty requested by{" "}
+                {delegationModal.created_by_name || "College Admin"}.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 p-3.5 text-xs space-y-1.5">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                  Role
+                </span>
+                <span className="font-black text-slate-900 dark:text-white">
+                  {delegationModal.role?.replace(/_/g, " ")}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                  Covering for
+                </span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">
+                  {delegationModal.delegator_name}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                  Window
+                </span>
+                <span className="font-bold text-slate-800 dark:text-slate-200 text-right">
+                  {new Date(delegationModal.starts_at).toLocaleString()} –{" "}
+                  {new Date(delegationModal.ends_at).toLocaleString()}
+                </span>
+              </div>
+              <div className="pt-1.5 border-t border-slate-200/70 dark:border-white/10">
+                <span className="block text-slate-500 dark:text-slate-400 font-semibold mb-0.5">
+                  Reason
+                </span>
+                <p className="text-slate-700 dark:text-slate-200">
+                  {delegationModal.reason}
+                </p>
+              </div>
+            </div>
+
+            {delegationModal.status === "PENDING" ? (
+              delegationRejectMode ? (
+                <div className="space-y-3">
+                  <label className="block space-y-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <span>
+                      Reason for rejecting{" "}
+                      <span className="text-rose-500">*</span>
+                    </span>
+                    <textarea
+                      rows={3}
+                      autoFocus
+                      required
+                      value={delegationRejectReason}
+                      onChange={(e) =>
+                        setDelegationRejectReason(e.target.value)
+                      }
+                      placeholder="Explain why you cannot take on this delegation..."
+                      className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-black/25 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none"
+                    />
+                  </label>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={delegationBusy}
+                      onClick={() => setDelegationRejectMode(false)}
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={delegationBusy || !delegationRejectReason.trim()}
+                      onClick={() => handleRespondDelegation("reject")}
+                      className="px-5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-600 text-white shadow-md transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {delegationBusy ? "Submitting..." : "Confirm Reject"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={delegationBusy}
+                    onClick={() => setDelegationRejectMode(true)}
+                    className="px-4 py-2 rounded-xl text-xs font-black bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 border border-rose-500/30 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    disabled={delegationBusy}
+                    onClick={() => handleRespondDelegation("accept")}
+                    className="px-5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    {delegationBusy ? "Accepting..." : "Accept"}
+                  </button>
+                </div>
+              )
+            ) : (
+              <div className="space-y-3">
+                {delegationModal.status === "REJECTED" &&
+                  delegationModal.response_reason && (
+                    <div className="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3 text-xs text-rose-700 dark:text-rose-200">
+                      <span className="font-black block mb-0.5">
+                        Your rejection reason:
+                      </span>
+                      {delegationModal.response_reason}
+                    </div>
+                  )}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setDelegationModal(null)}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </MorphModal>
 
       {/* REJECTION REASON POPUP MODAL */}
       <MorphModal
