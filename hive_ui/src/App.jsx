@@ -1,11 +1,25 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import StudentLogin from "./student_login";
-import StudentHome from "./student_home";
-import ClubAdminHome from "./clubadminhome";
-import FacultyHome from "./faculty_home";
-import PrincipalHome from "./principal_home";
-import CollegeAdminHome from "./college_admin_home";
+
+const StudentHome = lazy(() => import("./student_home"));
+const ClubAdminHome = lazy(() => import("./clubadminhome"));
+const FacultyHome = lazy(() => import("./faculty_home"));
+const PrincipalHome = lazy(() => import("./principal_home"));
+const CollegeAdminHome = lazy(() => import("./college_admin_home"));
+
+function PortalFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#f9edc1] dark:bg-[#36393E]">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" />
+        <span className="text-slate-800 dark:text-amber-400 font-bold text-sm tracking-wider">
+          Loading portal...
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function MainApp() {
   const { user, role, isAuthenticated, isLoading, logout } = useAuth();
@@ -88,29 +102,31 @@ function MainApp() {
       </aside>
 
       {/* RENDER PORTAL BASED ON AUTHENTICATED BACKEND ROLE */}
-      {role === "STUDENT" && <StudentHome student={user} onLogout={logout} />}
+      <Suspense fallback={<PortalFallback />}>
+        {role === "STUDENT" && <StudentHome student={user} onLogout={logout} />}
 
-      {role === "CLUB_ADMIN" && (
-        <ClubAdminHome student={user} onLogout={logout} />
-      )}
+        {role === "CLUB_ADMIN" && (
+          <ClubAdminHome student={user} onLogout={logout} />
+        )}
 
-      {(role === "CLUB_ADVISOR" ||
-        role === "EVENT_IN_CHARGE" ||
-        role === "VENUE_COORDINATOR" ||
-        role === "HRD_CELL") && (
-        <FacultyHome faculty={user} onLogout={logout} />
-      )}
+        {(role === "CLUB_ADVISOR" ||
+          role === "EVENT_IN_CHARGE" ||
+          role === "VENUE_COORDINATOR" ||
+          role === "HRD_CELL") && (
+          <FacultyHome faculty={user} onLogout={logout} />
+        )}
 
-      {role === "PRINCIPAL" && (
-        <PrincipalHome
-          principal={user}
-          onLogout={logout}
-          onSwitchToFaculty={() => {}}
-          onSwitchToStudent={() => {}}
-        />
-      )}
+        {role === "PRINCIPAL" && (
+          <PrincipalHome
+            principal={user}
+            onLogout={logout}
+            onSwitchToFaculty={() => {}}
+            onSwitchToStudent={() => {}}
+          />
+        )}
 
-      {role === "COLLEGE_ADMIN" && <CollegeAdminHome onLogout={logout} />}
+        {role === "COLLEGE_ADMIN" && <CollegeAdminHome onLogout={logout} />}
+      </Suspense>
 
       {![
         "STUDENT",

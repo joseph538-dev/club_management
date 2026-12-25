@@ -76,6 +76,7 @@ class RoleDelegation(models.Model):
         RoleChoices.PRINCIPAL,
     ]
     SCOPE_CHOICES = [('club', 'Club'), ('venue', 'Venue'), ('none', 'Global')]
+    STATUS_CHOICES = [('PENDING', 'Pending'), ('ACCEPTED', 'Accepted'), ('REJECTED', 'Rejected')]
 
     role = models.CharField(max_length=30, choices=[(role, role.replace('_', ' ').title()) for role in APPROVER_ROLES])
     scope_type = models.CharField(max_length=10, choices=SCOPE_CHOICES)
@@ -84,6 +85,9 @@ class RoleDelegation(models.Model):
     delegate = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='delegations_received')
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='admin_created_delegations')
     reason = models.TextField()
+    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='PENDING', db_index=True)
+    response_reason = models.TextField(blank=True, default='')
+    responded_at = models.DateTimeField(null=True, blank=True)
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
     revoked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='delegations_revoked')
@@ -106,7 +110,7 @@ class RoleDelegation(models.Model):
                     ('scope_id', RangeOperators.EQUAL),
                     (models.Func(F('starts_at'), F('ends_at'), Value('[)'), function='TSTZRANGE', output_field=DateTimeRangeField()), RangeOperators.OVERLAPS),
                 ],
-                condition=Q(revoked_at__isnull=True, scope_type__in=['club', 'venue']),
+                condition=Q(revoked_at__isnull=True, status='ACCEPTED', scope_type__in=['club', 'venue']),
             ),
             ExclusionConstraint(
                 name='one_global_active_role_delegation_per_role',
@@ -114,7 +118,7 @@ class RoleDelegation(models.Model):
                     ('role', RangeOperators.EQUAL),
                     (models.Func(F('starts_at'), F('ends_at'), Value('[)'), function='TSTZRANGE', output_field=DateTimeRangeField()), RangeOperators.OVERLAPS),
                 ],
-                condition=Q(revoked_at__isnull=True, scope_type='none'),
+                condition=Q(revoked_at__isnull=True, status='ACCEPTED', scope_type='none'),
             ),
         ]
 

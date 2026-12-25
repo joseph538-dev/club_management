@@ -65,9 +65,21 @@ class IsAnyApprover(BasePermission):
             RoleChoices.PRINCIPAL,
             RoleChoices.COLLEGE_ADMIN,
         }
-        return bool(request.user and request.user.is_authenticated and (
-            request.user.role in approver_roles or request.user.is_superuser
-        ))
+        user = request.user
+        if not (user and user.is_authenticated):
+            return False
+        if user.role in approver_roles or user.is_superuser:
+            return True
+        from django.utils import timezone
+        from apps.adminops.models import RoleDelegation
+        now = timezone.now()
+        return RoleDelegation.objects.filter(
+            delegate=user,
+            status='ACCEPTED',
+            revoked_at__isnull=True,
+            starts_at__lte=now,
+            ends_at__gt=now,
+        ).exists()
 
 class ReadOnlyOrCollegeAdmin(BasePermission):
     def has_permission(self, request, view):

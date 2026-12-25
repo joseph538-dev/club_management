@@ -28,7 +28,19 @@ class AdminActionLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AdminActionLog
-        fields = '__all__'
+        fields = [
+            'id',
+            'admin_user',
+            'admin_user_name',
+            'action_type',
+            'request',
+            'target_type',
+            'target_id',
+            'reason',
+            'previous_state',
+            'new_state',
+            'created_at',
+        ]
         read_only_fields = fields
 
 
@@ -36,9 +48,99 @@ class AdminViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated, IsCollegeAdmin]
 
     def get_throttles(self):
-        if self.action in ['rollback', 'cancel', 'role_assignments', 'end_role_assignment', 'academic_years', 'platform_settings', 'role_delegations', 'revoke_role_delegation'] and self.request.method not in ['GET', 'HEAD', 'OPTIONS']:
+        if self.action in ['rollback', 'cancel', 'role_assignments', 'end_role_assignment', 'academic_years', 'platform_settings', 'role_delegations', 'revoke_role_delegation', 'update_credentials'] and self.request.method not in ['GET', 'HEAD', 'OPTIONS']:
             return [AdminWriteThrottle()]
         return []
+
+    @action(detail=True, methods=['post'], url_path='update-credentials')
+    def update_credentials(self, request, pk=None):
+        """Allow College Admin to view/edit login IDs and reset password for any user."""
+        user = User.objects.filter(pk=pk).first()
+        if not user:
+            return Response({'detail': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        data = request.data
+        previous = {
+            'email': user.email,
+            'registration_id': user.registration_id,
+            'staff_id': user.staff_id,
+        }
+        changed_fields = []
+        audit_new = dict(previous)
+
+        if 'email' in data:
+            email = str(data.get('email') or '').strip().lower()
+            if not email:
+                raise ValidationError({'email': 'Login email cannot be empty.'})
+            if User.objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
+                raise ValidationError({'email': 'Another account already uses this email.'})
+            if email != user.email:
+                user.email = email
+                changed_fields.append('email')
+                audit_new['email'] = email
+
+        if 'registration_id' in data:
+            reg_id = str(data.get('registration_id') or '').strip() or None
+            if reg_id and User.objects.filter(registration_id__iexact=reg_id).exclude(pk=user.pk).exists():
+                raise ValidationError({'registration_id': 'Another account already uses this Registration ID.'})
+            if reg_id != user.registration_id:
+                user.registration_id = reg_id
+                changed_fields.append('registration_id')
+                audit_new['registration_id'] = reg_id
+
+        if 'staff_id' in data:
+            staff_id = str(data.get('staff_id') or '').strip() or None
+            if staff_id and User.objects.filter(staff_id__iexact=staff_id).exclude(pk=user.pk).exists():
+                raise ValidationError({'staff_id': 'Another account already uses this Staff ID.'})
+            if staff_id != user.staff_id:
+                user.staff_id = staff_id
+                changed_fields.append('staff_id')
+                audit_new['staff_id'] = staff_id
+
+        new_password = str(data.get('password') or '')
+        password_changed = False
+        if new_password:
+            if len(new_password) < 6:
+                raise ValidationError({'password': 'New password must be at least 6 characters.'})
+            user.set_password(new_password)
+            changed_fields.append('password')
+            password_changed = True
+
+        if not changed_fields:
+            return Response({
+                'id': user.pk,
+                'name': user.name,
+                'email': user.email,
+                'registration_id': user.registration_id,
+                'staff_id': user.staff_id,
+                'role': user.role,
+                'password_changed': False,
+            })
+
+        reason = str(data.get('reason') or '').strip() or 'Updated login credentials via College Admin portal.'
+        audit_new['password_changed'] = password_changed
+
+        with transaction.atomic():
+            user.save(update_fields=[*changed_fields, 'updated_at'])
+            AdminActionLog.objects.create(
+                admin_user=request.user,
+                action_type='UPDATE_CREDENTIALS',
+                target_type='user',
+                target_id=str(user.pk),
+                reason=reason,
+                previous_state=previous,
+                new_state=audit_new,
+            )
+
+        return Response({
+            'id': user.pk,
+            'name': user.name,
+            'email': user.email,
+            'registration_id': user.registration_id,
+            'staff_id': user.staff_id,
+            'role': user.role,
+            'password_changed': password_changed,
+        })
 
     @action(detail=False, methods=['get'])
     def requests(self, request):
@@ -70,9 +172,72 @@ class AdminViewSet(viewsets.ViewSet):
             'scope_id': item.scope_id, 'delegator_id': item.delegator_id,
             'delegator_name': item.delegator.name, 'delegate_id': item.delegate_id,
             'delegate_name': item.delegate.name, 'created_by_id': item.created_by_id,
-            'reason': item.reason, 'starts_at': item.starts_at, 'ends_at': item.ends_at,
+            'created_by_name': item.created_by.name,
+            'reason': item.reason, 'status': item.status,
+            'response_reason': item.response_reason, 'responded_at': item.responded_at,
+            'starts_at': item.starts_at, 'ends_at': item.ends_at,
             'revoked_at': item.revoked_at, 'can_revoke': item.created_by_id == admin.pk and item.revoked_at is None,
         }
+
+    @action(detail=False, methods=['get'], url_path='my-delegations', permission_classes=[IsAuthenticated])
+    def my_delegations(self, request):
+        qs = RoleDelegation.objects.select_related('delegator', 'delegate', 'created_by').filter(
+            delegate=request.user
+        )
+        return Response([self._delegation_data(item, request.user) for item in qs])
+
+    @action(detail=True, methods=['post'], url_path='respond-delegation', permission_classes=[IsAuthenticated])
+    def respond_delegation(self, request, pk=None):
+        decision = str(request.data.get('decision', '')).strip().lower()
+        reason = str(request.data.get('reason', '')).strip()
+        if decision not in ['accept', 'reject']:
+            raise ValidationError({'decision': 'Decision must be "accept" or "reject".'})
+        if decision == 'reject' and not reason:
+            raise ValidationError({'reason': 'Please provide a reason for rejecting this delegation request.'})
+        with transaction.atomic():
+            item = RoleDelegation.objects.select_for_update().select_related('delegator', 'delegate', 'created_by').filter(
+                pk=pk, delegate=request.user
+            ).first()
+            if not item:
+                return Response({'detail': 'Delegation request not found.'}, status=status.HTTP_404_NOT_FOUND)
+            if item.revoked_at:
+                return Response({'detail': 'This delegation request has been revoked.'}, status=status.HTTP_409_CONFLICT)
+            if item.status != 'PENDING':
+                return Response({'detail': f'This delegation request was already {item.status.lower()}.'}, status=status.HTTP_409_CONFLICT)
+            if decision == 'accept':
+                overlap = RoleDelegation.objects.select_for_update().filter(
+                    role=item.role, scope_type=item.scope_type, scope_id=item.scope_id,
+                    revoked_at__isnull=True, status='ACCEPTED',
+                    starts_at__lt=item.ends_at, ends_at__gt=item.starts_at,
+                ).exclude(pk=item.pk).exists()
+                if overlap:
+                    return Response({'detail': 'Another accepted delegation overlaps this role and time window.'}, status=status.HTTP_409_CONFLICT)
+                item.status = 'ACCEPTED'
+                item.response_reason = ''
+            else:
+                item.status = 'REJECTED'
+                item.response_reason = reason
+            item.responded_at = timezone.now()
+            item.save(update_fields=['status', 'response_reason', 'responded_at'])
+            from apps.notifications.models import Notification
+            role_label = item.role.replace('_', ' ')
+            if decision == 'accept':
+                Notification.objects.create(
+                    recipient=item.created_by,
+                    title='Delegation Request Accepted',
+                    message=f'{request.user.name} accepted the {role_label} delegation request (for {item.delegator.name}). You can continue the assignment process.',
+                    category='delegation_accepted',
+                    link=f'/roles/{item.pk}',
+                )
+            else:
+                Notification.objects.create(
+                    recipient=item.created_by,
+                    title='Delegation Request Rejected',
+                    message=f'{request.user.name} rejected the {role_label} delegation request (for {item.delegator.name}). Reason: {reason}',
+                    category='delegation_rejected',
+                    link=f'/roles/{item.pk}',
+                )
+        return Response(self._delegation_data(item, request.user))
 
     @action(detail=False, methods=['get', 'post'], url_path='role-delegations')
     def role_delegations(self, request):
@@ -120,18 +285,29 @@ class AdminViewSet(viewsets.ViewSet):
         if delegate.pk == holder.pk:
             raise ValidationError({'delegate_id': 'The holder cannot delegate to themselves.'})
         now = timezone.now()
-        if RoleDelegation.objects.filter(delegate=holder, revoked_at__isnull=True, starts_at__lte=now, ends_at__gt=now).exists():
+        if RoleDelegation.objects.filter(delegate=holder, revoked_at__isnull=True, status='ACCEPTED', starts_at__lte=now, ends_at__gt=now).exists():
             raise ValidationError({'delegator_id': 'A current delegate cannot delegate onward.'})
         with transaction.atomic():
-            if RoleDelegation.objects.select_for_update().filter(role=role, scope_type=scope_type, scope_id=scope_id, revoked_at__isnull=True, starts_at__lt=ends_at, ends_at__gt=starts_at).exists():
-                return Response({'detail': 'An active delegation already overlaps this role and scope.'}, status=status.HTTP_409_CONFLICT)
-            item = RoleDelegation.objects.create(role=role, scope_type=scope_type, scope_id=scope_id, delegator=holder, delegate=delegate, created_by=request.user, reason=reason, starts_at=starts_at, ends_at=ends_at)
-            AdminActionLog.objects.create(admin_user=request.user, action_type='CREATE_ROLE_DELEGATION', target_type='role_delegation', target_id=str(item.pk), reason=reason, new_state={'role': role, 'scope_type': scope_type, 'scope_id': scope_id, 'delegator_id': holder.pk, 'delegate_id': delegate.pk, 'starts_at': starts_at.isoformat(), 'ends_at': ends_at.isoformat()})
+            if RoleDelegation.objects.select_for_update().filter(role=role, scope_type=scope_type, scope_id=scope_id, revoked_at__isnull=True, status='ACCEPTED', starts_at__lt=ends_at, ends_at__gt=starts_at).exists():
+                return Response({'detail': 'An accepted delegation already overlaps this role and scope.'}, status=status.HTTP_409_CONFLICT)
+            item = RoleDelegation.objects.create(role=role, scope_type=scope_type, scope_id=scope_id, delegator=holder, delegate=delegate, created_by=request.user, reason=reason, status='PENDING', starts_at=starts_at, ends_at=ends_at)
+            AdminActionLog.objects.create(admin_user=request.user, action_type='CREATE_ROLE_DELEGATION', target_type='role_delegation', target_id=str(item.pk), reason=reason, new_state={'role': role, 'scope_type': scope_type, 'scope_id': scope_id, 'delegator_id': holder.pk, 'delegate_id': delegate.pk, 'status': 'PENDING', 'starts_at': starts_at.isoformat(), 'ends_at': ends_at.isoformat()})
             from apps.notifications.models import Notification
-            Notification.objects.bulk_create([
-                Notification(recipient=recipient, title='Approval duty delegated', message=f'{holder.name} is covered by {delegate.name} for {role.replace("_", " ")} until {ends_at.isoformat()}. Reason: {reason}', category='workflow', link='/approvals')
-                for recipient in [holder, delegate]
-            ])
+            role_label = role.replace('_', ' ')
+            Notification.objects.create(
+                recipient=delegate,
+                title='Delegation Request',
+                message=f'{request.user.name} requested you to cover {role_label} (for {holder.name}) from {starts_at.strftime("%b %d, %I:%M %p")} to {ends_at.strftime("%b %d, %I:%M %p")}. Reason: {reason}',
+                category='delegation_request',
+                link=f'/delegations/{item.pk}',
+            )
+            Notification.objects.create(
+                recipient=holder,
+                title='Delegation Request Sent',
+                message=f'A delegation request for your {role_label} role was sent to {delegate.name} until {ends_at.strftime("%b %d, %I:%M %p")}. Reason: {reason}',
+                category='workflow',
+                link='/approvals',
+            )
         item = RoleDelegation.objects.select_related('delegator', 'delegate', 'created_by').get(pk=item.pk)
         return Response(self._delegation_data(item, request.user), status=201)
 

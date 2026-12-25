@@ -128,7 +128,11 @@ const mapEventToTrackedRequest = (event) => {
         id: stage.id,
         label: stage.label,
         role: latestLog?.actor_role || stage.role,
-        approver: latestLog?.actor_name || approvalStageLabels[stage.id] || stage.label,
+        approver: latestLog?.actor_name
+          ? latestLog.delegated_for_name
+            ? `${latestLog.actor_name} (Delegate for ${latestLog.delegated_for_name})`
+            : latestLog.actor_name
+          : approvalStageLabels[stage.id] || stage.label,
         status: "approved",
         timestamp: latestLog?.created_at ? formatTrackTimestamp(latestLog.created_at) : "Cleared",
         remark: latestLog?.comments || "Approved at this stage.",
@@ -143,7 +147,11 @@ const mapEventToTrackedRequest = (event) => {
         id: stage.id,
         label: stage.label,
         role: latestLog?.actor_role || stage.role,
-        approver: latestLog?.actor_name || approvalStageLabels[stage.id] || stage.label,
+        approver: latestLog?.actor_name
+          ? latestLog.delegated_for_name
+            ? `${latestLog.actor_name} (Delegate for ${latestLog.delegated_for_name})`
+            : latestLog.actor_name
+          : approvalStageLabels[stage.id] || stage.label,
         status: "rejected",
         timestamp: latestLog?.created_at ? formatTrackTimestamp(latestLog.created_at) : "Returned",
         remark: latestLog?.comments || event.rejectionReason || "Returned for revision.",
