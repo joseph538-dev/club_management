@@ -16,6 +16,8 @@ from datetime import timedelta
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from apps.adminops.models import AdminActionLog
+from apps.adminops.models import RoleDelegation
+from django.db.models import OuterRef, Q
 
 class WorkflowConflict(Exception):
     """A locked event changed before the requested admin action could apply."""
@@ -28,11 +30,11 @@ class ApprovalWorkflowService:
 
     # Mapping of stages to authorized roles
     STAGE_ROLE_MAP = {
-        ApprovalStageChoices.CLUB_ADVISOR: [RoleChoices.CLUB_ADVISOR, RoleChoices.COLLEGE_ADMIN],
-        ApprovalStageChoices.EVENT_IN_CHARGE: [RoleChoices.EVENT_IN_CHARGE, RoleChoices.COLLEGE_ADMIN],
-        ApprovalStageChoices.VENUE_COORDINATOR: [RoleChoices.VENUE_COORDINATOR, RoleChoices.COLLEGE_ADMIN],
-        ApprovalStageChoices.HRD_CELL: [RoleChoices.HRD_CELL, RoleChoices.COLLEGE_ADMIN],
-        ApprovalStageChoices.PRINCIPAL: [RoleChoices.PRINCIPAL, RoleChoices.COLLEGE_ADMIN],
+        ApprovalStageChoices.CLUB_ADVISOR: (RoleChoices.CLUB_ADVISOR, 'club'),
+        ApprovalStageChoices.EVENT_IN_CHARGE: (RoleChoices.EVENT_IN_CHARGE, 'club'),
+        ApprovalStageChoices.VENUE_COORDINATOR: (RoleChoices.VENUE_COORDINATOR, 'venue'),
+        ApprovalStageChoices.HRD_CELL: (RoleChoices.HRD_CELL, 'none'),
+        ApprovalStageChoices.PRINCIPAL: (RoleChoices.PRINCIPAL, 'none'),
     }
 
     _last_hold_release_ts = 0.0
@@ -96,27 +98,75 @@ class ApprovalWorkflowService:
         """
         Ensures user has correct role and rights for this approval stage.
         """
-        if user.is_superuser or user.role == RoleChoices.COLLEGE_ADMIN:
-            return True
+        mapping = cls.STAGE_ROLE_MAP.get(stage)
+        if not mapping:
+            raise PermissionDenied('This approval stage has no assigned approver.')
+        role, scope_type = mapping
+        if scope_type == 'club':
+            if stage == ApprovalStageChoices.CLUB_ADVISOR:
+                holder_id = event_request.club.advisor_id
+            else:
+                holder_id = event_request.club.event_in_charge_id
+            scope_id = event_request.club_id
+        elif scope_type == 'venue':
+            holder_id = event_request.venue.coordinator_id if event_request.venue_id else None
+            scope_id = event_request.venue_id
+        else:
+            holder_id = None
+            scope_id = None
+        direct_holder = user.is_active and (user.pk == holder_id if scope_type != 'none' else user.role == role)
+        if direct_holder:
+            return None
+        now = timezone.now()
+        delegation = RoleDelegation.objects.select_related('delegator').filter(
+            role=role, scope_type=scope_type, scope_id=scope_id,
+            delegate_id=user.pk, delegate__is_active=True, starts_at__lte=now, ends_at__gt=now,
+            revoked_at__isnull=True,
+        ).first()
+        if delegation:
+            valid_holder = delegation.delegator.is_active and ((delegation.delegator_id == holder_id) if scope_type != 'none' else (
+                delegation.delegator.is_active and delegation.delegator.role == role
+            ))
+            if valid_holder:
+                if ApprovalLog.objects.filter(
+                    event_request=event_request, actor=user,
+                    action__in=[ApprovalActionChoices.APPROVED, ApprovalActionChoices.REJECTED],
+                ).exclude(stage=stage).exists():
+                    raise PermissionDenied('A delegate may decide only one approval step on the same request.')
+                return delegation
+        raise PermissionDenied('Only the assigned role holder or their active delegate can decide this approval step.')
 
-        allowed_roles = cls.STAGE_ROLE_MAP.get(stage, [])
-        if user.role not in allowed_roles:
-            raise PermissionDenied(f"User with role '{user.get_role_display()}' cannot approve stage '{stage}'.")
-
-        # Specific object-level validations
-        if stage == ApprovalStageChoices.CLUB_ADVISOR:
-            if event_request.club.advisor_id != user.id:
-                raise PermissionDenied('Only the club advisor assigned to this club can approve this request.')
-
-        if stage == ApprovalStageChoices.EVENT_IN_CHARGE:
-            if event_request.club.event_in_charge_id != user.id:
-                raise PermissionDenied('Only the event in-charge assigned to this club can approve this request.')
-
-        if stage == ApprovalStageChoices.VENUE_COORDINATOR:
-            if not event_request.venue or event_request.venue.coordinator_id != user.id:
-                raise PermissionDenied('Only the coordinator assigned to this venue can approve this request.')
-
-        return True
+    @classmethod
+    def pending_for_user(cls, queryset, user):
+        """Build the queue from the same holder/delegation mapping as decisions."""
+        now = timezone.now()
+        allowed = Q(pk__in=[])
+        for stage, (role, scope_type) in cls.STAGE_ROLE_MAP.items():
+            stage_q = Q(current_stage=stage)
+            if scope_type == 'club':
+                holder_field = 'advisor' if role == RoleChoices.CLUB_ADVISOR else 'event_in_charge'
+                direct = Q(**{f'club__{holder_field}': user})
+                scope_ids = RoleDelegation.objects.filter(
+                    role=role, scope_type='club', delegate=user, delegate__is_active=True,
+                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True,
+                ).filter(delegator_id=OuterRef(f'club__{holder_field}_id'), delegator__is_active=True).values('scope_id')
+                delegated = Q(club_id__in=scope_ids)
+            elif scope_type == 'venue':
+                direct = Q(venue__coordinator=user)
+                scope_ids = RoleDelegation.objects.filter(
+                    role=role, scope_type='venue', delegate=user, delegate__is_active=True,
+                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True,
+                ).filter(delegator_id=OuterRef('venue__coordinator_id'), delegator__is_active=True).values('scope_id')
+                delegated = Q(venue_id__in=scope_ids)
+            else:
+                direct = Q() if user.is_active and user.role == role else Q(pk__in=[])
+                delegated = Q() if RoleDelegation.objects.filter(
+                    role=role, scope_type='none', scope_id__isnull=True,
+                    delegate=user, delegate__is_active=True, delegator__role=role, delegator__is_active=True,
+                    starts_at__lte=now, ends_at__gt=now, revoked_at__isnull=True,
+                ).exists() else Q(pk__in=[])
+            allowed |= stage_q & (direct | delegated)
+        return queryset.filter(allowed).distinct()
 
     @classmethod
     def approve_stage(cls, event_request, user, comments=''):
@@ -132,7 +182,7 @@ class ApprovalWorkflowService:
                 raise ValidationError(f"Event cannot be approved because current status is '{event.status}'.")
 
             current_stage = event.current_stage
-            cls.validate_user_for_stage(user, event, current_stage)
+            delegation = cls.validate_user_for_stage(user, event, current_stage)
 
             # Record in append-only ApprovalLog
             ApprovalLog.objects.create(
@@ -140,7 +190,8 @@ class ApprovalWorkflowService:
                 stage=current_stage,
                 actor=user,
                 action=ApprovalActionChoices.APPROVED,
-                comments=comments or f"Approved by {user.name} ({user.get_role_display()})"
+                comments=comments or f"Approved by {user.name} ({user.get_role_display()})",
+                delegated_for=delegation,
             )
 
             # ----------------------------------------------------
@@ -225,7 +276,7 @@ class ApprovalWorkflowService:
                 raise ValidationError(f"Event cannot be rejected because current status is '{event.status}'.")
 
             current_stage = event.current_stage
-            cls.validate_user_for_stage(user, event, current_stage)
+            delegation = cls.validate_user_for_stage(user, event, current_stage)
 
             # Record in append-only ApprovalLog
             ApprovalLog.objects.create(
@@ -233,7 +284,8 @@ class ApprovalWorkflowService:
                 stage=current_stage,
                 actor=user,
                 action=ApprovalActionChoices.REJECTED,
-                comments=reason
+                comments=reason,
+                delegated_for=delegation,
             )
 
             # Preserve the advisor-created venue tag for 24 hours.  This gives
